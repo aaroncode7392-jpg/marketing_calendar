@@ -272,8 +272,32 @@
     },
   ];
 
+  // -------------------- 특별 선물 패딩 3종 (아우터 슬롯) --------------------
+  const PADDING_ITEMS = [
+    {
+      id: 'pad_cream', cat: 'padding', styleName: '스노우 구스', name: '스노우 크림 구스패딩',
+      colorName: '스노우 크림', rarity: '특별선물',
+      desc: '눈처럼 포근하고 얼굴빛이 화사해 보이는 고급 스노우 크림 구스패딩',
+      colors: { main: '#F6F2E9', dark: '#CFC7B6', light: '#FFFFFF', accent: '#C6A15B', collar: '#EAE3D5' },
+    },
+    {
+      id: 'pad_sky', cat: 'padding', styleName: '스카이 구스', name: '파스텔 스카이 구스패딩',
+      colorName: '파스텔 스카이', rarity: '특별선물',
+      desc: '겨울 햇살처럼 산뜻하고 경쾌해 보이는 파스텔 스카이 블루 구스패딩',
+      colors: { main: '#7CC6FE', dark: '#3B9AE1', light: '#D8F0FF', accent: '#F8FAFC', collar: '#60B5F7' },
+    },
+    {
+      id: 'pad_wine', cat: 'padding', styleName: '로즈 퀼팅', name: '로즈 와인 퀼팅 패딩',
+      colorName: '로즈 버건디', rarity: '특별선물',
+      desc: '따뜻하고 우아한 로즈 와인빛이 연말 분위기에 꼭 어울리는 퀼팅 패딩',
+      colors: { main: '#DF4874', dark: '#9D174D', light: '#FDA4AF', accent: '#FEF3C7', collar: '#BE185D' },
+    },
+  ];
+
+  const SUNDAY_PADDING_GIFT_KEY = 'sunday_20261129_padding';
   const ALL_ITEMS = [...HAT_ITEMS, ...MUFFLER_ITEMS];
-  const ITEM_BY_ID = Object.fromEntries(ALL_ITEMS.map((it) => [it.id, it]));
+  const CLOSET_ITEMS = [...ALL_ITEMS, ...PADDING_ITEMS];
+  const ITEM_BY_ID = Object.fromEntries(CLOSET_ITEMS.map((it) => [it.id, it]));
 
   function getTodayLocalYMD(d = new Date()) {
     const dt = d instanceof Date ? d : new Date(d);
@@ -305,7 +329,8 @@
       return {
         owned: [],
         acquiredAt: {},
-        equipped: { hatId: null, mufflerId: null },
+        equipped: { hatId: null, mufflerId: null, paddingId: null },
+        specialGifts: {},
         lastDropYMD: null,
         nextIntervalDays: null,
       };
@@ -314,7 +339,8 @@
       m.wardrobe = {
         owned: [],
         acquiredAt: {},
-        equipped: { hatId: null, mufflerId: null },
+        equipped: { hatId: null, mufflerId: null, paddingId: null },
+        specialGifts: {},
         lastDropYMD: null,
         nextIntervalDays: null,
       };
@@ -323,9 +349,12 @@
     if (!Array.isArray(w.owned)) w.owned = [];
     w.owned = w.owned.filter((id) => Boolean(ITEM_BY_ID[id]));
     if (!w.acquiredAt || typeof w.acquiredAt !== 'object') w.acquiredAt = {};
-    if (!w.equipped || typeof w.equipped !== 'object') w.equipped = { hatId: null, mufflerId: null };
+    if (!w.specialGifts || typeof w.specialGifts !== 'object') w.specialGifts = {};
+    if (!w.equipped || typeof w.equipped !== 'object') w.equipped = { hatId: null, mufflerId: null, paddingId: null };
     if (w.equipped.hatId && !ITEM_BY_ID[w.equipped.hatId]) w.equipped.hatId = null;
     if (w.equipped.mufflerId && !ITEM_BY_ID[w.equipped.mufflerId]) w.equipped.mufflerId = null;
+    if (w.equipped.paddingId && !ITEM_BY_ID[w.equipped.paddingId]) w.equipped.paddingId = null;
+    if (!('paddingId' in w.equipped)) w.equipped.paddingId = null;
     return w;
   }
 
@@ -357,6 +386,7 @@
     if (!w.owned.includes(itemId)) return null;
     if (item.cat === 'hat') w.equipped.hatId = item.id;
     else if (item.cat === 'muffler') w.equipped.mufflerId = item.id;
+    else if (item.cat === 'padding') w.equipped.paddingId = item.id;
     persistMember(m);
     syncToPet(m);
     return { ...w.equipped };
@@ -368,6 +398,7 @@
     const w = ensureState(m);
     if (cat === 'hat') w.equipped.hatId = null;
     else if (cat === 'muffler') w.equipped.mufflerId = null;
+    else if (cat === 'padding') w.equipped.paddingId = null;
     persistMember(m);
     syncToPet(m);
     return { ...w.equipped };
@@ -1106,6 +1137,93 @@
   // ==========================================================
   // 인벤토리 & 축하 팝업용 단독 아이템 아이콘 / 미니 아바타 미리보기 렌더러
   // ==========================================================
+  function drawPaddingIcon(ctx, item, w, h) {
+    const c = item.colors || {};
+    const sc = Math.min(w / 96, h / 76);
+    const cx = w * 0.5;
+    const topY = h * 0.14;
+    const bodH = h * 0.72;
+    const bodW = 40 * sc;
+
+    ctx.save();
+    // 왼팔 · 오른팔 (패딩 퀼팅 소매)
+    const armGrad = ctx.createLinearGradient(cx - 32 * sc, topY, cx + 32 * sc, topY + bodH);
+    armGrad.addColorStop(0, c.light || c.main);
+    armGrad.addColorStop(0.55, c.main);
+    armGrad.addColorStop(1, c.dark || c.main);
+    ctx.fillStyle = armGrad;
+    ctx.strokeStyle = c.dark || '#64748B';
+    ctx.lineWidth = 1.4 * sc;
+
+    [-1, 1].forEach((dir) => {
+      ctx.save();
+      ctx.translate(cx + dir * (bodW * 0.44), topY + 10 * sc);
+      ctx.rotate(dir * 0.28);
+      ctx.beginPath();
+      ctx.roundRect(dir < 0 ? -15 * sc : -1 * sc, 0, 16 * sc, bodH * 0.76, 7 * sc);
+      ctx.fill();
+      ctx.stroke();
+      // 소매 퀼팅 선
+      ctx.strokeStyle = 'rgba(15,23,42,0.16)';
+      ctx.lineWidth = 1.1 * sc;
+      [0.33, 0.65].forEach((r) => {
+        ctx.beginPath();
+        ctx.moveTo(dir < 0 ? -14 * sc : 0, bodH * 0.76 * r);
+        ctx.lineTo(dir < 0 ? 0 : 14 * sc, bodH * 0.76 * r);
+        ctx.stroke();
+      });
+      ctx.restore();
+    });
+
+    // 메인 퀼팅 몸통
+    const bodyGrad = ctx.createLinearGradient(cx - bodW / 2, topY, cx + bodW / 2, topY + bodH);
+    bodyGrad.addColorStop(0, c.light || c.main);
+    bodyGrad.addColorStop(0.5, c.main);
+    bodyGrad.addColorStop(1, c.dark || c.main);
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = c.dark || '#475569';
+    ctx.lineWidth = 1.6 * sc;
+    ctx.beginPath();
+    ctx.roundRect(cx - bodW / 2, topY + 6 * sc, bodW, bodH - 6 * sc, [9 * sc, 9 * sc, 6 * sc, 6 * sc]);
+    ctx.fill();
+    ctx.stroke();
+
+    // 스탠드 칼라
+    ctx.fillStyle = c.collar || c.main;
+    ctx.beginPath();
+    ctx.roundRect(cx - 12 * sc, topY, 24 * sc, 10 * sc, [4 * sc, 4 * sc, 2 * sc, 2 * sc]);
+    ctx.fill();
+    ctx.stroke();
+
+    // 패딩 퀼팅 가로선 & 중앙 지퍼 & 포켓
+    ctx.strokeStyle = 'rgba(15,23,42,0.18)';
+    ctx.lineWidth = 1.2 * sc;
+    [0.36, 0.66].forEach((r) => {
+      const ly = topY + 6 * sc + (bodH - 6 * sc) * r;
+      ctx.beginPath();
+      ctx.moveTo(cx - bodW * 0.46, ly);
+      ctx.lineTo(cx + bodW * 0.46, ly);
+      ctx.stroke();
+    });
+
+    ctx.strokeStyle = c.accent || '#F8FAFC';
+    ctx.lineWidth = 2.0 * sc;
+    ctx.beginPath();
+    ctx.moveTo(cx, topY + 7 * sc);
+    ctx.lineTo(cx, topY + bodH - 2 * sc);
+    ctx.stroke();
+
+    ctx.strokeStyle = c.dark || '#64748B';
+    ctx.lineWidth = 1.4 * sc;
+    [-1, 1].forEach((dir) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * 10 * sc, topY + bodH * 0.66);
+      ctx.lineTo(cx + dir * 14 * sc, topY + bodH * 0.84);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
   function renderItemIconCanvas(canvas, itemOrId) {
     const item = typeof itemOrId === 'string' ? ITEM_BY_ID[itemOrId] : itemOrId;
     if (!canvas || !item) return;
@@ -1114,7 +1232,9 @@
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, w, h);
 
-    if (item.cat === 'hat') {
+    if (item.cat === 'padding') {
+      drawPaddingIcon(ctx, item, w, h);
+    } else if (item.cat === 'hat') {
       drawHat(ctx, item, {
         scale: w / 92,
         metrics: {
@@ -1145,7 +1265,8 @@
   function getPreviewSprite(charId, outfit = 'short') {
     const key = `${charId}_${outfit}_front`;
     if (previewSprites[key]) return previewSprites[key];
-    const file = outfit === 'short' ? `char_${charId}.png?v=5` : `char_${charId}_${outfit}.png?v=5`;
+    const ver = outfit && outfit.startsWith('pad_') ? '1' : '5';
+    const file = outfit === 'short' ? `char_${charId}.png?v=${ver}` : `char_${charId}_${outfit}.png?v=${ver}`;
     const img = new Image();
     img.src = `assets/pet/${file}`;
     previewSprites[key] = img;
@@ -1160,7 +1281,7 @@
     ctx.clearRect(0, 0, W, H);
 
     const id = String(charId) === '691105' ? '691105' : '610708';
-    const outfit = opts.outfit || 'short';
+    const outfit = opts.outfit || (equipped && equipped.paddingId) || 'short';
     const img = getPreviewSprite(id, outfit);
     const t = opts.t || 0;
 
@@ -1263,11 +1384,28 @@
       .wr-item-act.off{background:#10B981;color:#FFF;}
       .wr-item-act.lock{background:#E2E8F0;color:#64748B;}
       .wr-confetti-top{position:fixed;top:-10px;font-size:24px;pointer-events:none;z-index:130;animation:fall linear forwards;}
+
+      /* 일요일 완주 특별 선물: 예쁜 패딩 3종 선택 모달 */
+      .wr-gift-stage{position:relative;margin:8px auto;width:190px;height:212px;border-radius:22px;background:linear-gradient(180deg,#E0F2FE 0%,#FEF3C7 100%);border:2.5px solid #FDE68A;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 24px rgba(251,191,36,.32);}
+      .wr-gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+      .wr-gift-card{background:#FFF;border:2px solid #E2E8F0;border-radius:16px;padding:8px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .12s,border-color .15s,box-shadow .15s;position:relative;}
+      .wr-gift-card:active{transform:scale(.96);}
+      .wr-gift-card.active{border-color:#2563EB;background:#EFF6FF;box-shadow:0 4px 12px rgba(37,99,235,.22);}
+      .wr-gift-badge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#DBEAFE;color:#1D4ED8;}
+      .wr-gift-card:not(.active) .wr-gift-badge{background:#F1F5F9;color:#64748B;}
+      .wr-gift-name{font-family:'Jua';font-size:13px;color:#0F172A;line-height:1.2;word-break:keep-all;}
+      .wr-gift-later{background:none;border:none;color:#64748B;font-size:12.5px;font-weight:700;margin-top:10px;padding:6px 12px;cursor:pointer;text-decoration:underline;}
     `;
     document.head.appendChild(st);
   }
 
   function itemTagsHtml(item) {
+    if (item.cat === 'padding') {
+      return `
+        <span class="wr-tag spec">🧥 ${item.styleName}</span>
+        <span class="wr-tag">🎨 ${item.colorName}</span>
+        <span class="wr-tag rare">🎁 ${item.rarity}</span>`;
+    }
     if (item.cat === 'hat') {
       return `
         <span class="wr-tag spec">🧢 ${item.styleName}</span>
@@ -1424,14 +1562,15 @@
     ov.id = 'wrInvOverlay';
     ov.className = 'wr-inv-ov';
 
-    const countBy = (cat) => ALL_ITEMS.filter((it) => it.cat === cat && w.owned.includes(it.id)).length;
+    const countBy = (cat) => CLOSET_ITEMS.filter((it) => it.cat === cat && w.owned.includes(it.id)).length;
+    const regularOwnedCount = ALL_ITEMS.filter((it) => w.owned.includes(it.id)).length;
 
     ov.innerHTML = `
       <div class="wr-inv-modal" role="dialog" aria-modal="true">
         <div class="wr-inv-head">
           <div>
             <div style="font-family:'Jua';font-size:21px;color:#0F172A;">🎒 내 아바타 옷장</div>
-            <div style="font-size:12.5px;color:#92400E;font-weight:700;">모자 ${countBy('hat')}/20 · 머플러 ${countBy('muffler')}/20 수집 중</div>
+            <div style="font-size:12.5px;color:#92400E;font-weight:700;">모자 ${countBy('hat')}/20 · 머플러 ${countBy('muffler')}/20 · 패딩 ${countBy('padding')}종</div>
           </div>
           <button type="button" class="iconbtn" id="wrInvCloseTop" style="width:40px;height:40px;font-size:18px;">✕</button>
         </div>
@@ -1442,7 +1581,8 @@
           </div>
 
           <div class="wr-tabs" id="wrTabsBox">
-            <button type="button" class="wr-tab active" data-tab="all">전체 (${w.owned.length}/${ALL_ITEMS.length})</button>
+            <button type="button" class="wr-tab active" data-tab="all">전체 (${regularOwnedCount}/${ALL_ITEMS.length})</button>
+            <button type="button" class="wr-tab" data-tab="padding">🧥 패딩 (${countBy('padding')})</button>
             <button type="button" class="wr-tab" data-tab="hat">🧢 모자 (${countBy('hat')}/20)</button>
             <button type="button" class="wr-tab" data-tab="muffler">🧣 머플러 (${countBy('muffler')}/20)</button>
             <button type="button" class="wr-tab" data-tab="owned">✨ 보유품 (${w.owned.length})</button>
@@ -1472,7 +1612,15 @@
     function renderSlots() {
       const hat = w.equipped.hatId ? ITEM_BY_ID[w.equipped.hatId] : null;
       const muf = w.equipped.mufflerId ? ITEM_BY_ID[w.equipped.mufflerId] : null;
+      const pad = w.equipped.paddingId ? ITEM_BY_ID[w.equipped.paddingId] : null;
       slotsBox.innerHTML = `
+        <div class="wr-slot-row">
+          <div style="min-width:0;">
+            <div style="font-size:11px;color:#64748B;font-weight:700;">🧥 착용 중인 패딩</div>
+            <div class="wr-slot-name">${pad ? pad.name : '날씨 자동 복장'}</div>
+          </div>
+          ${pad ? `<button type="button" class="wr-unequip-btn" data-unequip="padding">벗기</button>` : ''}
+        </div>
         <div class="wr-slot-row">
           <div style="min-width:0;">
             <div style="font-size:11px;color:#64748B;font-weight:700;">🧢 착용 중인 모자</div>
@@ -1487,7 +1635,7 @@
           </div>
           ${muf ? `<button type="button" class="wr-unequip-btn" data-unequip="muffler">벗기</button>` : ''}
         </div>
-        <div style="font-size:11.5px;color:#64748B;line-height:1.4;">카드를 누르면 바로 끼거나 벗을 수 있어요!</div>`;
+        <div style="font-size:11.5px;color:#64748B;line-height:1.4;">카드를 누르면 바로 끼거나 입을 수 있어요!</div>`;
       slotsBox.querySelectorAll('[data-unequip]').forEach((b) => {
         b.addEventListener('click', () => {
           unequipSlot(b.dataset.unequip, m);
@@ -1499,28 +1647,54 @@
     }
 
     function renderGrid() {
-      const list = ALL_ITEMS.filter((it) => {
+      const pool = CLOSET_ITEMS.filter((it) => it.cat !== 'padding' || w.owned.includes(it.id));
+      const list = pool.filter((it) => {
         if (activeTab === 'hat') return it.cat === 'hat';
         if (activeTab === 'muffler') return it.cat === 'muffler';
+        if (activeTab === 'padding') return it.cat === 'padding';
         if (activeTab === 'owned') return w.owned.includes(it.id);
         return true;
-      }).sort((a, b) => Number(w.owned.includes(b.id)) - Number(w.owned.includes(a.id)));
+      }).sort((a, b) => {
+        const ownDiff = Number(w.owned.includes(b.id)) - Number(w.owned.includes(a.id));
+        if (ownDiff !== 0) return ownDiff;
+        if (a.cat === 'padding' && b.cat !== 'padding') return -1;
+        if (b.cat === 'padding' && a.cat !== 'padding') return 1;
+        return 0;
+      });
 
       gridBox.innerHTML = '';
       if (!list.length) {
+        if (activeTab === 'padding' && shouldOfferSundayPaddingGift(m)) {
+          gridBox.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:22px 12px;color:#475569;font-size:14.5px;line-height:1.6;">
+              🎁 일요일 완주 특별 선물이 기다리고 있어요!
+              <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="wrOpenGiftFromInv" style="font-size:16px;padding:12px 18px;">🧥 예쁜 패딩 3종 고르러 가기</button></div>
+            </div>`;
+          const gb = gridBox.querySelector('#wrOpenGiftFromInv');
+          if (gb) gb.addEventListener('click', () => { closeModal(); showSundayPaddingGiftModal({ member: m }); });
+          return;
+        }
         gridBox.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#64748B;font-size:14.5px;line-height:1.6;">아직 모은 의상 아이템이 없어요.<br>오늘의 두뇌운동을 클리어하면 3~4일마다 선물로 도착해요!</div>`;
         return;
       }
 
       list.forEach((it) => {
         const owned = w.owned.includes(it.id);
-        const isEquipped = w.equipped.hatId === it.id || w.equipped.mufflerId === it.id;
+        const isEquipped = w.equipped.hatId === it.id || w.equipped.mufflerId === it.id || w.equipped.paddingId === it.id;
         const card = document.createElement('div');
         card.className = `wr-item-card ${isEquipped ? 'equipped' : ''} ${owned ? '' : 'locked'}`;
 
-        const metaText = it.cat === 'hat'
+        const metaText = it.cat === 'padding'
           ? `${it.styleName} · ${it.colorName}`
-          : `${MAT_LABELS[it.material]} · ${SIZE_LABELS[it.size]} · ${LEN_LABELS[it.length]}`;
+          : it.cat === 'hat'
+            ? `${it.styleName} · ${it.colorName}`
+            : `${MAT_LABELS[it.material]} · ${SIZE_LABELS[it.size]} · ${LEN_LABELS[it.length]}`;
+
+        const actionLabel = isEquipped
+          ? '✔️ 착용 중 (누르면 벗기)'
+          : owned
+            ? (it.cat === 'padding' ? '입기' : '착용하기')
+            : '미보유';
 
         card.innerHTML = `
           <div style="width:100%;">
@@ -1529,7 +1703,7 @@
             <div class="wr-item-meta">${owned ? metaText : '클리어 시 3~4일 1회 랜덤 획득'}</div>
           </div>
           <button type="button" class="wr-item-act ${isEquipped ? 'off' : owned ? 'wear' : 'lock'}">
-            ${isEquipped ? '✔️ 착용 중 (누르면 벗기)' : owned ? '착용하기' : '미보유'}
+            ${actionLabel}
           </button>`;
 
         gridBox.appendChild(card);
@@ -1576,17 +1750,177 @@
     renderGrid();
   }
 
+  // ==========================================================
+  // 3) 일요일 완주 특별 선물: 예쁜 패딩 3종 중 1종 고르기 & 즉시 입기
+  // ==========================================================
+  let sessionDismissedSpecialGift = false;
+
+  function shouldOfferSundayPaddingGift(member = null) {
+    const m = getMember(member);
+    if (!m) return false;
+    const id = String(m.birthdate || m.id || '');
+    if (id !== '610708' && id !== '691105') return false;
+    const w = ensureState(m);
+    if (w.specialGifts && w.specialGifts[SUNDAY_PADDING_GIFT_KEY]) return false;
+    if (PADDING_ITEMS.some((p) => w.owned.includes(p.id))) return false;
+    return true;
+  }
+
+  function showSundayPaddingGiftModal(opts = {}) {
+    injectStyle();
+    const existing = document.getElementById('wrSundayGiftOverlay');
+    if (existing) existing.remove();
+
+    const m = getMember(opts.member);
+    const charId = m && String(m.birthdate || m.id || '') === '691105' ? '691105' : '610708';
+    const w = ensureState(m);
+    let selectedId = (opts.defaultId && ITEM_BY_ID[opts.defaultId]) ? opts.defaultId : PADDING_ITEMS[0].id;
+
+    const cheerMsg = charId === '610708'
+      ? '일요일 주간 측정과 10일 연속 출석까지 정말 멋지셨어요! 👏'
+      : '일요일 주간 측정 역대급 만점과 완주까지 정말 대단하세요! 👏';
+
+    playFanfareSound();
+    burstCelebrationConfetti(2);
+
+    const ov = document.createElement('div');
+    ov.id = 'wrSundayGiftOverlay';
+    ov.className = 'wr-celeb-ov';
+    ov.innerHTML = `
+      <div class="wr-celeb-modal" role="dialog" aria-modal="true" style="padding:20px 16px 18px;">
+        <div class="wr-celeb-banner">🎁 일요일까지 완주 특별 선물! 🧥</div>
+        <div style="font-family:'Jua';font-size:21px;color:#0F172A;line-height:1.3;word-break:keep-all;">
+          ${cheerMsg}
+        </div>
+        <div style="font-size:13.5px;color:#475569;margin-top:4px;line-height:1.45;word-break:keep-all;">
+          예쁜 겨울 패딩 3종을 준비했어요!<br>마음에 드는 패딩을 하나 골라 <b>입기</b>를 눌러 보세요.
+        </div>
+
+        <div class="wr-gift-stage">
+          <div class="wr-sunburst"></div>
+          <canvas id="wrGiftPadPreview" width="200" height="216" style="position:relative;z-index:2;width:190px;height:208px;"></canvas>
+        </div>
+
+        <div id="wrGiftSelectedInfo" style="margin:4px 0 2px;"></div>
+
+        <div class="wr-gift-grid" id="wrGiftPadGrid"></div>
+
+        <div id="wrGiftPadActions">
+          <button type="button" class="wr-btn-wear" id="wrGiftPadWearBtn" style="width:100%;margin-top:12px;">
+            <span>🧥 입기</span>
+            <span class="wr-btn-sub" id="wrGiftWearSub">고른 패딩을 바로 아바타가 입어요</span>
+          </button>
+          <button type="button" class="wr-gift-later" id="wrGiftPadLaterBtn">다음에 고를게요</button>
+        </div>
+      </div>`;
+
+    document.body.appendChild(ov);
+
+    const previewCv = ov.querySelector('#wrGiftPadPreview');
+    const infoEl = ov.querySelector('#wrGiftSelectedInfo');
+    const gridEl = ov.querySelector('#wrGiftPadGrid');
+    let rafId = null;
+
+    const updateSelectionUI = () => {
+      const sel = ITEM_BY_ID[selectedId] || PADDING_ITEMS[0];
+      infoEl.innerHTML = `
+        <div style="font-family:'Jua';font-size:19px;color:#0F172A;">🧥 ${sel.name}</div>
+        <div style="font-size:12.5px;color:#64748B;word-break:keep-all;">${sel.desc}</div>`;
+      const wearSub = ov.querySelector('#wrGiftWearSub');
+      if (wearSub) wearSub.textContent = `'${sel.name}' 바로 입기!`;
+      gridEl.querySelectorAll('.wr-gift-card').forEach((card) => {
+        const isSel = card.dataset.padId === selectedId;
+        card.classList.toggle('active', isSel);
+        const badge = card.querySelector('.wr-gift-badge');
+        if (badge) badge.textContent = isSel ? '✓ 선택됨' : '눌러보기';
+      });
+    };
+
+    PADDING_ITEMS.forEach((pad) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'wr-gift-card';
+      card.dataset.padId = pad.id;
+      card.innerHTML = `
+        <canvas class="wr-gift-cv" width="84" height="68" style="width:74px;height:60px;"></canvas>
+        <div class="wr-gift-name">${pad.colorName}</div>
+        <span class="wr-gift-badge">눌러보기</span>`;
+      gridEl.appendChild(card);
+      renderItemIconCanvas(card.querySelector('.wr-gift-cv'), pad);
+      card.addEventListener('click', () => {
+        selectedId = pad.id;
+        if (typeof beep === 'function') beep(640, 0.08);
+        updateSelectionUI();
+      });
+    });
+
+    updateSelectionUI();
+
+    const animatePreview = (now) => {
+      if (!ov.isConnected) return;
+      renderAvatarTryOnCanvas(previewCv, charId, { ...w.equipped, paddingId: selectedId }, { t: now * 0.001, outfit: selectedId });
+      rafId = requestAnimationFrame(animatePreview);
+    };
+    rafId = requestAnimationFrame(animatePreview);
+
+    let done = false;
+    const finish = (equippedItem) => {
+      if (done) return;
+      done = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      ov.remove();
+      if (typeof opts.onDone === 'function') opts.onDone({ item: equippedItem });
+    };
+
+    ov.querySelector('#wrGiftPadWearBtn').addEventListener('click', () => {
+      if (done) return;
+      const sel = ITEM_BY_ID[selectedId] || PADDING_ITEMS[0];
+      if (m) {
+        if (!w.owned.includes(sel.id)) w.owned.push(sel.id);
+        w.acquiredAt[sel.id] = w.acquiredAt[sel.id] || new Date().toISOString();
+        w.specialGifts[SUNDAY_PADDING_GIFT_KEY] = sel.id;
+        equipItem(sel.id, m);
+      }
+      playFanfareSound();
+      burstCelebrationConfetti(2);
+      const actEl = ov.querySelector('#wrGiftPadActions');
+      actEl.innerHTML = `<div class="wr-done-toast">✨ '${sel.name}' 입기 완료! 광장에서 바로 확인해 보세요!</div>`;
+      setTimeout(() => finish(sel), 750);
+    });
+
+    ov.querySelector('#wrGiftPadLaterBtn').addEventListener('click', () => {
+      sessionDismissedSpecialGift = true;
+      finish(null);
+    });
+  }
+
+  function maybeOpenPendingSpecialGift(explicitMember = null, opts = {}) {
+    if (sessionDismissedSpecialGift && !opts.force) return false;
+    if (document.getElementById('wrSundayGiftOverlay')) return false;
+    if (!opts.force && document.querySelector('.overlay, .wr-inv-ov, .wr-celeb-ov')) return false;
+    const m = getMember(explicitMember);
+    if (!opts.force && !shouldOfferSundayPaddingGift(m)) return false;
+    showSundayPaddingGiftModal({ member: m, ...opts });
+    return true;
+  }
+
   // 홈 광장 하단 옷장 요약 텍스트 반환용
   function getSummaryFor(member = null) {
     const m = getMember(member);
     const w = ensureState(m);
     const hat = w.equipped.hatId ? ITEM_BY_ID[w.equipped.hatId] : null;
     const muf = w.equipped.mufflerId ? ITEM_BY_ID[w.equipped.mufflerId] : null;
+    const pad = w.equipped.paddingId ? ITEM_BY_ID[w.equipped.paddingId] : null;
+    const regularOwnedCount = ALL_ITEMS.filter((it) => w.owned.includes(it.id)).length;
+    const ownedPaddingCount = PADDING_ITEMS.filter((it) => w.owned.includes(it.id)).length;
     return {
-      ownedCount: w.owned.length,
+      ownedCount: regularOwnedCount,
+      totalOwnedCount: w.owned.length,
+      ownedPaddingCount,
       totalCount: ALL_ITEMS.length,
       hat,
       muffler: muf,
+      padding: pad,
       equipped: { ...w.equipped },
     };
   }
@@ -1595,6 +1929,8 @@
     ALL_ITEMS,
     HAT_ITEMS,
     MUFFLER_ITEMS,
+    PADDING_ITEMS,
+    CLOSET_ITEMS,
     ITEM_BY_ID,
     MAT_LABELS,
     SIZE_LABELS,
@@ -1614,6 +1950,9 @@
     renderAvatarTryOnCanvas,
     showRewardCelebration,
     openInventoryModal,
+    shouldOfferSundayPaddingGift,
+    showSundayPaddingGiftModal,
+    maybeOpenPendingSpecialGift,
   };
 })();
 

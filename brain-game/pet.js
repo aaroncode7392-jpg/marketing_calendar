@@ -35,6 +35,20 @@
     '691105_pad_front': 'assets/pet/char_691105_pad.png?v=5',
     '691105_pad_side': 'assets/pet/char_691105_pad_side.png?v=5',
 
+    '610708_pad_cream_front': 'assets/pet/char_610708_pad_cream.png?v=1',
+    '610708_pad_cream_side': 'assets/pet/char_610708_pad_cream_side.png?v=1',
+    '610708_pad_sky_front': 'assets/pet/char_610708_pad_sky.png?v=1',
+    '610708_pad_sky_side': 'assets/pet/char_610708_pad_sky_side.png?v=1',
+    '610708_pad_wine_front': 'assets/pet/char_610708_pad_wine.png?v=1',
+    '610708_pad_wine_side': 'assets/pet/char_610708_pad_wine_side.png?v=1',
+
+    '691105_pad_cream_front': 'assets/pet/char_691105_pad_cream.png?v=1',
+    '691105_pad_cream_side': 'assets/pet/char_691105_pad_cream_side.png?v=1',
+    '691105_pad_sky_front': 'assets/pet/char_691105_pad_sky.png?v=1',
+    '691105_pad_sky_side': 'assets/pet/char_691105_pad_sky_side.png?v=1',
+    '691105_pad_wine_front': 'assets/pet/char_691105_pad_wine.png?v=1',
+    '691105_pad_wine_side': 'assets/pet/char_691105_pad_wine_side.png?v=1',
+
     'mutul_front': 'assets/pet/char_mutul.png?v=1',
     'mutul_side': 'assets/pet/char_mutul_side.png?v=1',
     'puppy_front': 'assets/pet/char_puppy.png?v=1',
@@ -121,9 +135,18 @@
     return false;
   }
 
+  function normalizeWardrobe(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    return {
+      hatId: src.hatId || null,
+      mufflerId: src.mufflerId || null,
+      paddingId: src.paddingId || null,
+    };
+  }
+
   const playerState = {
-    '610708': { playing: false, gameLabel: '두뇌운동', crownDate: null, crownOverride: null, wardrobe: { hatId: null, mufflerId: null } },
-    '691105': { playing: false, gameLabel: '두뇌운동', crownDate: null, crownOverride: null, wardrobe: { hatId: null, mufflerId: null } },
+    '610708': { playing: false, gameLabel: '두뇌운동', crownDate: null, crownOverride: null, wardrobe: normalizeWardrobe(null) },
+    '691105': { playing: false, gameLabel: '두뇌운동', crownDate: null, crownOverride: null, wardrobe: normalizeWardrobe(null) },
   };
 
   // 로컬스토리지에 저장된 오늘의 왕관 및 착용 의상 기록 복원
@@ -135,7 +158,7 @@
       }
       const savedWb = JSON.parse(localStorage.getItem('petWardrobe:' + id) || 'null');
       if (savedWb && typeof savedWb === 'object') {
-        playerState[id].wardrobe = { hatId: savedWb.hatId || null, mufflerId: savedWb.mufflerId || null };
+        playerState[id].wardrobe = normalizeWardrobe(savedWb);
       }
     } catch (e) { /* 무시 */ }
   });
@@ -144,22 +167,19 @@
     const id = String(charId || '');
     const st = playerState[id];
     if (st && st.wardrobeOverride) {
-      return { hatId: st.wardrobeOverride.hatId || null, mufflerId: st.wardrobeOverride.mufflerId || null };
+      return normalizeWardrobe(st.wardrobeOverride);
     }
     const m = typeof currentMember !== 'undefined' ? currentMember : null;
     if (m && String(m.birthdate || m.id || '') === id && m.wardrobe && m.wardrobe.equipped) {
-      return {
-        hatId: m.wardrobe.equipped.hatId || null,
-        mufflerId: m.wardrobe.equipped.mufflerId || null,
-      };
+      return normalizeWardrobe(m.wardrobe.equipped);
     }
-    return (st && st.wardrobe) ? { hatId: st.wardrobe.hatId || null, mufflerId: st.wardrobe.mufflerId || null } : { hatId: null, mufflerId: null };
+    return (st && st.wardrobe) ? normalizeWardrobe(st.wardrobe) : normalizeWardrobe(null);
   }
 
   function setWardrobe(charId, equipped = {}, opts = {}) {
     const id = String(charId || getMyId());
     if (!playerState[id]) return;
-    const clean = { hatId: equipped.hatId || null, mufflerId: equipped.mufflerId || null };
+    const clean = normalizeWardrobe(equipped);
     playerState[id].wardrobeOverride = null;
     playerState[id].wardrobe = clean;
     try { localStorage.setItem('petWardrobe:' + id, JSON.stringify(clean)); } catch (e) { /* 무시 */ }
@@ -2032,6 +2052,21 @@
   }
 
   // ==========================================================
+  const PAD_VECTOR_PALETTES = {
+    pad_cream: { top: '#F7F4ED', bot: '#DDD6C7', sleeve: '#EDE8DC' },
+    pad_sky: { top: '#8FD0FF', bot: '#4CA7EE', sleeve: '#7CC6FE' },
+    pad_wine: { top: '#E8557E', bot: '#A81C4B', sleeve: '#D94670' },
+  };
+  function isPadOutfit(outfit) {
+    return typeof outfit === 'string' && outfit.startsWith('pad');
+  }
+  function getOutfitSleeveColor(outfit, isFather) {
+    if (outfit === 'coat') return isFather ? '#B47B48' : '#E5D5C5';
+    if (PAD_VECTOR_PALETTES[outfit]) return PAD_VECTOR_PALETTES[outfit].sleeve;
+    if (outfit === 'pad') return isFather ? '#1E3A5F' : '#F4B8C4';
+    return '#FDBA8C';
+  }
+
   // 턱걸이(pullup) 및 게임중(gaming) 전용: PNG 원본의 아래쪽 팔이 중복 출력(팔 4개 현상)되지 않도록
   // 3D Mii 헤드만 크롭하고 몸통·바지·신발을 깔끔한 3D 도형으로 렌더링하여 팔이 정확히 2개만 보이게 하는 헬퍼!
   // ==========================================================
@@ -2092,7 +2127,7 @@
     const torsoTopY = neckY - 3 * u;
     const torsoBotY = (outfit === 'coat' && !isMutul) ? (hipY + bodyH * 0.16) : (hipY + 3 * u);
     const torsoH = torsoBotY - torsoTopY;
-    const torsoW = (outfit === 'coat' || outfit === 'pad') && !isMutul ? 40 * u : 35 * u;
+    const torsoW = (outfit === 'coat' || isPadOutfit(outfit)) && !isMutul ? 40 * u : 35 * u;
 
     if (isMutul) {
       // 미니 머털도사 전통 조끼/도포 몸통 + 주황색 동정 깃
@@ -2130,10 +2165,14 @@
       ctx.roundRect(-torsoW * 0.48, torsoTopY + 1 * u, torsoW * 0.96, 10 * u, 5 * u);
       ctx.roundRect(1 * u, torsoTopY + 7 * u, 9 * u, 16 * u, 3 * u);
       ctx.fill();
-    } else if (outfit === 'pad') {
-      // 겨울 패딩 점퍼 (퀼팅 스티치)
+    } else if (isPadOutfit(outfit)) {
+      // 겨울 패딩 점퍼 (퀼팅 스티치 · 기본/선물 3종 색상 공용)
       const pGrad = ctx.createLinearGradient(0, torsoTopY, 0, torsoBotY);
-      if (isFather) {
+      const customPal = PAD_VECTOR_PALETTES[outfit];
+      if (customPal) {
+        pGrad.addColorStop(0, customPal.top);
+        pGrad.addColorStop(1, customPal.bot);
+      } else if (isFather) {
         pGrad.addColorStop(0, '#1E3A5F');
         pGrad.addColorStop(1, '#0F2342');
       } else {
@@ -2262,11 +2301,7 @@
     ctx.fill();
 
     // 어깨에서 게임기 양옆으로 모인 딱 2개의 팔!
-    const sleeveColor = outfit === 'coat'
-      ? (isFather ? '#B47B48' : '#E5D5C5')
-      : outfit === 'pad'
-        ? (isFather ? '#1E3A5F' : '#F4B8C4')
-        : '#FDBA8C';
+    const sleeveColor = getOutfitSleeveColor(outfit, isFather);
     ctx.strokeStyle = sleeveColor;
     ctx.lineWidth = 10 * u;
     ctx.lineCap = 'round';
@@ -2479,7 +2514,9 @@
     const isSideView = act === 'walk' && (Math.abs(yaw) > 0.25 || isWalking);
     const facingLeft = yaw < -0.15;
 
-    const outfit = wx.outfit || 'short';
+    const wb = getWardrobeFor(charId);
+    const customPad = wb && wb.paddingId && CHAR_ASSETS[`${charId}_${wb.paddingId}_front`] ? wb.paddingId : null;
+    const outfit = customPad || wx.outfit || 'short';
     const viewKey = isSideView ? 'side' : 'front';
     const spriteKey = `${charId}_${outfit}_${viewKey}`;
     const fallbackKey = `${charId}_short_${viewKey}`;
@@ -2534,11 +2571,7 @@
       ctx.translate(cx, groundY + jumpY);
 
       // 1) 어깨에서 머리 위 철봉 바깥쪽(±26)으로 뻗어 매달린 딱 2개의 팔!
-      const sleeveColor = outfit === 'coat'
-        ? (isFather ? '#B47B48' : '#E5D5C5')
-        : outfit === 'pad'
-          ? (isFather ? '#1E3A5F' : '#F4B8C4')
-          : '#FDBA8C';
+      const sleeveColor = getOutfitSleeveColor(outfit, isFather);
       ctx.strokeStyle = sleeveColor;
       ctx.lineWidth = 10 * u;
       ctx.lineCap = 'round';
@@ -2957,8 +2990,12 @@
       const sum = WARDROBE.getSummaryFor(curMem);
       const hatLabel = sum.hat ? sum.hat.name : '모자 미착용';
       const mufLabel = sum.muffler ? sum.muffler.name : '머플러 미착용';
+      const padChipHtml = sum.padding
+        ? `<span class="pet-wb-chip active">🧥 ${sum.padding.name}</span>`
+        : (sum.ownedPaddingCount > 0 ? `<span class="pet-wb-chip">🧥 패딩 미착용</span>` : '');
       wardrobeBarEl.innerHTML = `
         <div class="pet-wb-chips">
+          ${padChipHtml}
           <span class="pet-wb-chip ${sum.hat ? 'active' : ''}">🧢 ${hatLabel}</span>
           <span class="pet-wb-chip ${sum.muffler ? 'active' : ''}">🧣 ${mufLabel}</span>
         </div>
@@ -3133,7 +3170,7 @@
       }
       if (curMem && window.WARDROBE) {
         const eq = WARDROBE.ensureState(curMem).equipped;
-        playerState[myId].wardrobe = { hatId: eq.hatId || null, mufflerId: eq.mufflerId || null };
+        playerState[myId].wardrobe = normalizeWardrobe(eq);
         try { localStorage.setItem('petWardrobe:' + myId, JSON.stringify(playerState[myId].wardrobe)); } catch (e) {}
         renderWardrobeBar();
       }
@@ -3268,7 +3305,7 @@
             !(mSnap.metadata && mSnap.metadata.hasPendingWrites)
           ) {
             const eq = mData.wardrobe.equipped;
-            playerState[id].wardrobe = { hatId: eq.hatId || null, mufflerId: eq.mufflerId || null };
+            playerState[id].wardrobe = normalizeWardrobe(eq);
             try { localStorage.setItem('petWardrobe:' + id, JSON.stringify(playerState[id].wardrobe)); } catch (e) {}
           }
         }, () => {});
@@ -3295,7 +3332,7 @@
             ['610708', '691105'].forEach((id) => {
               if (id !== myId && data.wardrobe[id] && typeof data.wardrobe[id] === 'object') {
                 const eq = data.wardrobe[id];
-                playerState[id].wardrobe = { hatId: eq.hatId || null, mufflerId: eq.mufflerId || null };
+                playerState[id].wardrobe = normalizeWardrobe(eq);
                 try { localStorage.setItem('petWardrobe:' + id, JSON.stringify(playerState[id].wardrobe)); } catch (e) {}
               }
             });
@@ -3621,10 +3658,7 @@
         playerState[id].crownDate = cfg.crown ? today : null;
       }
       if (cfg.wardrobe && typeof cfg.wardrobe === 'object') {
-        const clean = {
-          hatId: cfg.wardrobe.hatId || null,
-          mufflerId: cfg.wardrobe.mufflerId || null,
-        };
+        const clean = normalizeWardrobe(cfg.wardrobe);
         playerState[id].wardrobeOverride = clean;
         playerState[id].wardrobe = clean;
         try { localStorage.setItem('petWardrobe:' + id, JSON.stringify(clean)); } catch (e) {}
