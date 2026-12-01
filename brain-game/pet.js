@@ -88,24 +88,29 @@
       .hero-compact-stats span{display:inline-flex;align-items:center;gap:3px;}
       .hero-compact-stats .stat-div{color:#CBD5E1;font-weight:400;}
       .hero-compact-stats .stat-card-link{background:#FFF3E0;color:#D97706;padding:2px 8px;border-radius:999px;cursor:pointer;border:1px solid #FDE68A;}
-      .pet-stage-box{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(15,23,42,.13);background:#BAE6FD;user-select:none;-webkit-user-select:none;}
-      .pet-hud{position:absolute;top:8px;left:10px;right:10px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;}
+      .pet-stage-box{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(15,23,42,.13);background:#BAE6FD;user-select:none;-webkit-user-select:none;animation:petEaseSlideUp .48s ease-in both;}
+      @keyframes petEaseSlideUp{0%{opacity:0;transform:translateY(14px);}100%{opacity:1;transform:translateY(0);}}
+      @keyframes petHudEaseIn{0%{opacity:0;transform:translateY(-6px);}100%{opacity:1;transform:translateY(0);}}
+      @keyframes petChipEaseIn{0%{opacity:0;transform:translateY(6px);}100%{opacity:1;transform:translateY(0);}}
+      @keyframes petBubbleReveal{0%{opacity:0;transform:translateY(7px) scale(.97);}100%{opacity:1;transform:translateY(0) scale(1);}}
+      .pet-hud{position:absolute;top:8px;left:10px;right:10px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;animation:petHudEaseIn .4s ease-in .08s both;}
       .pet-sync-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);color:#0F172A;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.1);white-space:nowrap;}
       .pet-sync-dot{width:7px;height:7px;border-radius:50%;background:#10B981;display:inline-block;box-shadow:0 0 0 2px rgba(16,185,129,.25);}
       .pet-wx-pill{pointer-events:auto;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);}
-      .pet-bubble-wrap{position:absolute;top:36px;left:12px;right:12px;z-index:4;display:flex;justify-content:center;pointer-events:none;}
-      .pet-bubble{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid #FDE68A;border-radius:999px;padding:4px 12px;font-family:'Jua';font-size:12.5px;color:#1E293B;line-height:1.25;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;transition:opacity .35s ease,transform .35s ease;}
+      .pet-bubble-wrap{position:absolute;top:36px;left:12px;right:12px;z-index:4;display:flex;justify-content:center;pointer-events:none;animation:petBubbleReveal .42s ease-in .14s both;}
+      .pet-bubble{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid #FDE68A;border-radius:999px;padding:4px 12px;font-family:'Jua';font-size:12.5px;color:#1E293B;line-height:1.25;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;transition:opacity .35s ease-in,transform .35s ease-in;}
+      .pet-bubble.is-enter{animation:petBubbleReveal .36s ease-in both;}
       .pet-bubble.is-hidden{opacity:0;transform:translateY(-6px);}
       .pet-canvas-wrap{position:relative;z-index:3;height:280px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;}
       .pet-canvas{width:100%;height:280px;display:block;}
       .pet-fx-layer{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
       .pet-float-item{position:absolute;font-size:24px;animation:petFloatUp .95s ease-out forwards;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.2));}
       @keyframes petFloatUp{0%{opacity:1;transform:translate(-50%,0) scale(.6);}40%{opacity:1;transform:translate(-50%,-28px) scale(1.2);}100%{opacity:0;transform:translate(-50%,-64px) scale(.9);}}
-      .pet-wardrobe-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-top:1.5px solid rgba(251,191,36,.35);}
+      .pet-wardrobe-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-top:1.5px solid rgba(251,191,36,.35);animation:petChipEaseIn .42s ease-in .18s both;}
       .pet-wb-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
-      .pet-wb-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#FFF;color:#64748B;border:1px solid #E2E8F0;max-width:215px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+      .pet-wb-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#FFF;color:#64748B;border:1px solid #E2E8F0;max-width:215px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;animation:petChipEaseIn .32s ease-in both;}
       .pet-wb-chip.active{background:#FEF9C3;color:#92400E;border-color:#F59E0B;}
-      .pet-wb-open{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#F59E0B,#D97706);box-shadow:0 3px 0 #B45309;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+      .pet-wb-open{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#F59E0B,#D97706);box-shadow:0 3px 0 #B45309;cursor:pointer;white-space:nowrap;flex-shrink:0;animation:petChipEaseIn .34s ease-in both;}
       .pet-wb-open:active{transform:translateY(2px);box-shadow:0 1px 0 #B45309;}
     `;
     document.head.appendChild(st);
@@ -2395,7 +2400,7 @@
       const ix = (idx - 1) * 28 + Math.sin(t * 1.8 + idx) * 4;
       const iy = consoleY - 14 - cycle * 34;
       ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - cycle * 0.9);
+      ctx.globalAlpha *= Math.max(0, 1 - cycle * 0.9);
       ctx.font = '14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(ic, ix, iy);
@@ -3006,9 +3011,11 @@
       };
       const openBtn = wardrobeBarEl.querySelector('#petOpenWardrobeBtn');
       if (openBtn) openBtn.addEventListener('click', openInv);
-      wardrobeBarEl.querySelectorAll('.pet-wb-chip').forEach((chip) => {
+      wardrobeBarEl.querySelectorAll('.pet-wb-chip').forEach((chip, idx) => {
+        chip.style.animationDelay = `${idx * 45}ms`;
         chip.addEventListener('click', openInv);
       });
+      if (openBtn) openBtn.style.animationDelay = '90ms';
     }
     renderWardrobeBar();
 
@@ -3197,8 +3204,10 @@
 
     let bubbleTimer = null;
     function say(text, duration = 2600) {
-      bubbleEl.classList.remove('is-hidden');
+      bubbleEl.classList.remove('is-hidden', 'is-enter');
+      void bubbleEl.offsetWidth;
       bubbleEl.textContent = text;
+      bubbleEl.classList.add('is-enter');
       if (bubbleTimer) clearTimeout(bubbleTimer);
       if (duration > 0) {
         bubbleTimer = setTimeout(() => {
@@ -3469,6 +3478,37 @@
       r: Math.random() * 20,
     }));
 
+    const mountStartedAt = performance.now();
+    const charAppearDelay = { '610708': 50, '691105': 110, mutul: 175, puppy: 235 };
+    const charSpriteSince = {};
+    const charLastLookKey = {};
+
+    function computeCharReveal(id, now, baseAlpha = 0) {
+      const mountElapsed = Math.max(0, now - mountStartedAt - (charAppearDelay[id] || 0));
+      const mRaw = Math.min(1, mountElapsed / 420);
+      const mountEase = mRaw * mRaw; // smooth quadratic ease-in
+
+      let lookKey = '';
+      if (id === '610708' || id === '691105') {
+        const wb = getWardrobeFor(id);
+        const pad = (wb && wb.paddingId) || wx.outfit || 'short';
+        lookKey = `${pad}|${wb?.hatId || ''}|${wb?.mufflerId || ''}`;
+      } else {
+        lookKey = id;
+      }
+      if (!charLastLookKey[id]) {
+        charLastLookKey[id] = lookKey;
+        charSpriteSince[id] = now;
+      } else if (charLastLookKey[id] !== lookKey) {
+        charLastLookKey[id] = lookKey;
+        charSpriteSince[id] = now;
+      }
+      const sRaw = Math.min(1, Math.max(0, (now - charSpriteSince[id]) / 300));
+      const lookEase = baseAlpha + (1 - baseAlpha) * (sRaw * sRaw);
+      const alpha = Math.min(mountEase, lookEase);
+      return { alpha, offsetY: (1 - alpha) * 8 };
+    }
+
     let rafId = null;
     let lastNightCheck = 0;
     function renderLoop(now) {
@@ -3562,21 +3602,35 @@
       }
 
       const order = ['610708', '691105'].sort((a, b) => chars[a].z - chars[b].z);
+      const revealById = {};
       order.forEach((id) => {
+        const rv = computeCharReveal(id, now, 0.25);
+        revealById[id] = rv;
+        ctx.save();
+        ctx.globalAlpha = rv.alpha;
+        ctx.translate(0, rv.offsetY);
         drawMii3DCharacter(ctx, id, chars[id], t, wx);
+        ctx.restore();
       });
 
       const midX = (chars['610708'].x + chars['691105'].x) * 0.5;
       const midY = 202 + Math.sin(t * 1.5) * 3.5;
+      const heartAlpha = Math.min(revealById['610708']?.alpha ?? 1, revealById['691105']?.alpha ?? 1);
       ctx.save();
+      ctx.globalAlpha = heartAlpha;
       ctx.font = '24px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('❤️', midX, midY);
+      ctx.fillText('❤️', midX, midY + (1 - heartAlpha) * 6);
       ctx.restore();
 
       const compOrder = ['mutul', 'puppy'].sort((a, b) => chars[a].z - chars[b].z);
       compOrder.forEach((cid) => {
+        const rv = computeCharReveal(cid, now, 0.25);
+        ctx.save();
+        ctx.globalAlpha = rv.alpha;
+        ctx.translate(0, rv.offsetY);
         drawMiniCompanion(ctx, cid, chars[cid], t, wx);
+        ctx.restore();
       });
 
       rafId = requestAnimationFrame(renderLoop);
