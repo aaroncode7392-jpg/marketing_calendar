@@ -2081,6 +2081,121 @@
       border-radius: 999px;
     }
 
+    /* splash circular loading overlay */
+    .splash-loader-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 30% 20%, #FFFBF2 0%, #FBF4E6 65%, #F2E4CB 100%);
+      text-align: center;
+      animation: fade .3s ease-in both;
+      transition: opacity .34s ease-out, transform .34s ease-out;
+    }
+
+    .splash-loader-wrap.is-leaving {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .splash-loader-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 30px;
+      color: var(--ink);
+      margin-bottom: 18px;
+      letter-spacing: .5px;
+    }
+
+    .splash-ring-box {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFDF8;
+      border-radius: 50%;
+      box-shadow: 0 12px 32px rgba(120, 90, 60, 0.14), inset 0 2px 8px rgba(255, 255, 255, 0.9);
+    }
+
+    .splash-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 174px;
+      height: 174px;
+      transform: rotate(-90deg);
+    }
+
+    .splash-ring-center {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash-ring-pct {
+      font-family: 'Jua', sans-serif;
+      font-size: 38px;
+      color: #24786A;
+      line-height: 1.05;
+    }
+
+    .splash-loader-sub {
+      margin-top: 18px;
+      font-size: 16px;
+      color: var(--ink-soft);
+    }
+
+    @keyframes splashRevealEaseIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .splash-ready-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .5s ease-in;
+      background: linear-gradient(160deg, #2B241E 0%, #1B1612 100%);
+    }
+
+    .splash-ready-bg.is-visible {
+      opacity: 1;
+    }
+
+    .splash-ready-stage {
+      display: none;
+      position: relative;
+      z-index: 1;
+      min-height: 88vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: center;
+      padding-bottom: 16px;
+    }
+
+    .splash-ready-stage.is-visible {
+      display: flex;
+      animation: splashRevealEaseIn .48s ease-in both;
+    }
+
     /* card grids */
     .mycard-grid {
       display: grid;
@@ -3173,37 +3288,211 @@
     }
 
     // ---------- 메인(스플래시) 화면 ----------
+    const splashMediaCache = {};
+    async function fetchSplashMediaWithProgress({ url, isVideo, expectedBytes, signal, onProgress }) {
+      if (splashMediaCache[url]) {
+        onProgress(100);
+        return splashMediaCache[url];
+      }
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const headerLen = Number(res.headers.get('content-length') || 0);
+      const total = headerLen > 0 ? headerLen : expectedBytes;
+      let blob;
+
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.byteLength;
+          const ratio = total > 0 ? Math.min(1, received / total) : (1 - Math.exp(-received / 4000000));
+          onProgress(Math.min(96, Math.round(ratio * 96)));
+        }
+        const mime = res.headers.get('content-type') || (isVideo ? 'video/mp4' : 'image/gif');
+        blob = new Blob(chunks, { type: mime });
+      } else {
+        onProgress(55);
+        blob = await res.blob();
+      }
+
+      onProgress(98);
+      const blobUrl = URL.createObjectURL(blob);
+
+      await new Promise((resolve) => {
+        let settled = false;
+        const finish = () => { if (!settled) { settled = true; resolve(); } };
+        const guard = setTimeout(finish, 1800);
+        if (isVideo) {
+          const pre = document.createElement('video');
+          pre.preload = 'auto';
+          pre.muted = true;
+          pre.playsInline = true;
+          pre.onloadeddata = () => { clearTimeout(guard); finish(); };
+          pre.onerror = () => { clearTimeout(guard); finish(); };
+          pre.src = blobUrl;
+        } else {
+          const pre = new Image();
+          pre.onload = async () => {
+            try { if (pre.decode) await pre.decode(); } catch (e) { }
+            clearTimeout(guard);
+            finish();
+          };
+          pre.onerror = () => { clearTimeout(guard); finish(); };
+          pre.src = blobUrl;
+        }
+      });
+
+      splashMediaCache[url] = blobUrl;
+      onProgress(100);
+      return blobUrl;
+    }
+
     function renderSplashScreen(isNew = false) {
       setGameBackground(null);
       clear();
-      let bgHtml = `
-      <div style="position:fixed;inset:0;z-index:0;overflow:hidden;">
-        <img src="assets/main-bg.gif" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(30,20,15,.12) 0%, rgba(30,20,15,.5) 65%, rgba(20,14,10,.74) 100%);"></div>
-      </div>
-  `;
-      if (currentMember && currentMember.birthdate === '691105' && Math.random() < 0.5) {
-        bgHtml = `
-      <div style="position:fixed;inset:0;z-index:0;overflow:hidden;">
-        <video src="assets/691105.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(30,20,15,.12) 0%, rgba(30,20,15,.5) 65%, rgba(20,14,10,.74) 100%);"></div>
-      </div>
-    `;
-      }
+
+      const useVideo = !!(currentMember && currentMember.birthdate === '691105' && Math.random() < 0.5);
+      const mediaUrl = useVideo ? 'assets/691105.mp4' : 'assets/main-bg.gif';
+      const expectedBytes = useVideo ? 4159430 : 17854599;
+      const RING_R = 74;
+      const RING_C = 2 * Math.PI * RING_R;
 
       const v = el(`
     <div style="width:100%;height:100%;">
-      ${bgHtml}
-      <div class="fade" style="position:relative;z-index:1;min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding-bottom:16px;">
+      <div class="splash-ready-bg" id="splashBgWrap">
+        <div id="splashBgMediaSlot" style="width:100%;height:100%;"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(30,20,15,.12) 0%, rgba(30,20,15,.5) 65%, rgba(20,14,10,.74) 100%);"></div>
+      </div>
+
+      <div class="splash-loader-wrap" id="splashLoader" role="status" aria-live="polite">
+        <div class="splash-loader-title">게임 접속중</div>
+        <div class="splash-ring-box">
+          <svg class="splash-ring-svg" viewBox="0 0 174 174" aria-hidden="true">
+            <defs>
+              <linearGradient id="splashRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#48C6B0" />
+                <stop offset="100%" stop-color="#2B9382" />
+              </linearGradient>
+            </defs>
+            <circle cx="87" cy="87" r="${RING_R}" fill="none" stroke="#EAD9BE" stroke-width="11" />
+            <circle id="splashRingFill" cx="87" cy="87" r="${RING_R}" fill="none" stroke="url(#splashRingGrad)"
+              stroke-width="11" stroke-linecap="round"
+              stroke-dasharray="${RING_C.toFixed(2)}" stroke-dashoffset="${RING_C.toFixed(2)}" />
+          </svg>
+          <div class="splash-ring-center">
+            <div style="font-size:28px;line-height:1;margin-bottom:2px;">🧠</div>
+            <div class="splash-ring-pct" id="splashPctText">0%</div>
+          </div>
+        </div>
+        <div class="splash-loader-sub" id="splashSubText">배경을 불러오고 있어요...</div>
+      </div>
+
+      <div class="splash-ready-stage" id="splashReadyStage">
         <button class="btn" id="goStart" style="background:#3FA796;font-size:22px;padding:16px;max-width:340px;box-shadow:0 6px 0 rgba(0,0,0,.25);margin-bottom:26px;">✨ [매일 머리 좋아지기]</button>
         <div style="font-family:'Jua';font-size:32px;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.55);margin-bottom:8px;">🧠 오늘의 두뇌 운동</div>
         <div style="font-size:16px;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.5);margin-bottom:12px;">두뇌 운동으로 치매 요괴를 물리쳐요!</div>
         <button class="footer-link" id="splashAdmin" style="margin-top:10px;color:rgba(255,255,255,.82);">관리자 페이지</button>
       </div>
     </div>`);
+
       app.appendChild(v);
       v.querySelector('#goStart').addEventListener('click', () => renderHome(isNew));
       v.querySelector('#splashAdmin').addEventListener('click', () => renderAdminPinScreen());
+
+      const loaderEl = v.querySelector('#splashLoader');
+      const bgWrapEl = v.querySelector('#splashBgWrap');
+      const bgSlotEl = v.querySelector('#splashBgMediaSlot');
+      const readyStageEl = v.querySelector('#splashReadyStage');
+      const ringFillEl = v.querySelector('#splashRingFill');
+      const pctTextEl = v.querySelector('#splashPctText');
+      const subTextEl = v.querySelector('#splashSubText');
+
+      let targetPct = 0;
+      let displayPct = 0;
+      let mediaReady = false;
+      let resolvedSrc = null;
+      let revealed = false;
+      let rafId = null;
+      const ac = new AbortController();
+
+      function revealStartPage() {
+        if (revealed || !v.isConnected) return;
+        revealed = true;
+        if (resolvedSrc) {
+          bgSlotEl.innerHTML = useVideo
+            ? `<video src="${resolvedSrc}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>`
+            : `<img src="${resolvedSrc}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
+        }
+        bgWrapEl.classList.add('is-visible');
+        loaderEl.classList.add('is-leaving');
+        setTimeout(() => {
+          if (!v.isConnected) return;
+          loaderEl.remove();
+          readyStageEl.classList.add('is-visible');
+        }, 280);
+      }
+
+      let lastTs = performance.now();
+      function tickProgress(now) {
+        if (!v.isConnected) {
+          ac.abort();
+          return;
+        }
+        const dt = Math.min(64, now - lastTs);
+        lastTs = now;
+
+        const diff = targetPct - displayPct;
+        if (diff > 0.05) {
+          // Sweep smoothly up to real target (and fast-sweep nicely if cached so ring stays readable)
+          const step = Math.max(diff * 0.16, (dt / 1000) * (mediaReady ? 220 : 65));
+          displayPct = Math.min(targetPct, displayPct + step);
+        } else if (mediaReady) {
+          displayPct = 100;
+        }
+
+        const shown = Math.min(100, Math.round(displayPct));
+        ringFillEl.style.strokeDashoffset = (RING_C * (1 - displayPct / 100)).toFixed(2);
+        pctTextEl.textContent = `${shown}%`;
+        subTextEl.textContent = shown >= 100
+          ? '준비 완료!'
+          : shown >= 75
+            ? '거의 다 준비됐어요!'
+            : '배경을 불러오고 있어요...';
+
+        if (mediaReady && displayPct >= 99.6) {
+          ringFillEl.style.strokeDashoffset = '0';
+          pctTextEl.textContent = '100%';
+          subTextEl.textContent = '준비 완료!';
+          setTimeout(revealStartPage, 140);
+          return;
+        }
+        rafId = requestAnimationFrame(tickProgress);
+      }
+      rafId = requestAnimationFrame(tickProgress);
+
+      fetchSplashMediaWithProgress({
+        url: mediaUrl,
+        isVideo: useVideo,
+        expectedBytes,
+        signal: ac.signal,
+        onProgress: (p) => { targetPct = Math.max(targetPct, p); }
+      })
+        .then((blobUrl) => {
+          resolvedSrc = blobUrl;
+          targetPct = 100;
+          mediaReady = true;
+        })
+        .catch(() => {
+          // Offline or failed fetch fallback: still reveal start screen cleanly
+          resolvedSrc = null;
+          targetPct = 100;
+          mediaReady = true;
+        });
     }
 
     // ---------- LOGIN ----------
