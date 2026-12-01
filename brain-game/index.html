@@ -3661,6 +3661,7 @@
         <div class="login-footer-row">
           <button type="button" class="footer-link" id="toBirthdayPad">다른 생년월일 입력</button>
           <button type="button" class="footer-link" id="toAdmin">관리자 페이지</button>
+          <button type="button" class="footer-link" id="loginAdminUser">관리자</button>
         </div>
       </div>
     </div>`);
@@ -3668,23 +3669,27 @@
       app.appendChild(v);
       let locked = false;
       const btns = v.querySelectorAll('.login-avatar-btn');
+      const enterAs = (bd, sourceEl) => {
+        if (locked) return;
+        locked = true;
+        btns.forEach((b) => { b.disabled = true; });
+        const adminUserBtn = v.querySelector('#loginAdminUser');
+        if (adminUserBtn) adminUserBtn.disabled = true;
+        juiceTap(sourceEl);
+        beep(520, 0.08);
+        celebrateAt(sourceEl, { count: 10 });
+        setTimeout(() => {
+          Promise.resolve(attemptLogin(bd)).catch(() => {
+            locked = false;
+            btns.forEach((b) => { b.disabled = false; });
+            if (adminUserBtn) adminUserBtn.disabled = false;
+          });
+        }, 180);
+      };
       btns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (locked) return;
-          locked = true;
-          btns.forEach((b) => { b.disabled = true; });
-          juiceTap(btn);
-          beep(520, 0.08);
-          celebrateAt(btn, { count: 10 });
-          const bd = btn.dataset.bd;
-          setTimeout(() => {
-            Promise.resolve(attemptLogin(bd)).catch(() => {
-              locked = false;
-              btns.forEach((b) => { b.disabled = false; });
-            });
-          }, 180);
-        });
+        btn.addEventListener('click', () => enterAs(btn.dataset.bd, btn));
       });
+      v.querySelector('#loginAdminUser').addEventListener('click', (e) => enterAs('941128', e.currentTarget));
       v.querySelector('#toBirthdayPad').addEventListener('click', () => renderBirthdayLoginScreen());
       v.querySelector('#toAdmin').addEventListener('click', () => renderAdminPinScreen());
     }
