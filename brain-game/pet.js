@@ -283,42 +283,70 @@
     syncPlayerStateToFirestore();
   }
 
-  function getCurrentSeason() {
-    const m = new Date().getMonth() + 1;
-    if (m >= 3 && m <= 5) return 'spring';
-    if (m >= 6 && m <= 8) return 'summer';
-    if (m >= 9 && m <= 11) return 'autumn';
+  // 1/1~2월 말: 설날 | 3~4월: 봄 | 5~9월: 여름 | 10월~11/23: 가을 | 11월 마지막 주(24일)~12/31: 크리스마스
+  function getCalendarTheme(inputDate) {
+    if (!inputDate && typeof window !== 'undefined' && typeof window.getAppSeasonalTheme === 'function') {
+      return window.getAppSeasonalTheme();
+    }
+    const now = inputDate instanceof Date
+      ? inputDate
+      : (typeof window !== 'undefined' && window.__APP_DATE_OVERRIDE ? new Date(window.__APP_DATE_OVERRIDE) : new Date());
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    if ((m === 11 && d >= 24) || m === 12) return 'xmas';
+    if (m === 1 || m === 2) return 'seollal';
+    if (m === 3 || m === 4) return 'spring';
+    if (m >= 5 && m <= 9) return 'summer';
+    return 'autumn';
+  }
+
+  function seasonFromTheme(theme) {
+    if (theme === 'spring') return 'spring';
+    if (theme === 'summer') return 'summer';
+    if (theme === 'autumn') return 'autumn';
     return 'winter';
+  }
+
+  function getCurrentSeason() {
+    return seasonFromTheme(getCalendarTheme());
   }
 
   function parseWeatherState(brief, previewPreset) {
     if (previewPreset) {
+      const calTheme = getCalendarTheme();
+      const calSeason = seasonFromTheme(calTheme);
       if (previewPreset === 'drizzle') {
-        return { season: getCurrentSeason(), isChristmas: false, isRain: true, isDrizzle: true, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: true, badge: '🌦️ 이슬비 · 우산 산책', line: '🌦️ 촉촉한 이슬비가 내려서 우산을 챙겨 들고 산책해요!' };
+        return { theme: calTheme, season: calSeason, isChristmas: false, isSeollal: calTheme === 'seollal', isRain: true, isDrizzle: true, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: true, badge: '🌦️ 이슬비 · 우산 산책', line: '🌦️ 촉촉한 이슬비가 내려서 우산을 챙겨 들고 산책해요!' };
       }
       if (previewPreset === 'rain') {
-        return { season: getCurrentSeason(), isChristmas: false, isRain: true, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: true, badge: '☂️ 비 · 우산 산책', line: '☂️ 비가 내려서 두 분 다 우산을 챙겨 들고 산책 중이에요!' };
+        return { theme: calTheme, season: calSeason, isChristmas: false, isSeollal: calTheme === 'seollal', isRain: true, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: true, badge: '☂️ 비 · 우산 산책', line: '☂️ 비가 내려서 두 분 다 우산을 챙겨 들고 산책 중이에요!' };
+      }
+      if (previewPreset === 'seollal') {
+        return { theme: 'seollal', season: 'winter', isChristmas: false, isSeollal: true, isRain: false, isDrizzle: false, isSnow: false, isCold: true, isHot: false, isNight: false, outfit: 'coat', hasUmbrella: false, badge: '🧧 설날 · 복된 새해 광장', line: '🧧 새해 복 많이 받으세요! 설날 광장에서 따뜻한 코트를 입고 산책해요!' };
       }
       if (previewPreset === 'cold') {
-        return { season: 'winter', isChristmas: true, isRain: false, isDrizzle: false, isSnow: false, isCold: true, isHot: false, isNight: false, outfit: 'coat', hasUmbrella: false, badge: '🎄 추위 · 코트와 목도리', line: '🎄 크리스마스 겨울 광장! 날씨가 쌀쌀해서 따뜻한 코트와 목도리를 두르고 산책해요!' };
+        return { theme: 'xmas', season: 'winter', isChristmas: true, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: true, isHot: false, isNight: false, outfit: 'coat', hasUmbrella: false, badge: '🎄 추위 · 코트와 목도리', line: '🎄 크리스마스 겨울 광장! 날씨가 쌀쌀해서 따뜻한 코트와 목도리를 두르고 산책해요!' };
       }
       if (previewPreset === 'snow') {
-        return { season: 'winter', isChristmas: true, isRain: false, isDrizzle: false, isSnow: true, isCold: true, isHot: false, isNight: false, outfit: 'pad', hasUmbrella: true, badge: '🎄 눈 · 우산과 패딩', line: '🎄 화이트 크리스마스! 함박눈이 내려서 패딩을 입고 우산을 쓰고 걸어요!' };
+        return { theme: 'xmas', season: 'winter', isChristmas: true, isSeollal: false, isRain: false, isDrizzle: false, isSnow: true, isCold: true, isHot: false, isNight: false, outfit: 'pad', hasUmbrella: true, badge: '🎄 눈 · 우산과 패딩', line: '🎄 화이트 크리스마스! 함박눈이 내려서 패딩을 입고 우산을 쓰고 걸어요!' };
       }
       if (previewPreset === 'hot') {
-        return { season: 'summer', isChristmas: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: true, isNight: false, outfit: 'short', hasUmbrella: false, badge: '☀️ 더움 · 시원한 반팔', line: '☀️ 햇살이 따뜻한 날이라 시원한 반팔 차림으로 산책 중이에요!' };
+        return { theme: 'summer', season: 'summer', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: true, isNight: false, outfit: 'short', hasUmbrella: false, badge: '☀️ 여름 · 시원한 반팔', line: '☀️ 푸르른 여름 광장! 햇살이 따뜻해 시원한 반팔 차림으로 산책 중이에요!' };
       }
       if (previewPreset === 'spring') {
-        return { season: 'spring', isChristmas: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '🌸 봄꽃 공원 · 반팔', line: '🌸 벚꽃이 살랑살랑 흩날리는 봄날 공원을 함께 걸어요!' };
+        return { theme: 'spring', season: 'spring', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '🌸 봄꽃 공원 · 반팔', line: '🌸 벚꽃이 살랑살랑 흩날리는 봄날 공원을 함께 걸어요!' };
+      }
+      if (previewPreset === 'autumn') {
+        return { theme: 'autumn', season: 'autumn', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'coat', hasUmbrella: false, badge: '🍁 가을 단풍 공원', line: '🍁 노랑·빨강 단풍잎이 물든 가을 공원 산책로를 함께 걸어요!' };
       }
       if (previewPreset === 'night') {
-        return applyNightIndoor({ season: 'autumn', isChristmas: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: true, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
+        return applyNightIndoor({ theme: calTheme, season: calSeason, isChristmas: calTheme === 'xmas', isSeollal: calTheme === 'seollal', isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: true, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'nightRain') {
-        return applyNightIndoor({ season: getCurrentSeason(), isChristmas: false, isRain: true, isDrizzle: true, isSnow: false, isCold: false, isHot: false, isNight: true, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
+        return applyNightIndoor({ theme: calTheme, season: calSeason, isChristmas: calTheme === 'xmas', isSeollal: calTheme === 'seollal', isRain: true, isDrizzle: true, isSnow: false, isCold: false, isHot: false, isNight: true, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'nightSnow') {
-        return applyNightIndoor({ season: 'winter', isChristmas: true, isRain: false, isDrizzle: false, isSnow: true, isCold: true, isHot: false, isNight: true, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
+        return applyNightIndoor({ theme: calTheme === 'seollal' ? 'seollal' : 'xmas', season: 'winter', isChristmas: calTheme !== 'seollal', isSeollal: calTheme === 'seollal', isRain: false, isDrizzle: false, isSnow: true, isCold: true, isHot: false, isNight: true, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
     }
 
@@ -348,16 +376,15 @@
     const isCold = !isSnow && temp <= 10;
     const isHot = temp >= 23;
 
-    let season = getCurrentSeason();
-    if (isSnow || (!isRain && (isCold || temp <= 10))) season = 'winter';
-    else if (isHot) season = 'summer';
-
-    // 이슬비·비가 내릴 때는 눈 덮인 크리스마스 배경 대신 비/이슬비 맵이 표현되도록 함!
-    const isChristmas = Boolean(!isRain && (isSnow || isCold || season === 'winter'));
+    // 공간 컨셉(설날·봄·여름·가을·크리스마스)은 달력 일정에 엄격히 맞추고, 옷차림은 실제 기온·눈비에 맞춤
+    const theme = getCalendarTheme();
+    const season = seasonFromTheme(theme);
+    const isChristmas = Boolean(!isRain && theme === 'xmas');
+    const isSeollal = Boolean(theme === 'seollal');
 
     let outfit = 'short';
     if (isSnow) outfit = 'pad';
-    else if (isCold || season === 'winter') outfit = 'coat';
+    else if (isCold || theme === 'xmas' || theme === 'seollal') outfit = 'coat';
     else outfit = 'short';
 
     const hasUmbrella = isRain || isSnow;
@@ -365,8 +392,15 @@
     let badge = '🌤️ 산책하기 좋은 날';
     let line = '😊 광장에서 산책·턱걸이 운동·의자 휴식·낮잠을 자유롭게 즐겨요!';
     if (isSnow) {
-      badge = `🎄 눈 (${temp}°) · 패딩과 우산`;
-      line = '🎄 화이트 크리스마스! 따뜻한 패딩에 우산을 챙겨 들고 산책해요!';
+      if (isSeollal) {
+        badge = `🧧 설날 눈 (${temp}°) · 패딩과 우산`;
+        line = '🧧 새해 하얀 눈이 소복소복! 따뜻한 패딩에 우산을 챙겨 들고 산책해요!';
+      } else {
+        badge = `${isChristmas ? '🎄' : '❄️'} 눈 (${temp}°) · 패딩과 우산`;
+        line = isChristmas
+          ? '🎄 화이트 크리스마스! 따뜻한 패딩에 우산을 챙겨 들고 산책해요!'
+          : '❄️ 눈이 내리는 날이에요! 따뜻한 패딩에 우산을 챙겨 들고 산책해요!';
+      }
     } else if (isDrizzle && isCold) {
       badge = `🌦️ 이슬비 (${temp}°) · 코트와 우산`;
       line = '🌦️ 쌀쌀한 이슬비가 촉촉하게 내려요! 코트와 목도리, 우산을 챙겼어요 😊';
@@ -379,18 +413,30 @@
     } else if (isRain) {
       badge = `☂️ 비 (${temp}°) · 우산 산책`;
       line = '☂️ 오늘은 비 소식이 있어요! 외출하실 때 우산 꼭 챙기세요 😊';
-    } else if (isCold || season === 'winter') {
-      badge = `🎄 추위 (${temp}°) · 코트와 목도리`;
-      line = '🎄 크리스마스 겨울 광장! 쌀쌀한 날씨에 따뜻한 코트와 목도리를 착용하셨어요!';
+    } else if (isChristmas) {
+      badge = `🎄 크리스마스 (${temp}°) · 코트와 목도리`;
+      line = '🎄 크리스마스 겨울 광장! 반짝이는 트리 아래에서 따뜻하게 산책해요!';
+    } else if (isSeollal) {
+      badge = `🧧 설날 (${temp}°) · 복된 새해 광장`;
+      line = '🧧 새해 복 많이 받으세요! 청사초롱 빛나는 설날 광장에서 함께 산책해요!';
+    } else if (isCold) {
+      const seasonPrefix = { spring: '🌸 봄 추위', autumn: '🍁 쌀쌀한 가을', summer: '🌿 서늘한 날', winter: '❄️ 겨울 추위' }[season] || '🧥 쌀쌀함';
+      badge = `${seasonPrefix} (${temp}°) · 코트`;
+      line = '🧥 날씨가 다소 쌀쌀해서 따뜻한 코트를 챙겨 입고 산책 중이에요!';
     } else if (isHot) {
       badge = `☀️ 따뜻함 (${temp}°) · 반팔 산책`;
       line = '☀️ 날씨가 따뜻해서 가벼운 반팔 차림으로 상쾌하게 산책해요!';
-    } else if (brief && Number.isFinite(brief.temp)) {
-      const seasonKor = { spring: '🌸 봄', summer: '🌿 여름', autumn: '🍁 가을', winter: '🎄 겨울' }[season];
-      badge = `${seasonKor} ${temp}° · 산책 광장`;
+    } else {
+      const seasonMeta = {
+        spring: { b: '🌸 봄꽃 공원', l: '🌸 벚꽃이 살랑살랑 흩날리는 봄날 공원에서 함께 산책해요!' },
+        summer: { b: '🌿 여름 산책 광장', l: '🌿 푸르른 여름 공원에서 싱그러운 바람을 맞으며 걸어요!' },
+        autumn: { b: '🍁 가을 단풍 광장', l: '🍁 곱게 물든 단풍나무 아래에서 가을 산책을 즐겨요!' },
+      }[season] || { b: '🌤️ 산책 광장', l: '😊 광장에서 산책·턱걸이 운동·의자 휴식·낮잠을 즐겨요!' };
+      badge = Number.isFinite(brief && brief.temp) ? `${seasonMeta.b} ${temp}°` : seasonMeta.b;
+      line = seasonMeta.l;
     }
 
-    return applyNightIndoor({ season, isChristmas, isNight, isRain, isDrizzle, isSnow, isCold, isHot, outfit, hasUmbrella, badge, line, temp });
+    return applyNightIndoor({ theme, season, isChristmas, isSeollal, isNight, isRain, isDrizzle, isSnow, isCold, isHot, outfit, hasUmbrella, badge, line, temp });
   }
 
   // 밤에는 집 안 거실이므로 우산은 내려놓고 편한 실내복(반팔) 차림 + 창밖 날씨 안내 문구
@@ -404,12 +450,22 @@
           ? '창밖엔 비가 주룩주룩 ☔'
           : '창밖엔 반짝이는 서울 야경 ✨';
     const tempTxt = Number.isFinite(state.temp) ? ` ${state.temp}°` : '';
+    const roomPrefix = state.theme === 'seollal'
+      ? '🧧 설날 밤 · 우리집 거실'
+      : state.theme === 'xmas'
+        ? '🎄 성탄 밤 · 우리집 거실'
+        : '🌙 밤 · 우리집 거실';
+    const roomLine = state.theme === 'seollal'
+      ? `🧧 설날 밤, 복 가득한 우리 집 거실에서 오순도순! ${outside}`
+      : state.theme === 'xmas'
+        ? `🎄 크리스마스 트리 빛나는 우리 집 거실에서 오순도순! ${outside}`
+        : `🌙 우리 집 거실에서 오순도순! ${outside}`;
     return {
       ...state,
       outfit: 'short',
       hasUmbrella: false,
-      badge: `🌙 밤 · 우리집 거실${tempTxt}`,
-      line: `🌙 우리 집 거실에서 오순도순! ${outside}`,
+      badge: `${roomPrefix}${tempTxt}`,
+      line: roomLine,
     };
   }
 
@@ -429,8 +485,9 @@
   function drawSceneryBackground(ctx, t, wx, bgParticles, ripples) {
     const W = 580, H = 430;
     const horizonY = 252;
-    // 비·이슬비가 내릴 때는 크리스마스 눈 배경 대신 비/이슬비 맵이 표현되도록 함!
-    const isXmas = Boolean(!wx.isRain && (wx.isChristmas || wx.isSnow));
+    const theme = wx.theme || getCalendarTheme();
+    const isXmas = Boolean(!wx.isRain && theme === 'xmas');
+    const isSeollal = Boolean(theme === 'seollal');
 
     // 밤에는 공원 대신 포근한 아파트 우리 집 거실로 배경 전환!
     if (wx.isNight) {
@@ -467,6 +524,10 @@
         skyGrad.addColorStop(0.55, '#3B82F6');
         skyGrad.addColorStop(1, '#BAE6FD');
       }
+    } else if (isSeollal) {
+      skyGrad.addColorStop(0, '#2563EB');
+      skyGrad.addColorStop(0.55, '#7DD3FC');
+      skyGrad.addColorStop(1, '#FEF3C7');
     } else if (wx.season === 'autumn') {
       skyGrad.addColorStop(0, '#38BDF8');
       skyGrad.addColorStop(0.65, '#BAE6FD');
@@ -482,6 +543,11 @@
     }
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, W, horizonY + 10);
+
+    // 설날 하늘에 날아오르는 방패연
+    if (isSeollal && !wx.isRain) {
+      drawBangpaeyeonKite(ctx, 134, 88, t);
+    }
 
     // 크리스마스 하늘 반짝이는 황금 별빛
     if (isXmas) {
@@ -571,12 +637,18 @@
       lawnTopColor = '#6EE7B7';
       lawnBotColor = '#10B981';
       pathColor = '#94A3B8';
-    } else if (isXmas) {
+    } else if (isXmas || (isSeollal && wx.isSnow)) {
       farHillColor = '#CBD5E1';
       nearHillColor = '#E2E8F0';
       lawnTopColor = '#F8FAFC';
       lawnBotColor = '#E2E8F0';
       pathColor = '#CBD5E1';
+    } else if (isSeollal) {
+      farHillColor = '#93C5FD';
+      nearHillColor = '#86EFAC';
+      lawnTopColor = '#A7F3D0';
+      lawnBotColor = '#6EE7B7';
+      pathColor = '#FEF3C7';
     } else if (wx.season === 'autumn') {
       farHillColor = '#FCD34D';
       nearHillColor = '#BBF7D0';
@@ -704,9 +776,11 @@
     // 오른쪽 공원 원목 의자/벤치 & 가로등 (x=446, y=348)
     drawParkChairStation(ctx, 446, 348, wx, t);
 
-    // 겨울 크리스마스(눈 오는 날 / 추운 날)에는 산타 모자 쓴 눈사람 & 선물상자 추가 (x=290, y=276)
-    if (isXmas) {
-      drawSnowman(ctx, 290, 276, t);
+    // 크리스마스 또는 눈 오는 설날에는 계절 소품 배치 (x=290, y=276)
+    if (isXmas || (isSeollal && wx.isSnow)) {
+      drawSnowman(ctx, 290, 276, t, isSeollal);
+    } else if (isSeollal) {
+      drawSeollalFortuneSpot(ctx, 290, 278, t);
     }
 
     // 비·이슬비 오는 날 바닥 물웅덩이 파장(Ripples - 잔잔한 속도)
@@ -828,7 +902,7 @@
   function drawApartmentLivingRoom(ctx, t, wx, bgParticles) {
     const W = 580, H = 430;
     const wallBottom = 296;
-    const isXmas = Boolean(wx.isChristmas || wx.isSnow || wx.season === 'winter');
+    const theme = wx.theme || getCalendarTheme();
 
     // 1) 벽지 (따뜻한 아이보리 + 조명 받은 그라데이션)
     const wallGrad = ctx.createLinearGradient(0, 0, 0, wallBottom);
@@ -1062,32 +1136,8 @@
     ctx.fillStyle = '#78716C';
     ctx.fillRect(winX - 30, 20, winW + 60, 5);
 
-    // 크리스마스 시즌: 창문 위 가랜드 알전구
-    if (isXmas) {
-      const bulbColors = ['#EF4444', '#FACC15', '#4ADE80', '#38BDF8', '#F472B6'];
-      ctx.strokeStyle = '#166534';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i <= 12; i++) {
-        const gx = winX - 20 + i * ((winW + 40) / 12);
-        const gy = 30 + Math.sin(i * Math.PI) * 0 + (i % 2 === 0 ? 0 : 7);
-        if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
-      }
-      ctx.stroke();
-      for (let i = 0; i <= 12; i++) {
-        const gx = winX - 20 + i * ((winW + 40) / 12);
-        const gy = 33 + (i % 2 === 0 ? 0 : 7);
-        const pulse = 0.5 + 0.5 * Math.sin(t * 1.6 + i);
-        ctx.save();
-        ctx.fillStyle = bulbColors[i % bulbColors.length];
-        ctx.shadowColor = bulbColors[i % bulbColors.length];
-        ctx.shadowBlur = 8 * pulse;
-        ctx.beginPath();
-        ctx.arc(gx, gy, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
+    // 창문 위 계절/명절 가랜드
+    drawWindowSeasonalGarland(ctx, winX, winW, theme, t);
 
     // 3) 왼쪽: 방문 문틀 + 문틀형 턱걸이 바 (성인 바 높이 y=116, 머털이 미니 바 y=210)
     ctx.save();
@@ -1237,33 +1287,8 @@
     ctx.stroke();
     ctx.restore();
 
-    // 6) 왼쪽 구석: 크리스마스 트리(겨울) 또는 몬스테라 화분
-    if (isXmas) {
-      drawChristmasTree(ctx, 36, 336, 0.86, t, true, true);
-    } else {
-      ctx.save();
-      ctx.translate(36, 336);
-      ctx.fillStyle = '#E7E5E4';
-      ctx.beginPath();
-      ctx.moveTo(-16, -30);
-      ctx.lineTo(16, -30);
-      ctx.lineTo(12, 0);
-      ctx.lineTo(-12, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#15803D';
-      const leafSway = Math.sin(t * 0.6) * 0.04;
-      [[-0.9, 44], [-0.35, 52], [0.25, 50], [0.8, 42], [0, 34]].forEach(([ang, len]) => {
-        ctx.save();
-        ctx.translate(0, -30);
-        ctx.rotate(ang + leafSway);
-        ctx.beginPath();
-        ctx.ellipse(0, -len * 0.6, 12, len * 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-      ctx.restore();
-    }
+    // 6) 왼쪽 구석: 계절/명절 실내 소품 (크리스마스 트리 · 설날 홍매화/복주머니 · 봄 벚꽃 · 여름 몬스테라 · 가을 단풍화병)
+    drawIndoorSeasonalCorner(ctx, 36, 336, theme, t);
 
     // 7) 오른쪽: 거실 소파 (앉기 위치 x=446, 좌판 y≈327) + 스탠드 조명
     ctx.save();
@@ -1300,8 +1325,9 @@
     ctx.fillStyle = '#3F2A1A';
     ctx.fillRect(-62, -8, 5, 9);
     ctx.fillRect(57, -8, 5, 9);
-    // 포인트 쿠션
-    ctx.fillStyle = isXmas ? '#DC2626' : '#FBBF24';
+    // 포인트 쿠션 (계절 테마 색상)
+    const cushionColors = { xmas: '#DC2626', seollal: '#E11D48', spring: '#F472B6', summer: '#38BDF8', autumn: '#D97706' };
+    ctx.fillStyle = cushionColors[theme] || '#FBBF24';
     ctx.beginPath();
     ctx.roundRect(-54, -46, 18, 18, 5);
     ctx.fill();
@@ -1642,6 +1668,317 @@
     ctx.restore();
   }
 
+  function drawCheongsachorong(ctx, x, y, scale = 1, t = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.rotate(Math.sin(t * 1.4 + x * 0.05) * 0.05);
+
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 5);
+    ctx.stroke();
+
+    // 청색 하단 + 홍색 상단 등 몸체
+    ctx.save();
+    ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.roundRect(-6.5, 5, 13, 10, [3, 3, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = '#2563EB';
+    ctx.beginPath();
+    ctx.roundRect(-6.5, 15, 13, 10, [0, 0, 3, 3]);
+    ctx.fill();
+    ctx.restore();
+
+    // 은은한 속 불빛 & 금색 테두리/술
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.65)';
+    ctx.beginPath();
+    ctx.arc(0, 15, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 1.3;
+    ctx.strokeRect(-6.5, 5, 13, 20);
+    ctx.strokeStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.moveTo(0, 25);
+    ctx.lineTo(0, 32);
+    ctx.moveTo(-2.5, 25);
+    ctx.lineTo(-3.5, 31);
+    ctx.moveTo(2.5, 25);
+    ctx.lineTo(3.5, 31);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBangpaeyeonKite(ctx, x, y, t) {
+    ctx.save();
+    const kx = x + Math.sin(t * 0.9) * 10;
+    const ky = y + Math.cos(t * 1.3) * 5;
+    ctx.translate(kx, ky);
+    ctx.rotate(-0.18 + Math.sin(t * 1.1) * 0.06);
+
+    // 실
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 6);
+    ctx.quadraticCurveTo(22, 46, 46, 98);
+    ctx.stroke();
+
+    // 오색 꼬리
+    const tailCols = ['#EF4444', '#FACC15', '#3B82F6'];
+    tailCols.forEach((col, i) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-5 + i * 5, 14);
+      ctx.quadraticCurveTo(-7 + i * 5 + Math.sin(t * 4 + i) * 5, 25, -4 + i * 5 + Math.cos(t * 3 + i) * 5, 36);
+      ctx.stroke();
+    });
+
+    // 방패연 몸판
+    ctx.fillStyle = '#FFFDF7';
+    ctx.strokeStyle = '#DC2626';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-12, -15, 24, 30, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#2563EB';
+    ctx.beginPath();
+    ctx.moveTo(-12, -15);
+    ctx.lineTo(0, -4);
+    ctx.lineTo(12, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.arc(0, -1, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSeollalBokjumeoni(ctx, x, y, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#E11D48';
+    ctx.beginPath();
+    ctx.ellipse(0, -8, 10, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FB7185';
+    ctx.beginPath();
+    ctx.moveTo(-5, -17);
+    ctx.lineTo(-7, -23);
+    ctx.lineTo(7, -23);
+    ctx.lineTo(5, -17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -17);
+    ctx.lineTo(6, -17);
+    ctx.stroke();
+    ctx.fillStyle = '#FEF08A';
+    ctx.beginPath();
+    ctx.arc(0, -8, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSeollalFortuneSpot(ctx, x, y, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 26, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawGiftBox(ctx, -10, 0, 18, 14, '#FB7185', '#FDE047');
+    drawGiftBox(ctx, 10, 0, 15, 11, '#60A5FA', '#FEF08A');
+    drawSeollalBokjumeoni(ctx, 0, -10 + Math.sin(t * 2) * 1.2, 0.88);
+    ctx.restore();
+  }
+
+  function drawWindowSeasonalGarland(ctx, winX, winW, theme, t) {
+    if (theme === 'xmas') {
+      const bulbColors = ['#EF4444', '#FACC15', '#4ADE80', '#38BDF8', '#F472B6'];
+      ctx.strokeStyle = '#166534';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 12; i++) {
+        const gx = winX - 20 + i * ((winW + 40) / 12);
+        const gy = 30 + (i % 2 === 0 ? 0 : 7);
+        if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+      }
+      ctx.stroke();
+      for (let i = 0; i <= 12; i++) {
+        const gx = winX - 20 + i * ((winW + 40) / 12);
+        const gy = 33 + (i % 2 === 0 ? 0 : 7);
+        const pulse = 0.5 + 0.5 * Math.sin(t * 1.6 + i);
+        ctx.save();
+        ctx.fillStyle = bulbColors[i % bulbColors.length];
+        ctx.shadowColor = bulbColors[i % bulbColors.length];
+        ctx.shadowBlur = 8 * pulse;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      return;
+    }
+
+    if (theme === 'seollal') {
+      ctx.save();
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(winX - 20, 25);
+      ctx.quadraticCurveTo(winX + winW / 2, 36, winX + winW + 20, 25);
+      ctx.stroke();
+      drawCheongsachorong(ctx, winX - 6, 26, 0.85, t);
+      drawCheongsachorong(ctx, winX + winW + 6, 26, 0.85, t + 1);
+      for (let i = 1; i <= 5; i++) {
+        const tx = winX + (winW / 6) * i;
+        ctx.fillStyle = i % 2 === 0 ? '#E11D48' : '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(tx, 31, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (theme === 'spring' || theme === 'summer' || theme === 'autumn') {
+      const palette = theme === 'spring'
+        ? { line: '#9A6B4C', dots: ['#F9A8D4', '#FBCFE8', '#FEF08A'] }
+        : theme === 'summer'
+          ? { line: '#15803D', dots: ['#4ADE80', '#22C55E', '#BEF264'] }
+          : { line: '#92400E', dots: ['#F59E0B', '#EF4444', '#FBBF24'] };
+      ctx.save();
+      ctx.strokeStyle = palette.line;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(winX - 18, 26);
+      ctx.quadraticCurveTo(winX + winW / 2, 35, winX + winW + 18, 26);
+      ctx.stroke();
+      for (let i = 0; i <= 10; i++) {
+        const u = i / 10;
+        const gx = winX - 16 + u * (winW + 32);
+        const gy = 26 + Math.sin(u * Math.PI) * 8;
+        ctx.fillStyle = palette.dots[i % palette.dots.length];
+        ctx.beginPath();
+        ctx.arc(gx, gy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawIndoorSeasonalCorner(ctx, x, y, theme, t) {
+    if (theme === 'xmas') {
+      drawChristmasTree(ctx, x, y, 0.86, t, true, true);
+      return;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    if (theme === 'seollal') {
+      // 청자 도자기 화병 + 홍매화 가지 + 바닥 복주머니
+      ctx.fillStyle = '#6EE7B7';
+      ctx.strokeStyle = '#047857';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 13, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#A7F3D0';
+      ctx.fillRect(-6, -38, 12, 8);
+      ctx.strokeStyle = '#57361E';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.quadraticCurveTo(-12, -56, -16, -78);
+      ctx.moveTo(0, -34);
+      ctx.quadraticCurveTo(10, -54, 18, -74);
+      ctx.stroke();
+      [[-15, -76], [-9, -62], [4, -58], [16, -72], [11, -50], [-4, -84]].forEach(([bx, by], idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#FB7185' : '#F43F5E';
+        ctx.beginPath();
+        ctx.arc(bx, by + Math.sin(t + idx) * 0.8, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath();
+        ctx.arc(bx, by, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      drawSeollalBokjumeoni(ctx, 20, 0, 0.8);
+    } else if (theme === 'spring') {
+      // 파스텔 화분 + 벚꽃 가지
+      ctx.fillStyle = '#FBCFE8';
+      ctx.beginPath();
+      ctx.moveTo(-14, -28); ctx.lineTo(14, -28); ctx.lineTo(10, 0); ctx.lineTo(-10, 0); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -28); ctx.quadraticCurveTo(-8, -56, -16, -76);
+      ctx.moveTo(0, -28); ctx.quadraticCurveTo(12, -54, 15, -72);
+      ctx.stroke();
+      [[-14, -74], [-6, -58], [6, -54], [14, -70], [0, -80], [9, -44]].forEach(([bx, by], idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#F9A8D4' : '#FCE7F3';
+        ctx.beginPath();
+        ctx.arc(bx, by + Math.sin(t + idx) * 0.9, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (theme === 'autumn') {
+      // 붉은 단풍·노란 은행 도자기 화병 + 미니 호박
+      ctx.fillStyle = '#FDE68A';
+      ctx.beginPath();
+      ctx.ellipse(0, -16, 13, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -30); ctx.lineTo(-14, -74);
+      ctx.moveTo(0, -30); ctx.lineTo(13, -72);
+      ctx.stroke();
+      [[-14, -72], [-8, -56], [5, -58], [13, -70], [0, -78]].forEach(([bx, by], idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#EF4444' : '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(bx, by + Math.sin(t + idx) * 0.7, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = '#EA580C';
+      ctx.beginPath();
+      ctx.ellipse(19, -5, 8, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // 여름: 몬스테라 화분
+      ctx.fillStyle = '#E7E5E4';
+      ctx.beginPath();
+      ctx.moveTo(-16, -30); ctx.lineTo(16, -30); ctx.lineTo(12, 0); ctx.lineTo(-12, 0); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#15803D';
+      const leafSway = Math.sin(t * 0.6) * 0.04;
+      [[-0.9, 44], [-0.35, 52], [0.25, 50], [0.8, 42], [0, 34]].forEach(([ang, len]) => {
+        ctx.save();
+        ctx.translate(0, -30);
+        ctx.rotate(ang + leafSway);
+        ctx.beginPath();
+        ctx.ellipse(0, -len * 0.6, 12, len * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+    ctx.restore();
+  }
+
   function drawSeasonTree(ctx, x, y, scale, wx, t, variant = 0) {
     ctx.save();
     ctx.translate(x, y);
@@ -1655,7 +1992,15 @@
     ctx.fill();
 
     let c1 = '#22C55E', c2 = '#16A34A';
-    if (wx.season === 'spring') {
+    if (wx.isSeollal || wx.theme === 'seollal') {
+      if (variant === 1) {
+        c1 = '#FBCFE8';
+        c2 = '#F43F5E'; // 설날 홍매화
+      } else {
+        c1 = '#34D399';
+        c2 = '#15803D'; // 늘푸른 소나무
+      }
+    } else if (wx.season === 'spring') {
       if (variant === 2) {
         c1 = '#86EFAC';
         c2 = '#22C55E';
@@ -1705,7 +2050,9 @@
 
   // 왼쪽 턱걸이 운동기구 (철봉: 성인용 높은 바 + 미니 머털이용 낮은 바)
   function drawPullupBarStation(ctx, x, y, wx, t = 0) {
-    const isXmas = Boolean(!wx.isRain && (wx.isChristmas || wx.isSnow));
+    const theme = wx.theme || getCalendarTheme();
+    const isXmas = Boolean(!wx.isRain && theme === 'xmas');
+    const isSeollal = Boolean(!wx.isRain && theme === 'seollal');
     ctx.save();
     ctx.translate(x, y);
 
@@ -1766,13 +2113,18 @@
         ctx.fill();
         ctx.restore();
       }
+    } else if (isSeollal) {
+      drawCheongsachorong(ctx, -36, -229, 0.72, t);
+      drawCheongsachorong(ctx, 36, -229, 0.72, t + 1.2);
     }
     ctx.restore();
   }
 
   // 오른쪽 공원 원목 의자/벤치 & 가로등
   function drawParkChairStation(ctx, x, y, wx, t = 0) {
-    const isXmas = Boolean(!wx.isRain && (wx.isChristmas || wx.isSnow));
+    const theme = wx.theme || getCalendarTheme();
+    const isXmas = Boolean(!wx.isRain && theme === 'xmas');
+    const isSeollal = Boolean(!wx.isRain && theme === 'seollal');
     ctx.save();
     ctx.translate(x, y);
 
@@ -1784,8 +2136,8 @@
     ctx.lineTo(58, -135);
     ctx.stroke();
 
-    ctx.fillStyle = (wx.isNight || wx.isRain || isXmas) ? '#FDE047' : '#FEF9C3';
-    if (wx.isNight || wx.isRain || isXmas) {
+    ctx.fillStyle = (wx.isNight || wx.isRain || isXmas || isSeollal) ? '#FDE047' : '#FEF9C3';
+    if (wx.isNight || wx.isRain || isXmas || isSeollal) {
       ctx.shadowColor = '#FDE047';
       ctx.shadowBlur = 18;
     }
@@ -1794,9 +2146,11 @@
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // 크리스마스 시즌 가로등 리스 장식
+    // 크리스마스 리스 또는 설날 청사초롱 장식
     if (isXmas) {
       drawChristmasWreath(ctx, 58, -112, 10);
+    } else if (isSeollal) {
+      drawCheongsachorong(ctx, 50, -130, 0.72, t);
     }
 
     // 벤치 그림자
@@ -2429,8 +2783,8 @@
     ctx.restore();
   }
 
-  // 산타 모자와 목도리를 두른 크리스마스 눈사람 + 캔디케인 + 선물상자
-  function drawSnowman(ctx, x, y) {
+  // 크리스마스(산타 모자) 또는 설날(복건 & 복주머니) 눈사람
+  function drawSnowman(ctx, x, y, t = 0, isSeollal = false) {
     ctx.save();
     ctx.translate(x, y);
 
@@ -2469,37 +2823,61 @@
     ctx.lineTo(0, -31.5);
     ctx.fill();
 
-    // 빨강·초록 크리스마스 목도리
-    ctx.fillStyle = '#DC2626';
-    ctx.beginPath();
-    ctx.roundRect(-10, -26, 20, 5.5, 2.5);
-    ctx.fill();
-    ctx.fillStyle = '#16A34A';
-    ctx.fillRect(-5, -26, 3.5, 5.5);
-    ctx.fillRect(2, -26, 3.5, 5.5);
-    ctx.fillStyle = '#DC2626';
-    ctx.fillRect(4, -23, 4.5, 10);
+    if (isSeollal) {
+      // 설날 색동/금빛 목도리 + 전통 복건 + 복주머니
+      ctx.fillStyle = '#2563EB';
+      ctx.beginPath();
+      ctx.roundRect(-10, -26, 20, 5.5, 2.5);
+      ctx.fill();
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(-5, -26, 3.5, 5.5);
+      ctx.fillStyle = '#E11D48';
+      ctx.fillRect(4, -23, 4.5, 10);
 
-    // 귀여운 빨간 산타 모자 (Santa Hat)
-    ctx.fillStyle = '#DC2626';
-    ctx.beginPath();
-    ctx.moveTo(-11, -43);
-    ctx.quadraticCurveTo(2, -60, 14, -48);
-    ctx.lineTo(10, -43);
-    ctx.closePath();
-    ctx.fill();
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.roundRect(-12, -49, 24, 9, [6, 6, 2, 2]);
+      ctx.fill();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-11, -43);
+      ctx.lineTo(11, -43);
+      ctx.stroke();
+      drawSeollalBokjumeoni(ctx, -21, 0, 0.72);
+    } else {
+      // 빨강·초록 크리스마스 목도리
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath();
+      ctx.roundRect(-10, -26, 20, 5.5, 2.5);
+      ctx.fill();
+      ctx.fillStyle = '#16A34A';
+      ctx.fillRect(-5, -26, 3.5, 5.5);
+      ctx.fillRect(2, -26, 3.5, 5.5);
+      ctx.fillStyle = '#DC2626';
+      ctx.fillRect(4, -23, 4.5, 10);
 
-    // 산타 모자 흰색 털 테두리 & 방울
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.roundRect(-12, -45, 24, 5, 2.5);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(14, -48, 4, 0, Math.PI * 2);
-    ctx.fill();
+      // 귀여운 빨간 산타 모자 (Santa Hat)
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath();
+      ctx.moveTo(-11, -43);
+      ctx.quadraticCurveTo(2, -60, 14, -48);
+      ctx.lineTo(10, -43);
+      ctx.closePath();
+      ctx.fill();
 
-    // 옆에 놓인 크리스마스 미니 선물상자
-    drawGiftBox(ctx, -22, 0, 13, 11, '#EF4444', '#FDE047');
+      // 산타 모자 흰색 털 테두리 & 방울
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(-12, -45, 24, 5, 2.5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(14, -48, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 옆에 놓인 크리스마스 미니 선물상자
+      drawGiftBox(ctx, -22, 0, 13, 11, '#EF4444', '#FDE047');
+    }
 
     ctx.restore();
   }
@@ -2957,7 +3335,7 @@
     let savedBrief = null;
     try { savedBrief = JSON.parse(localStorage.getItem('wxBrief') || 'null'); } catch (e) { savedBrief = null; }
     let previewPreset = null;
-    const PRESETS = [null, 'drizzle', 'rain', 'cold', 'snow', 'hot', 'spring', 'night', 'nightRain', 'nightSnow'];
+    const PRESETS = [null, 'seollal', 'spring', 'hot', 'autumn', 'cold', 'snow', 'drizzle', 'rain', 'night', 'nightRain', 'nightSnow'];
     let presetIdx = 0;
 
     let wx = parseWeatherState(savedBrief, previewPreset);

@@ -2297,13 +2297,29 @@
     }
 
     @keyframes loginBgEaseIn {
-      from { opacity: 0; transform: scale(1.02); }
-      to { opacity: 1; transform: scale(1); }
+      from {
+        opacity: 0;
+        transform: scale(1.02);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     @keyframes loginTwinkle {
-      0%, 100% { opacity: .35; transform: scale(.85); }
-      50% { opacity: .95; transform: scale(1.18); }
+
+      0%,
+      100% {
+        opacity: .35;
+        transform: scale(.85);
+      }
+
+      50% {
+        opacity: .95;
+        transform: scale(1.18);
+      }
     }
 
     .login-xmas-bg {
@@ -2338,6 +2354,24 @@
       background: radial-gradient(circle, #FFF8CC 0%, #FFD56B 55%, rgba(255, 213, 107, 0) 100%);
       box-shadow: 0 0 12px 3px rgba(255, 214, 102, 0.55);
       animation: loginTwinkle 2.6s ease-in-out infinite;
+    }
+
+    .login-xmas-spark.spark-blossom {
+      width: 9px;
+      height: 7px;
+      border-radius: 60% 40% 60% 40%;
+      background: radial-gradient(circle, #FFF5F8 0%, #F9A8D4 70%, rgba(249, 168, 212, 0) 100%);
+      box-shadow: 0 0 8px 2px rgba(244, 114, 182, 0.35);
+    }
+
+    .login-xmas-spark.spark-sun {
+      background: radial-gradient(circle, #FFFFFF 0%, #BAE6FD 60%, rgba(186, 230, 253, 0) 100%);
+      box-shadow: 0 0 12px 3px rgba(125, 211, 252, 0.45);
+    }
+
+    .login-xmas-spark.spark-amber {
+      background: radial-gradient(circle, #FEF3C7 0%, #F59E0B 60%, rgba(245, 158, 11, 0) 100%);
+      box-shadow: 0 0 12px 3px rgba(245, 158, 11, 0.48);
     }
 
     .login-xmas-fg {
@@ -3696,20 +3730,92 @@
       });
     }
 
+    // ---------- SEASONAL CONCEPT CALENDAR ----------
+    // 1/1~2월 말: 설날 | 3~4월: 봄 | 5~9월: 여름 | 10월~11/23: 가을 | 11월 마지막 주(24일)~12/31: 크리스마스
+    function getAppSeasonalTheme(inputDate) {
+      const now = inputDate instanceof Date
+        ? inputDate
+        : (window.__APP_DATE_OVERRIDE ? new Date(window.__APP_DATE_OVERRIDE) : new Date());
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      if ((m === 11 && d >= 24) || m === 12) return 'xmas';
+      if (m === 1 || m === 2) return 'seollal';
+      if (m === 3 || m === 4) return 'spring';
+      if (m >= 5 && m <= 9) return 'summer';
+      return 'autumn';
+    }
+    window.getAppSeasonalTheme = getAppSeasonalTheme;
+
+    const LOGIN_SEASON_THEMES = {
+      xmas: {
+        img: 'assets/login-xmas-bg.jpg?v=1',
+        veil: 'radial-gradient(circle at 50% 42%, rgba(255, 250, 240, 0.42) 0%, rgba(255, 246, 232, 0.14) 70%, rgba(248, 232, 208, 0.24) 100%)',
+        sparkClass: '',
+        sparks: [
+          'top:9%;left:18%;animation-delay:0s;',
+          'top:7%;left:49%;animation-delay:.7s;',
+          'top:11%;right:16%;animation-delay:1.3s;',
+          'top:54%;left:11%;animation-delay:.4s;',
+          'top:64%;left:15%;animation-delay:1.6s;'
+        ]
+      },
+      seollal: {
+        img: 'assets/login-seollal-bg.jpg?v=1',
+        veil: 'radial-gradient(circle at 50% 42%, rgba(255, 250, 240, 0.40) 0%, rgba(255, 246, 232, 0.12) 70%, rgba(248, 232, 208, 0.22) 100%)',
+        sparkClass: '',
+        sparks: [
+          'top:12%;left:17%;animation-delay:0s;',
+          'top:12%;right:17%;animation-delay:.8s;',
+          'top:8%;left:50%;animation-delay:1.4s;'
+        ]
+      },
+      spring: {
+        img: 'assets/login-spring-bg.jpg?v=1',
+        veil: 'radial-gradient(circle at 50% 42%, rgba(255, 251, 245, 0.36) 0%, rgba(255, 245, 242, 0.10) 70%, rgba(253, 238, 238, 0.18) 100%)',
+        sparkClass: 'spark-blossom',
+        sparks: [
+          'top:10%;left:22%;animation-delay:0s;',
+          'top:14%;right:20%;animation-delay:.9s;',
+          'top:46%;left:12%;animation-delay:1.5s;'
+        ]
+      },
+      summer: {
+        img: 'assets/login-summer-bg.jpg?v=1',
+        veil: 'radial-gradient(circle at 50% 42%, rgba(255, 252, 245, 0.36) 0%, rgba(244, 251, 255, 0.10) 70%, rgba(240, 249, 255, 0.18) 100%)',
+        sparkClass: 'spark-sun',
+        sparks: [
+          'top:12%;left:20%;animation-delay:0s;',
+          'top:26%;right:18%;animation-delay:.8s;',
+          'top:52%;left:14%;animation-delay:1.4s;'
+        ]
+      },
+      autumn: {
+        img: 'assets/login-autumn-bg.jpg?v=1',
+        veil: 'radial-gradient(circle at 50% 42%, rgba(255, 249, 238, 0.40) 0%, rgba(255, 242, 224, 0.12) 70%, rgba(248, 228, 200, 0.22) 100%)',
+        sparkClass: 'spark-amber',
+        sparks: [
+          'top:9%;left:20%;animation-delay:0s;',
+          'top:8%;left:52%;animation-delay:.6s;',
+          'top:12%;right:18%;animation-delay:1.2s;'
+        ]
+      }
+    };
+
     function renderLoginScreen(errorMsg) {
       setGameBackground(null);
       clear();
+      const seasonKey = getAppSeasonalTheme();
+      const theme = LOGIN_SEASON_THEMES[seasonKey] || LOGIN_SEASON_THEMES.xmas;
+      const sparksHtml = theme.sparks
+        .map((st) => `<span class="login-xmas-spark ${theme.sparkClass}" style="${st}"></span>`)
+        .join('');
 
       const v = el(`
-    <div>
+    <div data-login-theme="${seasonKey}">
       <div class="login-xmas-bg" aria-hidden="true">
-        <img src="assets/login-xmas-bg.jpg?v=1" alt="">
-        <div class="login-xmas-veil"></div>
-        <span class="login-xmas-spark" style="top:9%;left:18%;animation-delay:0s;"></span>
-        <span class="login-xmas-spark" style="top:7%;left:49%;animation-delay:.7s;"></span>
-        <span class="login-xmas-spark" style="top:11%;right:16%;animation-delay:1.3s;"></span>
-        <span class="login-xmas-spark" style="top:54%;left:11%;animation-delay:.4s;"></span>
-        <span class="login-xmas-spark" style="top:64%;left:15%;animation-delay:1.6s;"></span>
+        <img src="${theme.img}" alt="">
+        <div class="login-xmas-veil" style="background:${theme.veil};"></div>
+        ${sparksHtml}
       </div>
       <div class="fade login-xmas-fg">
         <div class="login-xmas-header">
@@ -7285,7 +7391,7 @@
   <script src="glass.js?v=7"></script>
   <script src="weather.js?v=4"></script>
   <script src="wardrobe.js?v=3"></script>
-  <script src="pet.js?v=18"></script>
+  <script src="pet.js?v=19"></script>
   <script src="video.js?v=2"></script>
   <script src="clean.js?v=6"></script>
   <script src="why.js?v=10"></script>
