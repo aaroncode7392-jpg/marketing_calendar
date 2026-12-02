@@ -283,11 +283,15 @@
     st.id = 'glassStyle';
     st.textContent = `
       .gl-blur{filter:blur(4px) saturate(1.06);}
-      .gl-reveal{animation:glReveal .62s cubic-bezier(.33,1,.68,1) both;}
+      .gl-reveal{animation:glReveal .62s cubic-bezier(.22,.85,.35,1) both;}
       @keyframes glReveal{0%{transform:scale(1.03);filter:brightness(1.35) blur(6px);}60%{filter:brightness(1.08) blur(0);}100%{transform:none;filter:none;}}
       .gl-pane{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:pan-y;overflow:hidden;
         background:linear-gradient(125deg,rgba(240,248,255,.52) 0%,rgba(205,230,255,.36) 40%,rgba(245,250,255,.48) 70%,rgba(190,220,255,.34) 100%);
-        backdrop-filter:blur(5px) saturate(1.2);-webkit-backdrop-filter:blur(5px) saturate(1.2);animation:glIn .24s cubic-bezier(.33,1,.68,1) both;}
+        backdrop-filter:blur(5px) saturate(1.2);-webkit-backdrop-filter:blur(5px) saturate(1.2);animation:glIn .34s cubic-bezier(.22,.85,.35,1) both;}
+      .gl-pane.is-instant{animation:none !important;opacity:1;}
+      .gl-peek{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;
+        background:linear-gradient(125deg,rgba(240,248,255,.58) 0%,rgba(205,230,255,.42) 40%,rgba(245,250,255,.54) 70%,rgba(190,220,255,.38) 100%);
+        backdrop-filter:blur(5px) saturate(1.2);-webkit-backdrop-filter:blur(5px) saturate(1.2);}
       @keyframes glIn{from{opacity:0;}to{opacity:1;}}
       @keyframes glOut{from{opacity:1;}to{opacity:0;}}
       .gl-pane.is-closing{pointer-events:none;animation:glOut .24s cubic-bezier(.22,1,.36,1) both;}
@@ -344,7 +348,7 @@
     injectStyle();
     document.querySelectorAll('.gl-pane').forEach(p => p.remove());
     const pane = document.createElement('div');
-    pane.className = 'gl-pane';
+    pane.className = opts.noAnim ? 'gl-pane is-instant' : 'gl-pane';
     pane.innerHTML = `<button class="gl-home" type="button">${opts.homeLabel || '← 홈'}</button><div class="gl-center"></div>`;
     document.body.appendChild(pane);
     const center = pane.querySelector('.gl-center');
@@ -389,8 +393,18 @@
     return pane;
   }
 
+  function peekHtml() {
+    const st = state();
+    if (st === 'open') return '';
+    const freePass = isFreeBreakUser() && !sessionDoneToday();
+    const body = st === 'locked'
+      ? '<div class="gl-lock">🔒</div><div class="gl-sub">유리막으로 잠겨 있어요<br>탭해 보세요</div>'
+      : `<div class="gl-lock">🧊🔨</div><div class="gl-title">${freePass ? '❄️ 얼음을 바로 깰 수 있어요!' : '🎉 오늘의 두뇌운동 완료!'}</div><div class="gl-tap">화면을 톡 눌러서 얼음(유리)을 깨 보세요!</div><div class="gl-sub" style="margin-top:8px;">깨면 오늘의 뉴스 · 라디오 · 유튜브가 열려요</div><span class="gl-hand">👆</span>`;
+    return `<div class="gl-peek"><button class="gl-home" type="button">← 홈</button><div class="gl-center">${body}</div></div>`;
+  }
+
   // 소식 화면(wrap)에 유리막을 씌운다
-  function mount(wrap) {
+  function mount(wrap, mountOpts = {}) {
     const st = state();
     if (st === 'open' || !wrap) return;
     track(st === 'ready' ? 'glass_seen_ready' : 'glass_seen_locked');
@@ -399,6 +413,7 @@
     let timer = null;
     const pane = createPane(st, {
       paper,
+      noAnim: !!(mountOpts && mountOpts.noAnim),
       onHome: () => { if (window.NEWS && NEWS.leave) NEWS.leave(); },
       onGo: () => { clearInterval(timer); dismissPane(pane, () => { if (typeof window.startSession === 'function') window.startSession(); }); },
       onBroken: () => { clearInterval(timer); markBroken(); track('glass_break'); },
@@ -484,6 +499,7 @@
 
   api.state = state;
   api.isFreeBreakUser = isFreeBreakUser;
+  api.peekHtml = peekHtml;
   api.track = track;
   api.injectSessionTip = injectSessionTip;
   api.injectResultButton = injectResultButton;

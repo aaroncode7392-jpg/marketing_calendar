@@ -127,10 +127,12 @@
       .nw-hint.ready{background:linear-gradient(135deg,#FF9F1C,#F04452);box-shadow:0 6px 18px rgba(240,68,82,.45);animation:nwGlow 1.6s ease-in-out infinite;}
       @keyframes nwGlow{0%,100%{transform:scale(1);}50%{transform:scale(1.025);}}
       .nw-hint small{display:block;font-family:var(--tds);font-weight:500;font-size:15px;color:rgba(255,255,255,.85);margin-top:2px;}
-      .nw-from-r{animation:nwInR .28s cubic-bezier(.33,1,.68,1) both;} .nw-from-l{animation:nwInL .28s cubic-bezier(.33,1,.68,1) both;}
-      @keyframes nwInR{from{opacity:0;transform:translate3d(40px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
-      @keyframes nwInL{from{opacity:0;transform:translate3d(-40px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+      .nw-from-r{animation:nwInR .42s cubic-bezier(.22,.85,.35,1) both;} .nw-from-l{animation:nwInL .42s cubic-bezier(.22,.85,.35,1) both;}
+      @keyframes nwInR{from{opacity:0;transform:translate3d(48px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+      @keyframes nwInL{from{opacity:0;transform:translate3d(-48px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
       @keyframes nwOut{from{opacity:1;transform:translate3d(0,0,0);}to{opacity:0;transform:translate3d(28px,0,0);}}
+      .nw-peek{position:fixed;inset:0;z-index:285;overflow:hidden;background:var(--cream);background-image:radial-gradient(circle at 20% 0%,#FFFBF2 0%,var(--cream) 60%);box-shadow:-12px 0 34px rgba(15,23,42,.14),12px 0 34px rgba(15,23,42,.14);pointer-events:none;will-change:transform;}
+      .nw-peek-inner{max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 60px max(18px,env(safe-area-inset-left));}
       .nw-reader{position:fixed;inset:0;z-index:300;background:#fff;display:flex;flex-direction:column;animation:nwInR .26s cubic-bezier(.33,1,.68,1) both;}
       .nw-reader.is-closing{pointer-events:none;animation:nwOut .22s cubic-bezier(.33,1,.68,1) both;}
       .nw-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--cream);}
@@ -162,24 +164,91 @@
 
   // 들어온 방향의 반대쪽으로 밀면 홈으로 돌아간다. dir: 홈 화면이 들어올 방향
   let feedDir = 'right';
-  function leaveFeed(dir) {
+  let homeSnapshotHtml = '';
+
+  function captureHomeSnapshot() {
+    const appEl = document.getElementById('app');
+    if (!appEl || !document.getElementById('startBtn')) return;
+    try {
+      const clone = appEl.cloneNode(true);
+      clone.querySelectorAll('canvas').forEach((cv, i) => {
+        const orig = appEl.querySelectorAll('canvas')[i];
+        if (!orig) return;
+        try {
+          const img = document.createElement('img');
+          img.src = orig.toDataURL('image/png');
+          img.style.cssText = orig.style.cssText || 'width:100%;height:100%;display:block;';
+          img.className = orig.className;
+          cv.replaceWith(img);
+        } catch (e) { /* canvas tainted fallback */ }
+      });
+      clone.querySelectorAll('.fade, .pet-stage-box, .pet-hud, .pet-bubble-wrap, .pet-wardrobe-bar, .pet-wb-chip, .pet-wb-open').forEach((n) => {
+        n.style.animation = 'none';
+      });
+      homeSnapshotHtml = clone.innerHTML;
+    } catch (e) {
+      homeSnapshotHtml = '';
+    }
+  }
+
+  function buildFeedPeekHtml() {
+    const st = window.GLASS ? GLASS.state() : 'open';
+    const isGated = st !== 'open';
+    const firstCat = currentMember ? FIRST_CAT_BY_MEMBER[currentMember.birthdate] : null;
+    const cat = firstCat || '전체';
+    let bodyHtml = '';
+    if (cache && cache.data && Array.isArray(cache.data.items)) {
+      const items = cat === '전체' ? interleave(cache.data.items) : cache.data.items.filter(it => it.cat === cat);
+      const rSet = readSet(cache.data.updated);
+      const subset = items.slice(0, 4);
+      const leadIdx = subset.findIndex(it => it.img);
+      const ordered = subset.slice();
+      if (leadIdx > 0) ordered.unshift(ordered.splice(leadIdx, 1)[0]);
+      bodyHtml = ordered.map((it, i) => (i === 0 && leadIdx >= 0) ? leadHtml(it, rSet.has(it.id), 0) : rowHtml(it, rSet.has(it.id), 0)).join('');
+    } else {
+      bodyHtml = '<div class="nw-note">불러오는 중이에요…</div>';
+    }
+    const peekOverlay = window.GLASS && GLASS.peekHtml ? GLASS.peekHtml() : '';
+    return `
+      <div class="nw-peek-inner">
+        <div class="nw-paper${isGated ? ' gl-blur' : ''}" style="animation:none;">
+          <div class="nw-mast">
+            <button class="nw-back" type="button">← 홈</button>
+            <div class="nw-logo">오늘의 소식</div>
+            <div class="nw-date">${esc(todayText())}</div>
+          </div>
+          <div class="nw-tabs">${TABS.map(([t, ic, label]) => `<button class="nw-tab${t === 'news' ? ' on' : ''}" type="button"><span class="ic">${ic}</span>${label}</button>`).join('')}</div>
+          <div class="nw-body">${bodyHtml}</div>
+        </div>
+      </div>
+      ${peekOverlay}`;
+  }
+
+  function leaveFeed(dir, opts = {}) {
     if (window.RADIO) RADIO.stop();
     closeReader();
     document.querySelectorAll('.gl-pane').forEach(p => p.remove());
     const from = dir || (feedDir === 'right' ? 'left' : 'right');
+    const fromSwipe = !!(opts && opts.fromSwipe);
     Promise.resolve(renderHome()).then(() => {
       const v = document.getElementById('app').firstElementChild;
-      if (v) v.classList.add(from === 'right' ? 'nw-from-r' : 'nw-from-l');
+      if (v) {
+        if (fromSwipe) v.classList.remove('fade');
+        else v.classList.add(from === 'right' ? 'nw-from-r' : 'nw-from-l');
+      }
+      if (typeof opts.onReady === 'function') requestAnimationFrame(() => requestAnimationFrame(opts.onReady));
     });
   }
 
-  function openFeed(dir, startTab) {
+  function openFeed(dir, startTab, opts = {}) {
     injectStyle();
+    if (document.getElementById('startBtn')) captureHomeSnapshot();
+    const fromSwipe = !!(opts && opts.fromSwipe);
     const root = document.getElementById('app');
     root.innerHTML = '';
     feedDir = dir === 'left' ? 'left' : 'right';
     const wrap = document.createElement('div');
-    wrap.className = feedDir === 'left' ? 'nw-from-l' : 'nw-from-r';
+    if (!fromSwipe) wrap.className = feedDir === 'left' ? 'nw-from-l' : 'nw-from-r';
     wrap.style.paddingBottom = '70px';
     wrap.innerHTML = `
       <div class="nw-paper">
@@ -197,7 +266,8 @@
     window.scrollTo(0, 0);
     wrap.querySelector('#nwBack').addEventListener('click', () => leaveFeed());
     if (window.RADIO) RADIO.mountMini(wrap.querySelector('#nwMini'));
-    if (window.GLASS) { GLASS.track('feed_open'); GLASS.mount(wrap); }
+    if (window.GLASS) { GLASS.track('feed_open'); GLASS.mount(wrap, { noAnim: fromSwipe }); }
+    if (typeof opts.onReady === 'function') requestAnimationFrame(() => requestAnimationFrame(opts.onReady));
 
     const list = wrap.querySelector('#nwList');
     const chips = wrap.querySelector('#nwChips');
@@ -372,27 +442,74 @@
 
   // 첫 화면에서 좌우로 밀면 소식이 열리고, 소식에서 들어온 반대 방향으로 밀면 홈으로 돌아간다.
   // 화면이 손가락을 따라 움직이고, 충분히 밀면 넘어가고 아니면 제자리로 돌아온다.
-  const COMMIT_RATIO = 0.25, FLICK_PX = 60, FLICK_SPEED = 0.45;
-  let drag = null, bound = false, suppressClickUntil = 0;
+  const COMMIT_RATIO = 0.16, FLICK_PX = 36, FLICK_SPEED = 0.28;
+  let drag = null, bound = false, suppressClickUntil = 0, peekEl = null, cleanupTimer = null;
   const busy = () => document.getElementById('nwReader') || document.querySelector('.gl-canvas');
   const onHome = () => !!document.getElementById('startBtn') && !document.querySelector('.overlay') && !busy();
   const onFeed = () => !!document.getElementById('nwBack') && !busy();
   const allowed = dx => (onHome() ? true : onFeed() ? (feedDir === 'right' ? dx > 0 : dx < 0) : false);
   const movers = () => [document.getElementById('app'), document.querySelector('.gl-pane')].filter(Boolean);
-  function setOffset(dx, animate, fadeOut = false) {
+
+  function removePeek() {
+    if (cleanupTimer) { clearTimeout(cleanupTimer); cleanupTimer = null; }
+    if (peekEl && peekEl.isConnected) peekEl.remove();
+    peekEl = null;
+  }
+
+  function ensurePeek(wasHome) {
+    if (peekEl && peekEl.isConnected) return peekEl;
+    peekEl = document.createElement('div');
+    peekEl.id = 'nwSwipeIncoming';
+    peekEl.className = 'nw-peek';
+    if (wasHome) {
+      peekEl.innerHTML = buildFeedPeekHtml();
+    } else {
+      const fallback = `<div class="topbar"><div class="brand">🧠 오늘의 두뇌 운동</div></div><div class="panel" style="margin-top:12px;"><div style="font-family:'Jua';font-size:22px;">홈 화면으로 이동해요</div></div>`;
+      peekEl.innerHTML = `<div class="nw-peek-inner" style="opacity:.98;">${homeSnapshotHtml || fallback}</div>`;
+    }
+    peekEl.querySelectorAll('.nw-enter, .fade, .pet-stage-box, .pet-hud, .pet-bubble-wrap, .pet-wardrobe-bar, .pet-wb-chip, .pet-wb-open').forEach((n) => {
+      n.style.animation = 'none';
+      n.style.opacity = '1';
+      n.style.transform = 'none';
+    });
+    document.body.appendChild(peekEl);
+    return peekEl;
+  }
+
+  function setOffset(dx, durationMs, wasHome, isAllowed) {
     const W = window.innerWidth;
+    const ease = 'cubic-bezier(.22,.85,.35,1)';
+    const tr = durationMs > 0 ? `transform ${durationMs}ms ${ease}` : 'none';
     for (const el of movers()) {
-      el.style.transition = animate ? 'transform .24s cubic-bezier(.33,1,.68,1), opacity .24s cubic-bezier(.33,1,.68,1)' : 'none';
+      el.style.transition = tr;
       el.style.transform = dx ? `translate3d(${dx.toFixed(1)}px,0,0)` : '';
-      el.style.opacity = fadeOut ? '0' : (dx ? String(Math.max(0.45, 1 - (Math.abs(dx) / W) * 0.45).toFixed(3)) : '');
+    }
+    if (dx !== 0 && isAllowed) {
+      const pk = ensurePeek(wasHome);
+      const side = dx < 0 ? 'right' : 'left';
+      const inX = (side === 'right' ? W : -W) + dx;
+      pk.style.transition = tr;
+      pk.style.transform = `translate3d(${inX.toFixed(1)}px,0,0)`;
+    } else if (peekEl) {
+      if (durationMs > 0) {
+        const curSide = parseFloat((peekEl.style.transform || '').replace(/translate3d\(([^,]+).*/, '$1')) >= 0 ? 'right' : 'left';
+        const restX = curSide === 'right' ? W : -W;
+        peekEl.style.transition = tr;
+        peekEl.style.transform = `translate3d(${restX}px,0,0)`;
+      } else {
+        removePeek();
+      }
     }
   }
-  function clearOffset() { for (const el of movers()) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; } }
+  function clearOffset() {
+    for (const el of movers()) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; }
+    removePeek();
+  }
   function bindSwipe() {
     if (bound) return; bound = true;
     const begin = (x, y, target) => {
       drag = (onHome() || onFeed()) && !(target.closest && target.closest('input, textarea'))
-        ? { x, y, scrollY: window.scrollY, at: Date.now(), axis: null, moved: false } : null;
+        ? { x, y, scrollY: window.scrollY, at: Date.now(), axis: null, moved: false, wasHome: onHome() } : null;
     };
     const move = (x, y, ev) => {
       if (!drag) return;
@@ -410,8 +527,10 @@
       if (drag.axis !== 'x') return;
       if (ev && ev.cancelable) ev.preventDefault();
       if (Math.abs(window.scrollY - drag.scrollY) > 1) window.scrollTo(0, drag.scrollY);
+      if (cleanupTimer) { clearTimeout(cleanupTimer); cleanupTimer = null; }
       drag.moved = true;
-      setOffset(allowed(dx) ? dx : dx * 0.14, false); // 못 가는 방향은 살짝만 끌린다
+      const okDir = allowed(dx);
+      setOffset(okDir ? dx : dx * 0.14, 0, drag.wasHome, okDir);
     };
     const finish = (x) => {
       const d = drag; drag = null;
@@ -419,16 +538,22 @@
       suppressClickUntil = Date.now() + 350;
       const dx = x - d.x, W = window.innerWidth;
       const speed = Math.abs(dx) / Math.max(1, Date.now() - d.at);
-      const go = allowed(dx) && (Math.abs(dx) > W * COMMIT_RATIO || (Math.abs(dx) > FLICK_PX && speed > FLICK_SPEED));
-      if (!go) { setOffset(0, true); setTimeout(() => { if (!drag) clearOffset(); }, 260); return; }
+      const okDir = allowed(dx);
+      const go = okDir && (Math.abs(dx) > W * COMMIT_RATIO || (Math.abs(dx) > FLICK_PX && speed > FLICK_SPEED));
+      if (!go) {
+        setOffset(0, 320, d.wasHome, false);
+        cleanupTimer = setTimeout(() => { if (!drag) clearOffset(); }, 330);
+        return;
+      }
       const sign = dx > 0 ? 1 : -1;
-      const wasHome = onHome();
-      setOffset(sign * W, true, true);
-      setTimeout(() => {
-        clearOffset();
-        if (wasHome) openFeed(sign < 0 ? 'right' : 'left');
-        else leaveFeed(sign < 0 ? 'right' : 'left');
-      }, 220);
+      const remain = Math.max(0.25, Math.min(1, 1 - Math.abs(dx) / W));
+      const durMs = Math.round(280 + 130 * remain); // 너무 확 넘어가지 않는 자연스러운 감속
+      setOffset(sign * W, durMs, d.wasHome, true);
+      cleanupTimer = setTimeout(() => {
+        const onSettled = () => clearOffset();
+        if (d.wasHome) openFeed(sign < 0 ? 'right' : 'left', null, { fromSwipe: true, onReady: onSettled });
+        else leaveFeed(sign < 0 ? 'right' : 'left', { fromSwipe: true, onReady: onSettled });
+      }, durMs + 10);
     };
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) { drag = null; return; }
@@ -436,7 +561,13 @@
     }, { passive: true });
     document.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
     document.addEventListener('touchend', e => { if (e.changedTouches.length) finish(e.changedTouches[0].clientX); }, { passive: true });
-    document.addEventListener('touchcancel', () => { if (drag && drag.moved) { setOffset(0, true); setTimeout(() => { if (!drag) clearOffset(); }, 260); } drag = null; }, { passive: true });
+    document.addEventListener('touchcancel', () => {
+      if (drag && drag.moved) {
+        setOffset(0, 320, drag.wasHome, false);
+        cleanupTimer = setTimeout(() => { if (!drag) clearOffset(); }, 330);
+      }
+      drag = null;
+    }, { passive: true });
     document.addEventListener('mousedown', e => { if (e.button === 0) begin(e.clientX, e.clientY, e.target); });
     document.addEventListener('mousemove', e => { if (drag && e.buttons & 1) move(e.clientX, e.clientY, e); });
     document.addEventListener('mouseup', e => finish(e.clientX));
