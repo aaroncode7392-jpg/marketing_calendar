@@ -370,11 +370,14 @@
     injectStyle();
     bindSwipe();
     const gate = window.GLASS ? GLASS.state() : 'open';
+    const freeBreak = gate === 'ready' && window.GLASS && GLASS.isFreeBreakUser && GLASS.isFreeBreakUser() && !(GLASS.todayDone && GLASS.todayDone());
     const hint = document.createElement('button');
     hint.type = 'button';
     hint.className = `nw-hint${gate === 'ready' ? ' ready' : ''}`;
     hint.innerHTML = gate === 'ready'
-      ? '🎁 두뇌운동 완료! 유리를 깨 보세요<small>뉴스 · 라디오 · 유튜브 · 날씨가 기다려요</small>'
+      ? (freeBreak
+        ? '🧊 얼음을 톡 깨 보세요!<small>1128 계정은 두뇌운동 없이 바로 열 수 있어요</small>'
+        : '🎁 두뇌운동 완료! 유리를 깨 보세요<small>뉴스 · 라디오 · 유튜브 · 날씨가 기다려요</small>')
       : `📰 뉴스 · 📻 라디오 · ▶️ 유튜브 · ☀️ 날씨<small>${gate === 'locked' ? '🔒 두뇌운동을 마치면 열려요' : '눌러도 되고, 옆으로 밀어도 열려요'}</small>`;
     hint.addEventListener('click', () => openFeed('right'));
     anchor.parentNode.insertBefore(hint, anchor);

@@ -37,10 +37,15 @@
     const hit = ts => { const ms = new Date(ts).getTime(); return Number.isFinite(ms) && dayOf(ms) === t; };
     return (m.scoreLog || []).some(s => hit(s.ts)) || (m.completedLog || []).some(hit);
   }
+  function isFreeBreakUser(m = currentMember) {
+    const bd = String((m && (m.birthdate || m.id)) || '');
+    return bd === '941128' || bd === '1128';
+  }
   // 'open' 열림 · 'locked' 두뇌운동 전 · 'ready' 두뇌운동 끝, 유리를 깰 차례
   function state(m = currentMember) {
     if (today() < api.gateStart) return 'open';
     if (brokenToday(m)) return 'open';
+    if (isFreeBreakUser(m)) return 'ready';
     return sessionDoneToday(m) ? 'ready' : 'locked';
   }
 
@@ -364,7 +369,8 @@
         center.querySelector('#glBack').addEventListener('click', e => { e.stopPropagation(); opts.onHome(); });
       });
     } else {
-      center.innerHTML = '<div class="gl-lock">🧊🔨</div><div class="gl-title">🎉 오늘의 두뇌운동 완료!</div><div class="gl-tap">화면을 톡 눌러서 얼음(유리)을 깨 보세요!</div><div class="gl-sub" style="margin-top:8px;">깨면 오늘의 뉴스 · 라디오 · 유튜브가 열려요</div><span class="gl-hand">👆</span>';
+      const freePass = !opts.demo && isFreeBreakUser() && !sessionDoneToday();
+      center.innerHTML = `<div class="gl-lock">🧊🔨</div><div class="gl-title">${freePass ? '❄️ 얼음을 바로 깰 수 있어요!' : '🎉 오늘의 두뇌운동 완료!'}</div><div class="gl-tap">화면을 톡 눌러서 얼음(유리)을 깨 보세요!</div><div class="gl-sub" style="margin-top:8px;">깨면 오늘의 뉴스 · 라디오 · 유튜브가 열려요</div><span class="gl-hand">👆</span>`;
       let broken = false;
       pane.addEventListener('click', e => {
         if (broken) return;
@@ -413,7 +419,7 @@
 
   // 두뇌운동 중 안내: 처음과 마지막 스테이지 앞에서 "하루 한 번 유리를 깨서 보세요"
   function injectSessionTip(view, idx, total, isFirst) {
-    if (!view || state() === 'open') return;
+    if (!view || state() === 'open' || isFreeBreakUser()) return;
     if (!isFirst && idx !== total - 1) return;
     const tip = document.createElement('div');
     tip.style.cssText = 'margin:14px auto 0;max-width:420px;background:linear-gradient(135deg,#FFF3D6,#FFE1E4);border:2px solid #FFC56B;border-radius:16px;padding:12px 14px;font-family:Jua,sans-serif;font-size:18px;line-height:1.5;color:#3A2E28;text-align:center;';
@@ -448,13 +454,17 @@
   const STATE_TEXT = { open: '🔓 열림', locked: '🔒 두뇌운동 전 (잠김)', ready: '🎁 두뇌운동 완료, 유리 깰 차례' };
   function injectAdminPanel(detailView, member) {
     const before = today() < api.gateStart;
+    const st = state(member);
+    const stText = (st === 'ready' && isFreeBreakUser(member) && !sessionDoneToday(member))
+      ? '🧊 바로 깨기 가능 (1128 패스)'
+      : STATE_TEXT[st];
     const panel = document.createElement('div');
     panel.className = 'admin-panel';
     panel.innerHTML = `
       <div class="section-title">🧊 유리막 잠금 (매일 오전 6시에 새로 잠겨요)</div>
       <div style="font-size:15px;margin-bottom:12px;line-height:1.6;">
         ${before ? `${api.gateStart} 오전 6시부터 적용돼요. 지금은 모두 열려 있어요.<br>` : ''}
-        오늘 상태: <b>${STATE_TEXT[state(member)]}</b>${member.glassDay === today() ? ' · 오늘 깸' : ''}
+        오늘 상태: <b>${stText}</b>${member.glassDay === today() ? ' · 오늘 깸' : ''}
       </div>
       ${usageHtml(member)}
       <button class="btn" data-gl="ready" style="margin:0 0 8px;font-size:17px;padding:12px;">🧪 유리 깨기 테스트 (두뇌게임 없이)</button>
@@ -473,6 +483,7 @@
   }
 
   api.state = state;
+  api.isFreeBreakUser = isFreeBreakUser;
   api.track = track;
   api.injectSessionTip = injectSessionTip;
   api.injectResultButton = injectResultButton;
