@@ -277,36 +277,42 @@
     const st = document.createElement('style');
     st.id = 'glassStyle';
     st.textContent = `
-      .gl-blur{filter:blur(5px) saturate(1.1);transition:filter .3s;}
-      .gl-reveal{animation:glReveal .7s cubic-bezier(.2,.9,.3,1.2) both;}
-      @keyframes glReveal{0%{transform:scale(1.07);filter:brightness(1.6) blur(8px);}60%{filter:brightness(1.15) blur(0);}100%{transform:none;filter:none;}}
+      .gl-blur{filter:blur(5px) saturate(1.1);transition:filter .38s cubic-bezier(.22,1,.36,1);}
+      .gl-reveal{animation:glReveal .78s cubic-bezier(.22,1,.36,1) both;}
+      @keyframes glReveal{0%{transform:scale(1.06);filter:brightness(1.55) blur(8px);}60%{filter:brightness(1.1) blur(0);}100%{transform:none;filter:none;}}
       .gl-pane{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;overflow:hidden;
         background:linear-gradient(115deg,rgba(255,255,255,.36) 0%,rgba(200,225,255,.20) 35%,rgba(255,255,255,.32) 58%,rgba(180,210,255,.18) 100%);
-        backdrop-filter:blur(8px) saturate(1.35);-webkit-backdrop-filter:blur(8px) saturate(1.35);animation:glIn .35s ease both;}
+        backdrop-filter:blur(8px) saturate(1.35);-webkit-backdrop-filter:blur(8px) saturate(1.35);animation:glIn .38s cubic-bezier(.22,1,.36,1) both;}
       @keyframes glIn{from{opacity:0;}to{opacity:1;}}
+      @keyframes glOut{from{opacity:1;}to{opacity:0;}}
+      .gl-pane.is-closing{pointer-events:none;animation:glOut .24s cubic-bezier(.22,1,.36,1) both;}
+      .gl-pane.is-closing .gl-card{animation:glCardOut .22s cubic-bezier(.22,1,.36,1) both;}
+      @keyframes glCardOut{from{opacity:1;transform:scale(1);}to{opacity:0;transform:scale(.94) translateY(8px);}}
       .gl-pane::before{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-80%);animation:glSheen 3.8s ease-in-out infinite;pointer-events:none;}
       @keyframes glSheen{0%{transform:translateX(-80%);}55%,100%{transform:translateX(80%);}}
       .gl-pane::after{content:'';position:absolute;inset:8px;border:2px solid rgba(255,255,255,.7);border-radius:20px;box-shadow:inset 0 0 50px rgba(255,255,255,.4),0 0 24px rgba(255,255,255,.35);pointer-events:none;}
       .gl-pane.gl-thud{animation:glThud .45s ease;}
       @keyframes glThud{0%,100%{transform:none;}15%{transform:translateX(-9px) rotate(-.4deg);}35%{transform:translateX(8px) rotate(.4deg);}55%{transform:translateX(-5px);}75%{transform:translateX(3px);}}
-      .gl-home{position:absolute;left:14px;top:14px;z-index:2;border:0;border-radius:12px;background:rgba(242,244,246,.92);color:#4E5968;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:700;font-size:17px;padding:10px 14px;cursor:pointer;}
+      .gl-home{position:absolute;left:14px;top:14px;z-index:2;border:0;border-radius:12px;background:rgba(242,244,246,.92);color:#4E5968;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:700;font-size:17px;padding:10px 14px;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1);}
+      .gl-home:active{transform:scale(.95);}
       .gl-center{position:relative;z-index:1;text-align:center;padding:0 24px;max-width:420px;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#191F28;text-shadow:0 1px 8px rgba(255,255,255,.9);}
       .gl-lock{font-size:76px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));animation:glFloat 2.4s ease-in-out infinite;}
       @keyframes glFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
       .gl-sub{font-size:19px;font-weight:600;margin-top:8px;opacity:.85;}
       .gl-title{font-family:'Jua';font-size:34px;line-height:1.25;margin:6px 0 8px;}
-      .gl-tap{font-size:22px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(49,130,246,.9),0 0 3px rgba(0,0,0,.35);animation:glPulse 1.1s ease-in-out infinite;}
-      @keyframes glPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
-      .gl-hand{font-size:64px;display:block;margin-top:10px;animation:glTap 1.1s ease-in-out infinite;}
+      .gl-tap{font-size:22px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(49,130,246,.9),0 0 3px rgba(0,0,0,.35);animation:glPulse 1.3s ease-in-out infinite;}
+      @keyframes glPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+      .gl-hand{font-size:64px;display:block;margin-top:10px;animation:glTap 1.2s ease-in-out infinite;}
       @keyframes glTap{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-14px) scale(.92);}}
-      .gl-card{background:rgba(255,255,255,.96);border-radius:24px;padding:24px 20px 20px;box-shadow:0 14px 40px rgba(0,0,0,.28);text-shadow:none;animation:glPop .35s cubic-bezier(.2,1.4,.4,1) both;}
-      @keyframes glPop{from{opacity:0;transform:scale(.8);}to{opacity:1;transform:none;}}
+      .gl-card{background:rgba(255,255,255,.96);border-radius:24px;padding:24px 20px 20px;box-shadow:0 14px 40px rgba(0,0,0,.28);text-shadow:none;animation:glPop .4s cubic-bezier(.22,1,.36,1) both;}
+      @keyframes glPop{from{opacity:0;transform:scale(.88) translateY(12px);}to{opacity:1;transform:none;}}
       .gl-card h3{font-family:'Jua';font-size:26px;margin:0 0 8px;line-height:1.3;}
       .gl-card p{font-size:18px;line-height:1.55;margin:0 0 16px;color:#4E5968;}
-      .gl-btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-family:inherit;font-weight:800;font-size:20px;cursor:pointer;background:#3182F6;color:#fff;}
+      .gl-btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-family:inherit;font-weight:800;font-size:20px;cursor:pointer;background:#3182F6;color:#fff;transition:transform .18s cubic-bezier(.22,1,.36,1);}
+      .gl-btn:active{transform:scale(.97);}
       .gl-btn.sub{background:#F2F4F6;color:#4E5968;margin-top:10px;font-weight:700;font-size:17px;padding:13px;}
-      .gl-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:295;background:#191F28;color:#fff;border-radius:999px;padding:14px 24px;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:800;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:glToast 2.8s ease both;white-space:nowrap;}
-      @keyframes glToast{0%{opacity:0;transform:translate(-50%,-30px) scale(.8);}12%{opacity:1;transform:translate(-50%,0) scale(1.08);}20%{transform:translate(-50%,0) scale(1);}85%{opacity:1;}100%{opacity:0;transform:translate(-50%,-10px);}}
+      .gl-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:295;background:#191F28;color:#fff;border-radius:999px;padding:14px 24px;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:800;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:glToast 3s cubic-bezier(.22,1,.36,1) both;white-space:nowrap;}
+      @keyframes glToast{0%{opacity:0;transform:translate(-50%,-24px) scale(.9);}14%{opacity:1;transform:translate(-50%,0) scale(1);}84%{opacity:1;transform:translate(-50%,0) scale(1);}100%{opacity:0;transform:translate(-50%,-12px) scale(.96);}}
     `;
     document.head.appendChild(st);
   }
@@ -319,6 +325,16 @@
   }
 
   // 유리막 하나를 만든다. opts: { paper, homeLabel, onHome, onGo, onBroken, demo }
+  function dismissPane(pane, after) {
+    if (!pane || !pane.isConnected) { if (after) after(); return; }
+    if (pane.classList.contains('is-closing')) return;
+    pane.classList.add('is-closing');
+    setTimeout(() => {
+      if (pane.isConnected) pane.remove();
+      if (after) after();
+    }, 240);
+  }
+
   function createPane(mode, opts) {
     injectStyle();
     document.querySelectorAll('.gl-pane').forEach(p => p.remove());
@@ -378,11 +394,11 @@
     const pane = createPane(st, {
       paper,
       onHome: () => { if (window.NEWS && NEWS.leave) NEWS.leave(); },
-      onGo: () => { clearInterval(timer); pane.remove(); if (typeof window.startSession === 'function') window.startSession(); },
+      onGo: () => { clearInterval(timer); dismissPane(pane, () => { if (typeof window.startSession === 'function') window.startSession(); }); },
       onBroken: () => { clearInterval(timer); markBroken(); track('glass_break'); },
     });
     // 화면을 떠나면 유리막도 함께 치운다
-    timer = setInterval(() => { if (!wrap.isConnected) { pane.remove(); clearInterval(timer); } }, 300);
+    timer = setInterval(() => { if (!wrap.isConnected) { clearInterval(timer); dismissPane(pane); } }, 300);
   }
 
   // 관리자용: 두뇌게임 없이 지금 화면 위에서 유리막을 띄워 본다 (기록은 남기지 않는다)
@@ -390,8 +406,8 @@
     const pane = createPane(mode, {
       demo: true,
       homeLabel: '✕ 닫기',
-      onHome: () => pane.remove(),
-      onGo: () => { pane.remove(); toast('미리보기라서 이동하지 않아요'); },
+      onHome: () => dismissPane(pane),
+      onGo: () => { dismissPane(pane, () => toast('미리보기라서 이동하지 않아요')); },
     });
   }
 

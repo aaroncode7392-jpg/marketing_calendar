@@ -26,12 +26,21 @@
     }
   }
 
+  function smoothDismissEl(el, after) {
+    if (!el || !el.isConnected) { if (after) after(); return; }
+    if (typeof window.smoothRemove === 'function') {
+      window.smoothRemove(el, after, 220);
+      return;
+    }
+    el.remove();
+    if (after) after();
+  }
+
   function dismissForDays(days = 7) {
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now() + days * 86400000));
     } catch (e) { }
-    const bar = document.getElementById('pwaInstallBar');
-    if (bar) bar.remove();
+    smoothDismissEl(document.getElementById('pwaInstallBar'));
   }
 
   function showManualGuideModal(iosMode) {
@@ -64,9 +73,9 @@
         <button class="btn" id="pwaGuideClose" style="background:#3FA796;color:#fff;font-size:19px;padding:14px;width:100%;">알겠어요</button>
       </div>`;
     ov.addEventListener('click', (e) => {
-      if (e.target === ov) ov.remove();
+      if (e.target === ov) smoothDismissEl(ov);
     });
-    ov.querySelector('#pwaGuideClose').addEventListener('click', () => ov.remove());
+    ov.querySelector('#pwaGuideClose').addEventListener('click', () => smoothDismissEl(ov));
     document.body.appendChild(ov);
   }
 
@@ -77,8 +86,7 @@
         const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
         if (choice && choice.outcome === 'accepted') {
-          const bar = document.getElementById('pwaInstallBar');
-          if (bar) bar.remove();
+          smoothDismissEl(document.getElementById('pwaInstallBar'));
         }
         return;
       } catch (e) { }
@@ -141,8 +149,7 @@
 
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
-      const bar = document.getElementById('pwaInstallBar');
-      if (bar) bar.remove();
+      smoothDismissEl(document.getElementById('pwaInstallBar'));
     });
 
     const appEl = document.getElementById('app');

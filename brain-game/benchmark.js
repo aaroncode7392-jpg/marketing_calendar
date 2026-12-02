@@ -162,8 +162,15 @@
             <button class="btn btn-ghost" id="bmNone" style="font-size:17px;padding:13px;">정말 하나도 기억이 안 나요</button>
           </div>`;
           document.body.appendChild(box);
-          box.querySelector('#bmAgain').addEventListener('click', () => box.remove());
-          box.querySelector('#bmNone').addEventListener('click', () => { box.remove(); confirmedNone = true; resolve({ hit: 0, fa: 0, none: true }); });
+          const dismissBox = (after) => {
+            if (typeof window.smoothRemove === 'function') window.smoothRemove(box, after);
+            else { box.remove(); if (after) after(); }
+          };
+          box.querySelector('#bmAgain').addEventListener('click', () => dismissBox());
+          box.querySelector('#bmNone').addEventListener('click', () => {
+            confirmedNone = true;
+            dismissBox(() => resolve({ hit: 0, fa: 0, none: true }));
+          });
           return;
         }
         resolve({ hit, fa });

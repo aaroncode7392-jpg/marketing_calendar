@@ -161,7 +161,10 @@
     document.body.appendChild(ov);
     if (typeof beep === 'function') beep(pick.ok ? 660 : 220, 0.2);
     if (pick.ok && typeof confetti === 'function') confetti(2);
-    setTimeout(() => ov.remove(), 1600);
+    setTimeout(() => {
+      if (typeof window.smoothRemove === 'function') window.smoothRemove(ov);
+      else ov.remove();
+    }, 1500);
   }
 
   // ---------- 상태 변경 ----------

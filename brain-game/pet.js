@@ -88,30 +88,33 @@
       .hero-compact-stats span{display:inline-flex;align-items:center;gap:3px;}
       .hero-compact-stats .stat-div{color:#CBD5E1;font-weight:400;}
       .hero-compact-stats .stat-card-link{background:#FFF3E0;color:#D97706;padding:2px 8px;border-radius:999px;cursor:pointer;border:1px solid #FDE68A;}
-      .pet-stage-box{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(15,23,42,.13);background:#BAE6FD;user-select:none;-webkit-user-select:none;animation:petEaseSlideUp .48s ease-in both;}
-      @keyframes petEaseSlideUp{0%{opacity:0;transform:translateY(14px);}100%{opacity:1;transform:translateY(0);}}
-      @keyframes petHudEaseIn{0%{opacity:0;transform:translateY(-6px);}100%{opacity:1;transform:translateY(0);}}
-      @keyframes petChipEaseIn{0%{opacity:0;transform:translateY(6px);}100%{opacity:1;transform:translateY(0);}}
-      @keyframes petBubbleReveal{0%{opacity:0;transform:translateY(7px) scale(.97);}100%{opacity:1;transform:translateY(0) scale(1);}}
-      .pet-hud{position:absolute;top:8px;left:10px;right:10px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;animation:petHudEaseIn .4s ease-in .08s both;}
-      .pet-sync-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);color:#0F172A;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.1);white-space:nowrap;}
-      .pet-sync-dot{width:7px;height:7px;border-radius:50%;background:#10B981;display:inline-block;box-shadow:0 0 0 2px rgba(16,185,129,.25);}
-      .pet-wx-pill{pointer-events:auto;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);}
-      .pet-bubble-wrap{position:absolute;top:36px;left:12px;right:12px;z-index:4;display:flex;justify-content:center;pointer-events:none;animation:petBubbleReveal .42s ease-in .14s both;}
-      .pet-bubble{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid #FDE68A;border-radius:999px;padding:4px 12px;font-family:'Jua';font-size:12.5px;color:#1E293B;line-height:1.25;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;transition:opacity .35s ease-in,transform .35s ease-in;}
-      .pet-bubble.is-enter{animation:petBubbleReveal .36s ease-in both;}
-      .pet-bubble.is-hidden{opacity:0;transform:translateY(-6px);}
+      .pet-stage-box{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(15,23,42,.13);background:#BAE6FD;user-select:none;-webkit-user-select:none;animation:petEaseSlideUp .56s cubic-bezier(.22,1,.36,1) both;}
+      @keyframes petEaseSlideUp{0%{opacity:0;transform:translateY(14px) scale(.985);}100%{opacity:1;transform:translateY(0) scale(1);}}
+      @keyframes petHudEaseIn{0%{opacity:0;transform:translateY(-8px);}100%{opacity:1;transform:translateY(0);}}
+      @keyframes petChipEaseIn{0%{opacity:0;transform:translateY(8px) scale(.96);}100%{opacity:1;transform:translateY(0) scale(1);}}
+      @keyframes petBubbleReveal{0%{opacity:0;transform:translateY(8px) scale(.95);}100%{opacity:1;transform:translateY(0) scale(1);}}
+      @keyframes petSyncPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(16,185,129,.25);}50%{transform:scale(1.16);box-shadow:0 0 0 5px rgba(16,185,129,.12);}}
+      .pet-hud{position:absolute;top:8px;left:10px;right:10px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;animation:petHudEaseIn .46s cubic-bezier(.22,1,.36,1) .08s both;}
+      .pet-sync-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);color:#0F172A;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.1);white-space:nowrap;transition:transform .24s cubic-bezier(.22,1,.36,1),background-color .28s ease;}
+      .pet-sync-dot{width:7px;height:7px;border-radius:50%;background:#10B981;display:inline-block;animation:petSyncPulse 2.4s ease-in-out infinite;}
+      .pet-wx-pill{pointer-events:auto;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .22s cubic-bezier(.22,1,.36,1),background-color .24s ease;}
+      .pet-wx-pill:active{transform:scale(.94);}
+      .pet-bubble-wrap{position:absolute;top:36px;left:12px;right:12px;z-index:4;display:flex;justify-content:center;pointer-events:none;animation:petBubbleReveal .48s cubic-bezier(.22,1,.36,1) .14s both;}
+      .pet-bubble{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid #FDE68A;border-radius:999px;padding:4px 12px;font-family:'Jua';font-size:12.5px;color:#1E293B;line-height:1.25;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1);}
+      .pet-bubble.is-enter{animation:petBubbleReveal .42s cubic-bezier(.22,1,.36,1) both;}
+      .pet-bubble.is-hidden{opacity:0;transform:translateY(-6px) scale(.96);}
       .pet-canvas-wrap{position:relative;z-index:3;height:280px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;}
       .pet-canvas{width:100%;height:280px;display:block;}
       .pet-fx-layer{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
-      .pet-float-item{position:absolute;font-size:24px;animation:petFloatUp .95s ease-out forwards;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.2));}
-      @keyframes petFloatUp{0%{opacity:1;transform:translate(-50%,0) scale(.6);}40%{opacity:1;transform:translate(-50%,-28px) scale(1.2);}100%{opacity:0;transform:translate(-50%,-64px) scale(.9);}}
-      .pet-wardrobe-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-top:1.5px solid rgba(251,191,36,.35);animation:petChipEaseIn .42s ease-in .18s both;}
+      .pet-float-item{position:absolute;font-size:24px;animation:petFloatUp 1.05s cubic-bezier(.16,1,.3,1) forwards;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.2));}
+      @keyframes petFloatUp{0%{opacity:0;transform:translate(-50%,6px) scale(.55);}22%{opacity:1;transform:translate(-50%,-18px) scale(1.18);}100%{opacity:0;transform:translate(-50%,-68px) scale(.9);}}
+      .pet-wardrobe-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-top:1.5px solid rgba(251,191,36,.35);animation:petChipEaseIn .46s cubic-bezier(.22,1,.36,1) .18s both;}
       .pet-wb-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
-      .pet-wb-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#FFF;color:#64748B;border:1px solid #E2E8F0;max-width:215px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;animation:petChipEaseIn .32s ease-in both;}
+      .pet-wb-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#FFF;color:#64748B;border:1px solid #E2E8F0;max-width:215px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;animation:petChipEaseIn .38s cubic-bezier(.22,1,.36,1) both;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .24s ease,border-color .24s ease;}
+      .pet-wb-chip:active{transform:scale(.95);}
       .pet-wb-chip.active{background:#FEF9C3;color:#92400E;border-color:#F59E0B;}
-      .pet-wb-open{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#F59E0B,#D97706);box-shadow:0 3px 0 #B45309;cursor:pointer;white-space:nowrap;flex-shrink:0;animation:petChipEaseIn .34s ease-in both;}
-      .pet-wb-open:active{transform:translateY(2px);box-shadow:0 1px 0 #B45309;}
+      .pet-wb-open{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#F59E0B,#D97706);box-shadow:0 3px 0 #B45309;cursor:pointer;white-space:nowrap;flex-shrink:0;animation:petChipEaseIn .4s cubic-bezier(.22,1,.36,1) both;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1);}
+      .pet-wb-open:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 #B45309;}
     `;
     document.head.appendChild(st);
   }
@@ -482,7 +485,8 @@
   // ==========================================================
   // 계절(봄·여름·가을·겨울 크리스마스) & 날씨(맑음·이슬비·비·눈·추위·밤) 배경 공간 렌더러
   // ==========================================================
-  function drawSceneryBackground(ctx, t, wx, bgParticles, ripples) {
+  function drawSceneryBackground(ctx, t, wx, bgParticles, ripples, dt = 1 / 60) {
+    const dt60 = Math.max(0.25, Math.min(3.0, dt * 60));
     const W = 580, H = 430;
     const horizonY = 252;
     const theme = wx.theme || getCalendarTheme();
@@ -491,7 +495,7 @@
 
     // 밤에는 공원 대신 포근한 아파트 우리 집 거실로 배경 전환!
     if (wx.isNight) {
-      drawApartmentLivingRoom(ctx, t, wx, bgParticles);
+      drawApartmentLivingRoom(ctx, t, wx, bgParticles, dt60);
       return;
     }
 
@@ -788,7 +792,7 @@
       ctx.save();
       ctx.lineWidth = wx.isDrizzle ? 1.4 : 1.7;
       for (const rp of ripples) {
-        rp.r += wx.isDrizzle ? 0.22 : 0.28;
+        rp.r += (wx.isDrizzle ? 0.22 : 0.28) * dt60;
         if (rp.r > 22) {
           rp.r = 2;
           rp.x = 95 + Math.random() * 390;
@@ -811,8 +815,8 @@
       ctx.lineCap = 'round';
       for (let i = 0; i < bgParticles.length; i++) {
         const p = bgParticles[i];
-        p.y = (p.y + p.v * (wx.isDrizzle ? 1.65 : 2.35)) % H;
-        p.x = (p.x - (wx.isDrizzle ? 0.45 : 0.72) + W) % W;
+        p.y = (p.y + p.v * (wx.isDrizzle ? 1.65 : 2.35) * dt60) % H;
+        p.x = (p.x - (wx.isDrizzle ? 0.45 : 0.72) * dt60 + W) % W;
         const dropLen = wx.isDrizzle ? 10 : 16;
         const dropDx = wx.isDrizzle ? -2.4 : -4.2;
         ctx.beginPath();
@@ -833,8 +837,8 @@
       // 눈 오는 크리스마스: 함박눈 + 반짝이는 골드 스파클
       for (let i = 0; i < bgParticles.length; i++) {
         const p = bgParticles[i];
-        p.y = (p.y + p.v * 0.52) % H;
-        p.x = (p.x + Math.sin(t * 0.8 + p.y * 0.03) * 0.55 + W) % W;
+        p.y = (p.y + p.v * 0.52 * dt60) % H;
+        p.x = (p.x + Math.sin(t * 0.8 + p.y * 0.03) * 0.55 * dt60 + W) % W;
         ctx.fillStyle = i % 5 === 0 ? 'rgba(254, 240, 138, 0.9)' : 'rgba(255, 255, 255, 0.94)';
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.s * 2.2, 0, Math.PI * 2);
@@ -844,8 +848,8 @@
       // 추운 날 크리스마스: 잔잔한 눈송이 + 황금빛 크리스마스 반짝이
       for (let i = 0; i < bgParticles.length; i++) {
         const p = bgParticles[i];
-        p.y = (p.y + p.v * 0.28) % H;
-        p.x = (p.x + Math.sin(t * 0.7 + i) * 0.4 + W) % W;
+        p.y = (p.y + p.v * 0.28 * dt60) % H;
+        p.x = (p.x + Math.sin(t * 0.7 + i) * 0.4 * dt60 + W) % W;
         const pulse = 0.55 + 0.45 * Math.sin(t * 2.2 + i);
         ctx.fillStyle = i % 2 === 0
           ? `rgba(254, 240, 138, ${0.85 * pulse})`
@@ -857,8 +861,8 @@
     } else if (wx.season === 'spring') {
       ctx.fillStyle = '#F9A8D4';
       for (const p of bgParticles) {
-        p.y = (p.y + p.v * 0.38) % H;
-        p.x = (p.x + Math.sin(t * 0.9 + p.y * 0.04) * 0.65 + W) % W;
+        p.y = (p.y + p.v * 0.38 * dt60) % H;
+        p.x = (p.x + Math.sin(t * 0.9 + p.y * 0.04) * 0.65 * dt60 + W) % W;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(t * 0.6 + p.x * 0.05);
@@ -870,8 +874,8 @@
     } else if (wx.season === 'autumn') {
       for (let i = 0; i < bgParticles.length; i++) {
         const p = bgParticles[i];
-        p.y = (p.y + p.v * 0.42) % H;
-        p.x = (p.x + Math.sin(t * 0.8 + i) * 0.65 + W) % W;
+        p.y = (p.y + p.v * 0.42 * dt60) % H;
+        p.x = (p.x + Math.sin(t * 0.8 + i) * 0.65 * dt60 + W) % W;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(t * 0.7 + i);
@@ -899,7 +903,7 @@
   // (베란다 통창 너머 서울 야경 + 실제 날씨, 문틀 턱걸이 바, 소파, 원목 마루, 러그, 벽시계, 스탠드 조명)
   // 캐릭터 행동 좌표(턱걸이 x=126 / 소파 x=446 / 거실 바닥 이불)와 정확히 맞춤
   // ==========================================================
-  function drawApartmentLivingRoom(ctx, t, wx, bgParticles) {
+  function drawApartmentLivingRoom(ctx, t, wx, bgParticles, dt60 = 1) {
     const W = 580, H = 430;
     const wallBottom = 296;
     const theme = wx.theme || getCalendarTheme();
@@ -1034,8 +1038,8 @@
       ctx.lineCap = 'round';
       for (let i = 0; i < bgParticles.length; i++) {
         const p = bgParticles[i];
-        p.y = (p.y + p.v * (wx.isDrizzle ? 1.4 : 2.1)) % H;
-        p.x = (p.x - (wx.isDrizzle ? 0.35 : 0.6) + W) % W;
+        p.y = (p.y + p.v * (wx.isDrizzle ? 1.4 : 2.1) * dt60) % H;
+        p.x = (p.x - (wx.isDrizzle ? 0.35 : 0.6) * dt60 + W) % W;
         const px = winX + (p.x / W) * winW;
         const py = winY + (p.y / H) * winH;
         const len = wx.isDrizzle ? 7 : 12;
@@ -1048,8 +1052,8 @@
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       for (let i = 0; i < bgParticles.length; i++) {
         const p = bgParticles[i];
-        p.y = (p.y + p.v * 0.45) % H;
-        p.x = (p.x + Math.sin(t * 0.8 + i) * 0.4 + W) % W;
+        p.y = (p.y + p.v * 0.45 * dt60) % H;
+        p.x = (p.x + Math.sin(t * 0.8 + i) * 0.4 * dt60 + W) % W;
         const px = winX + (p.x / W) * winW;
         const py = winY + (p.y / H) * winH;
         ctx.beginPath();
@@ -2885,17 +2889,46 @@
   // ==========================================================
   // 정면(Front) · 좌측면(Left) · 우측면(Right) + 무작위 행동 + 게임중 모션(gaming) + 완료 왕관(자정까지) 렌더링
   // ==========================================================
-  function drawMii3DCharacter(ctx, charId, ch, t, wx) {
-    const isFather = charId === '610708';
-    const yaw = ch.yaw;
-    const isWalking = ch.speed > 0.12;
-    const isAtTarget = Math.hypot(ch.targetX - ch.x, ch.targetZ - ch.z) <= 8;
-    const isGaming = Boolean(playerState[charId] && playerState[charId].playing) || ch.activity === 'gaming';
-    const hasCrown = hasCrownNow(charId);
-    const act = isGaming ? 'gaming' : (isAtTarget ? (ch.activity || 'walk') : 'walk');
+  function easeOutCubicPet(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return 1 - Math.pow(1 - t, 3);
+  }
 
-    const isSideView = act === 'walk' && (Math.abs(yaw) > 0.25 || isWalking);
-    const facingLeft = yaw < -0.15;
+  function drawMii3DCharacter(ctx, charId, ch, t, wx) {
+    const isGaming = Boolean(playerState[charId] && playerState[charId].playing) || ch.activity === 'gaming';
+    const isAtTarget = Math.hypot(ch.targetX - ch.x, ch.targetZ - ch.z) <= 8;
+    const fallbackAct = isGaming ? 'gaming' : (isAtTarget ? (ch.activity || 'walk') : 'walk');
+    const targetAct = isGaming ? 'gaming' : (ch.renderAct || fallbackAct);
+    const hasCrossfade = typeof ch.poseAlpha === 'number' && ch.poseAlpha < 1 && ch.prevAct && ch.prevAct !== targetAct;
+    const blendW = hasCrossfade ? easeOutCubicPet(ch.poseAlpha) : 1;
+
+    if (blendW < 1) {
+      ctx.save();
+      ctx.globalAlpha *= (1 - blendW);
+      drawMiiAdultPose(ctx, charId, ch, ch.prevAct, t, wx);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha *= blendW;
+      const groundY = 352 + (ch.z || 0) * 0.65;
+      const settle = 1 + (1 - blendW) * 0.025;
+      ctx.translate(ch.x, groundY + (ch.y || 0));
+      ctx.scale(settle, 2 - settle);
+      ctx.translate(-ch.x, -(groundY + (ch.y || 0)));
+      drawMiiAdultPose(ctx, charId, ch, targetAct, t, wx);
+      ctx.restore();
+      return;
+    }
+    drawMiiAdultPose(ctx, charId, ch, targetAct, t, wx);
+  }
+
+  function drawMiiAdultPose(ctx, charId, ch, act, t, wx) {
+    const isFather = charId === '610708';
+    const yaw = ch.yaw || 0;
+    const walkMix = typeof ch.walkBlend === 'number' ? ch.walkBlend : (ch.speed > 0.12 ? 1 : 0);
+    const hasCrown = hasCrownNow(charId);
+
+    const isSideView = act === 'walk' && (Math.abs(yaw) > 0.28 || walkMix > 0.28);
+    const facingLeft = yaw < -0.05;
 
     const wb = getWardrobeFor(charId);
     const customPad = wb && wb.paddingId && CHAR_ASSETS[`${charId}_${wb.paddingId}_front`] ? wb.paddingId : null;
@@ -3039,20 +3072,20 @@
       return;
     }
 
-    // [행동 D] 자연스럽게 좌·우·정면으로 천천히 걸어다니기 (walk)
-    const walkPhase = ch.walkPhase;
-    const bobY = isWalking
-      ? -Math.abs(Math.sin(walkPhase)) * 4.2
-      : Math.sin(t * 1.4 + (isFather ? 0 : 1.2)) * 1.5;
-    const walkTilt = isWalking
-      ? Math.sin(walkPhase) * 0.028
-      : Math.sin(t * 1.1 + (isFather ? 0 : 1.0)) * 0.01;
-    const stepSquashX = isWalking
-      ? 1 + Math.cos(walkPhase * 2) * 0.018
-      : 1 + Math.sin(t * 1.5) * 0.008;
-    const stepSquashY = isWalking
-      ? 1 - Math.cos(walkPhase * 2) * 0.018
-      : 1 - Math.sin(t * 1.5) * 0.008;
+    // [행동 D] 자연스럽게 좌·우·정면으로 천천히 걸어다니기 (walk - 보행/정지 연속 블렌딩)
+    const walkPhase = ch.walkPhase || 0;
+    const idleBobY = Math.sin(t * 1.4 + (isFather ? 0 : 1.2)) * 1.5;
+    const walkBobY = -Math.abs(Math.sin(walkPhase)) * 4.2;
+    const bobY = walkBobY * walkMix + idleBobY * (1 - walkMix);
+
+    const idleTilt = Math.sin(t * 1.1 + (isFather ? 0 : 1.0)) * 0.01;
+    const walkTilt = Math.sin(walkPhase) * 0.028 * walkMix + idleTilt * (1 - walkMix);
+
+    const idleSquash = Math.sin(t * 1.5) * 0.008;
+    const walkSquash = Math.cos(walkPhase * 2) * 0.018;
+    const landAbsorb = (ch.landSquash || 0) * 0.09;
+    const stepSquashX = 1 + (walkSquash * walkMix + idleSquash * (1 - walkMix)) + landAbsorb;
+    const stepSquashY = 1 - (walkSquash * walkMix + idleSquash * (1 - walkMix)) - landAbsorb;
 
     const jumpFactor = Math.max(0.55, 1 + (jumpY + bobY) / 140);
     ctx.save();
@@ -3072,7 +3105,7 @@
 
     const flipX = (isSideView && facingLeft) ? -1 : 1;
     const turnPerspective = isSideView
-      ? Math.max(0.86, Math.min(1.0, 0.80 + Math.abs(Math.sin(yaw)) * 0.22))
+      ? Math.max(0.84, Math.min(1.0, 0.78 + Math.abs(Math.sin(yaw)) * 0.24))
       : Math.max(0.88, Math.cos(yaw));
     ctx.scale(flipX * stepSquashX * turnPerspective, stepSquashY);
 
@@ -3105,14 +3138,33 @@
   // 두 분 아래쪽 앞마당을 돌아다니는 미니미 머털도사 & 말라뮤트 강아지 (걸어다니기 / 잠들기 / 의자 앉기 / 턱걸이)
   // ==========================================================
   function drawMiniCompanion(ctx, compId, ch, t, wx) {
-    const isMutul = compId === 'mutul';
-    const yaw = ch.yaw;
-    const isWalking = ch.speed > 0.1;
     const isAtTarget = Math.hypot(ch.targetX - ch.x, ch.targetZ - ch.z) <= 8;
-    const act = isAtTarget ? (ch.activity || 'walk') : 'walk';
+    const fallbackAct = isAtTarget ? (ch.activity || 'walk') : 'walk';
+    const targetAct = ch.renderAct || fallbackAct;
+    const hasCrossfade = typeof ch.poseAlpha === 'number' && ch.poseAlpha < 1 && ch.prevAct && ch.prevAct !== targetAct;
+    const blendW = hasCrossfade ? easeOutCubicPet(ch.poseAlpha) : 1;
 
-    const isSideView = act === 'walk' && (Math.abs(yaw) > 0.22 || isWalking);
-    const facingLeft = yaw < -0.12;
+    if (blendW < 1) {
+      ctx.save();
+      ctx.globalAlpha *= (1 - blendW);
+      drawMiniPose(ctx, compId, ch, ch.prevAct, t, wx);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha *= blendW;
+      drawMiniPose(ctx, compId, ch, targetAct, t, wx);
+      ctx.restore();
+      return;
+    }
+    drawMiniPose(ctx, compId, ch, targetAct, t, wx);
+  }
+
+  function drawMiniPose(ctx, compId, ch, act, t, wx) {
+    const isMutul = compId === 'mutul';
+    const yaw = ch.yaw || 0;
+    const walkMix = typeof ch.walkBlend === 'number' ? ch.walkBlend : (ch.speed > 0.1 ? 1 : 0);
+
+    const isSideView = act === 'walk' && (Math.abs(yaw) > 0.25 || walkMix > 0.25);
+    const facingLeft = yaw < -0.05;
 
     const viewKey = isSideView ? 'side' : 'front';
     const img = loadedSprites[`${compId}_${viewKey}`] || loadedSprites[`${compId}_front`];
@@ -3120,7 +3172,9 @@
 
     const jumpY = ch.y || 0;
     const depthScale = 1 + (ch.z || 0) * 0.0025;
-    const groundY = (act === 'pullup' || act === 'sit' ? 352 : 408) + (ch.z || 0) * 0.45;
+    const defaultElev = (act === 'pullup' || act === 'sit') ? -56 : 0;
+    const elevY = typeof ch.elevY === 'number' ? ch.elevY : defaultElev;
+    const groundY = 408 + elevY + (ch.z || 0) * 0.45;
     const cx = ch.x;
 
     const targetH = (isMutul ? 116 : 86) * depthScale;
@@ -3197,20 +3251,20 @@
       return;
     }
 
-    // [행동 D] 자연스럽게 좌·우로 천천히 걸어다니기 (walk)
-    const walkPhase = ch.walkPhase;
-    const bobY = isWalking
-      ? -Math.abs(Math.sin(walkPhase)) * (isMutul ? 3.2 : 2.8)
-      : Math.sin(t * 1.6 + (isMutul ? 0.5 : 2.1)) * 1.2;
-    const walkTilt = isWalking
-      ? Math.sin(walkPhase) * (isMutul ? 0.03 : 0.025)
-      : Math.sin(t * 1.2 + (isMutul ? 0 : 1.4)) * 0.01;
-    const stepSquashX = isWalking
-      ? 1 + Math.cos(walkPhase * 2) * 0.018
-      : 1 + Math.sin(t * 1.6) * 0.008;
-    const stepSquashY = isWalking
-      ? 1 - Math.cos(walkPhase * 2) * 0.018
-      : 1 - Math.sin(t * 1.6) * 0.008;
+    // [행동 D] 자연스럽게 좌·우로 천천히 걸어다니기 (walk - 연속 보행 블렌딩)
+    const walkPhase = ch.walkPhase || 0;
+    const idleBobY = Math.sin(t * 1.6 + (isMutul ? 0.5 : 2.1)) * 1.2;
+    const walkBobY = -Math.abs(Math.sin(walkPhase)) * (isMutul ? 3.2 : 2.8);
+    const bobY = walkBobY * walkMix + idleBobY * (1 - walkMix);
+
+    const idleTilt = Math.sin(t * 1.2 + (isMutul ? 0 : 1.4)) * 0.01;
+    const walkTilt = Math.sin(walkPhase) * (isMutul ? 0.03 : 0.025) * walkMix + idleTilt * (1 - walkMix);
+
+    const idleSquash = Math.sin(t * 1.6) * 0.008;
+    const walkSquash = Math.cos(walkPhase * 2) * 0.018;
+    const landAbsorb = (ch.landSquash || 0) * 0.09;
+    const stepSquashX = 1 + (walkSquash * walkMix + idleSquash * (1 - walkMix)) + landAbsorb;
+    const stepSquashY = 1 - (walkSquash * walkMix + idleSquash * (1 - walkMix)) - landAbsorb;
 
     const jumpFactor = Math.max(0.55, 1 + (jumpY + bobY) / 100);
     ctx.save();
@@ -3230,7 +3284,10 @@
     ctx.rotate(walkTilt);
 
     const flipX = (isSideView && facingLeft) ? -1 : 1;
-    ctx.scale(flipX * stepSquashX, stepSquashY);
+    const turnPerspective = isSideView
+      ? Math.max(0.84, Math.min(1.0, 0.78 + Math.abs(Math.sin(yaw)) * 0.24))
+      : Math.max(0.88, Math.cos(yaw));
+    ctx.scale(flipX * stepSquashX * turnPerspective, stepSquashY);
 
     ctx.shadowColor = 'rgba(15, 23, 42, 0.24)';
     ctx.shadowBlur = 10;
@@ -3414,9 +3471,15 @@
         targetYaw: 0,
         speed: 0,
         walkPhase: 0,
+        walkBlend: 0,
         y: 0,
         vy: 0,
+        landSquash: 0,
+        elevY: 0,
         activity: 'pullup',
+        renderAct: 'pullup',
+        prevAct: 'pullup',
+        poseAlpha: 1,
         nextActivityAt: performance.now() + 16000,
         nextWanderAt: performance.now() + 7200,
       },
@@ -3429,9 +3492,15 @@
         targetYaw: 0,
         speed: 0,
         walkPhase: Math.PI,
+        walkBlend: 0,
         y: 0,
         vy: 0,
+        landSquash: 0,
+        elevY: 0,
         activity: 'sit',
+        renderAct: 'sit',
+        prevAct: 'sit',
+        poseAlpha: 1,
         nextActivityAt: performance.now() + 18500,
         nextWanderAt: performance.now() + 8000,
       },
@@ -3444,9 +3513,15 @@
         targetYaw: 0,
         speed: 0,
         walkPhase: 0.4,
+        walkBlend: 0,
         y: 0,
         vy: 0,
+        landSquash: 0,
+        elevY: 0,
         activity: 'sleep',
+        renderAct: 'sleep',
+        prevAct: 'sleep',
+        poseAlpha: 1,
         nextActivityAt: performance.now() + 17000,
         nextWanderAt: performance.now() + 6800,
       },
@@ -3459,9 +3534,15 @@
         targetYaw: -1.2,
         speed: 0.72,
         walkPhase: 2.1,
+        walkBlend: 1,
         y: 0,
         vy: 0,
+        landSquash: 0,
+        elevY: 0,
         activity: 'walk',
+        renderAct: 'walk',
+        prevAct: 'walk',
+        poseAlpha: 1,
         nextActivityAt: performance.now() + 15500,
         nextWanderAt: performance.now() + 6500,
       },
@@ -3501,6 +3582,7 @@
       }
 
       if (snapImmediate) {
+        const isMini = id === 'mutul' || id === 'puppy';
         if (act === 'walk') {
           const isLeftChar = id === '610708' || id === 'mutul';
           ch.x = isLeftChar ? 145 : 345;
@@ -3509,13 +3591,21 @@
           ch.yaw = 1.2;
           ch.targetYaw = 1.2;
           ch.speed = 0.62;
+          ch.walkBlend = 1;
+          ch.elevY = 0;
         } else {
           ch.x = ch.targetX;
           ch.z = ch.targetZ;
           ch.yaw = 0;
           ch.targetYaw = 0;
           ch.speed = 0;
+          ch.walkBlend = 0;
+          ch.elevY = (isMini && (act === 'pullup' || act === 'sit')) ? -56 : 0;
         }
+        ch.renderAct = act;
+        ch.prevAct = act;
+        ch.poseAlpha = 1;
+        ch.landSquash = 0;
       }
     }
 
@@ -3863,8 +3953,8 @@
 
     function computeCharReveal(id, now, baseAlpha = 0) {
       const mountElapsed = Math.max(0, now - mountStartedAt - (charAppearDelay[id] || 0));
-      const mRaw = Math.min(1, mountElapsed / 420);
-      const mountEase = mRaw * mRaw; // smooth quadratic ease-in
+      const mRaw = Math.min(1, mountElapsed / 460);
+      const mountEase = easeOutCubicPet(mRaw);
 
       let lookKey = '';
       if (id === '610708' || id === '691105') {
@@ -3881,19 +3971,24 @@
         charLastLookKey[id] = lookKey;
         charSpriteSince[id] = now;
       }
-      const sRaw = Math.min(1, Math.max(0, (now - charSpriteSince[id]) / 300));
-      const lookEase = baseAlpha + (1 - baseAlpha) * (sRaw * sRaw);
+      const sRaw = Math.min(1, Math.max(0, (now - charSpriteSince[id]) / 340));
+      const lookEase = baseAlpha + (1 - baseAlpha) * easeOutCubicPet(sRaw);
       const alpha = Math.min(mountEase, lookEase);
       return { alpha, offsetY: (1 - alpha) * 8 };
     }
 
     let rafId = null;
     let lastNightCheck = 0;
+    let lastFrameNow = performance.now();
     function renderLoop(now) {
       if (!cv.isConnected) {
         if (rafId) cancelAnimationFrame(rafId);
         return;
       }
+      const rawDt = (now - lastFrameNow) * 0.001;
+      lastFrameNow = now;
+      const dt = Number.isFinite(rawDt) && rawDt > 0 ? Math.min(0.05, rawDt) : (1 / 60);
+      const dt60 = dt * 60;
       const t = now * 0.001;
 
       // 1분마다 낮/밤 재확인 → 저녁 7시가 되면 자동으로 거실 배경으로 전환 (아침 6시엔 공원으로)
@@ -3937,35 +4032,71 @@
         const curDx = ch.targetX - ch.x;
         const curDz = ch.targetZ - ch.z;
         const curDist = Math.hypot(curDx, curDz);
+        const maxSpd = id === 'puppy' ? 0.76 : id === 'mutul' ? 0.64 : 0.55;
 
-        if (curDist > 3.2) {
-          const maxSpd = id === 'puppy' ? 0.76 : id === 'mutul' ? 0.64 : 0.55;
-          const moveStep = Math.min(curDist, maxSpd);
+        if (curDist > 1.6) {
+          ch.targetYaw = Math.abs(curDx) > 1.2 ? (curDx < 0 ? -1.2 : 1.2) : 0;
+          const yawDiff = Math.abs(normAngle(ch.targetYaw - ch.yaw));
+          const turnFactor = yawDiff > 0.35 ? Math.max(0.28, 1 - (yawDiff / Math.PI) * 0.85) : 1;
+          const arriveFactor = curDist < 38 ? Math.max(0.18, easeOutCubicPet(curDist / 38)) : 1;
+          const desiredSpd = maxSpd * turnFactor * arriveFactor;
+          ch.speed = (ch.speed || 0) + (desiredSpd - (ch.speed || 0)) * (1 - Math.exp(-8.5 * dt));
+          const moveStep = Math.min(curDist, ch.speed * dt60);
           ch.x += (curDx / curDist) * moveStep;
           ch.z += (curDz / curDist) * moveStep;
-          ch.speed = moveStep;
-          ch.walkPhase += id === 'puppy' ? 0.082 : 0.065;
-          ch.targetYaw = curDx < -0.5 ? -1.2 : curDx > 0.5 ? 1.2 : 0;
+          ch.walkPhase += (id === 'puppy' ? 4.9 : 3.9) * dt * Math.max(0.35, ch.speed / maxSpd);
         } else {
-          ch.speed = 0;
+          ch.x = ch.targetX;
+          ch.z = ch.targetZ;
+          ch.speed = (ch.speed || 0) * Math.exp(-14 * dt);
+          if (ch.speed < 0.015) ch.speed = 0;
           ch.targetYaw = 0;
         }
 
-        ch.yaw = lerpAngle(ch.yaw, ch.targetYaw, 0.08);
+        ch.yaw = lerpAngle(ch.yaw, ch.targetYaw, 1 - Math.exp(-5.4 * dt));
+
+        const isGamingNow = Boolean(playerState[id] && playerState[id].playing) || ch.activity === 'gaming';
+        const desiredAct = isGamingNow ? 'gaming' : (curDist <= 8 ? (ch.activity || 'walk') : 'walk');
+        const desiredWalkMix = (desiredAct === 'walk' && ch.speed > 0.04) ? 1 : 0;
+        const curWalkBlend = typeof ch.walkBlend === 'number' ? ch.walkBlend : desiredWalkMix;
+        ch.walkBlend = curWalkBlend + (desiredWalkMix - curWalkBlend) * (1 - Math.exp(-9.5 * dt));
+
+        if (desiredAct !== ch.renderAct) {
+          ch.prevAct = ch.renderAct || 'walk';
+          ch.renderAct = desiredAct;
+          ch.poseAlpha = 0;
+        }
+        if (typeof ch.poseAlpha === 'number' && ch.poseAlpha < 1) {
+          ch.poseAlpha = Math.min(1, ch.poseAlpha + dt / 0.34);
+        } else {
+          ch.poseAlpha = 1;
+        }
+
+        const nearSeatBar = isMini && (ch.activity === 'pullup' || ch.activity === 'sit') && curDist < 48;
+        const seatProx = nearSeatBar ? easeOutCubicPet(Math.max(0, 1 - curDist / 48)) : 0;
+        const targetElevY = (isMini && (desiredAct === 'pullup' || desiredAct === 'sit')) ? -56 : (seatProx * -56);
+        const curElevY = typeof ch.elevY === 'number' ? ch.elevY : targetElevY;
+        ch.elevY = curElevY + (targetElevY - curElevY) * (1 - Math.exp(-8.0 * dt));
 
         if (ch.y < 0 || ch.vy !== 0) {
-          ch.y += ch.vy;
-          ch.vy += 0.36;
+          ch.y += ch.vy * dt60;
+          ch.vy += 0.36 * dt60;
           if (ch.y >= 0) {
             ch.y = 0;
             ch.vy = 0;
+            ch.landSquash = 1;
           }
+        }
+        if (ch.landSquash > 0.005) {
+          ch.landSquash *= Math.exp(-11 * dt);
+        } else {
+          ch.landSquash = 0;
         }
       });
 
       ctx.clearRect(0, 0, 580, 430);
 
-      drawSceneryBackground(ctx, t, wx, bgParticles, ripples);
+      drawSceneryBackground(ctx, t, wx, bgParticles, ripples, dt);
 
       if (anim.tapRing && anim.tapRing.alpha > 0.02) {
         ctx.save();
@@ -3975,8 +4106,8 @@
         ctx.ellipse(anim.tapRing.x, anim.tapRing.y, anim.tapRing.r, anim.tapRing.r * 0.35, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
-        anim.tapRing.r += 1.4;
-        anim.tapRing.alpha *= 0.92;
+        anim.tapRing.r += 84 * dt;
+        anim.tapRing.alpha *= Math.pow(0.92, dt60);
       }
 
       const order = ['610708', '691105'].sort((a, b) => chars[a].z - chars[b].z);

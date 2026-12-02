@@ -124,7 +124,9 @@
       .nw-vcard.read .nw-vthumb img{opacity:.6;}
       .vd-more{display:block;width:100%;border:0;border-radius:14px;background:#F2F4F6;color:#4E5968;font-family:var(--tds,sans-serif);font-weight:700;font-size:17px;padding:14px;margin:6px 0 10px;cursor:pointer;}
       .vd-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px;color:#6B7684;font-family:var(--tds,sans-serif);font-size:15px;}
-      .vd-head button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:15px;padding:8px 14px;cursor:pointer;}
+      .vd-head button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:15px;padding:8px 14px;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
+      .vd-head button:active,.vd-more:active{transform:scale(.96);}
+      .vd-more{transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
       .vd-player{width:100%;aspect-ratio:16/9;background:#000;}
       .vd-player iframe{width:100%;height:100%;border:0;display:block;}
     `;
@@ -218,7 +220,16 @@
     document.body.appendChild(r);
     document.body.style.overflow = 'hidden';
     history.pushState({ nwReader: 1 }, '');
-    r.querySelector('#nwClose').addEventListener('click', () => { if (history.state && history.state.nwReader) history.back(); else { r.remove(); document.body.style.overflow = ''; } });
+    r.querySelector('#nwClose').addEventListener('click', () => {
+      if (history.state && history.state.nwReader) history.back();
+      else {
+        document.body.style.overflow = '';
+        if (!r.classList.contains('is-closing')) {
+          r.classList.add('is-closing');
+          setTimeout(() => { if (r.isConnected) r.remove(); }, 230);
+        }
+      }
+    });
 
     // 채널 주인이 앱 안 재생을 막아 둔 영상이면 유튜브로 보내는 버튼을 보여준다
     const blocked = () => {

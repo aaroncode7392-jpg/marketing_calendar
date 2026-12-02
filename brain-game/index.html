@@ -2652,6 +2652,156 @@
     .puppy-bounce {
       animation: puppyBounce 1s ease-in-out;
     }
+
+    /* ===== Global Silky Motion System ===== */
+    :root {
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(8px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes overlayFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes overlayFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes modalSlideIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes modalSlideOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(12px) scale(0.96); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      to { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
+    }
+
+    @keyframes pwaBarIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pwaBarOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(8px) scale(0.96); }
+    }
+
+    .fade {
+      animation: fade 0.42s var(--ease-silk) both;
+    }
+
+    .overlay {
+      animation: overlayFadeIn 0.28s var(--ease-silk) both;
+      transition: opacity 0.24s var(--ease-silk);
+    }
+
+    .overlay > .modal,
+    .overlay > .verse-modal,
+    .overlay > .card-zoom-modal {
+      animation: modalSlideIn 0.36s var(--ease-silk) both;
+    }
+
+    .overlay.is-closing,
+    .reward-overlay.is-closing,
+    .cutscene-overlay.is-closing {
+      pointer-events: none;
+      animation: overlayFadeOut 0.22s var(--ease-silk) both;
+    }
+
+    .overlay.is-closing > .modal,
+    .overlay.is-closing > .verse-modal,
+    .overlay.is-closing > .card-zoom-modal {
+      animation: modalSlideOut 0.22s var(--ease-silk) both;
+    }
+
+    .reward-overlay {
+      animation: overlayFadeIn 0.34s var(--ease-silk) both;
+    }
+
+    .cutscene-overlay {
+      animation: overlayFadeIn 0.3s var(--ease-silk) both;
+    }
+
+    .pwa-install-bar {
+      animation: pwaBarIn 0.42s var(--ease-silk) both;
+    }
+
+    .pwa-install-bar.is-closing {
+      pointer-events: none;
+      animation: pwaBarOut 0.22s var(--ease-silk) both;
+    }
+
+    .app-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 34px;
+      transform: translateX(-50%);
+      background: rgba(40, 30, 25, 0.92);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #fff;
+      font-family: 'Jua';
+      font-size: 15px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      z-index: 295;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      max-width: 86vw;
+      text-align: center;
+      pointer-events: none;
+      animation: toastIn 0.34s var(--ease-silk) both;
+    }
+
+    .app-toast.is-closing {
+      animation: toastOut 0.22s var(--ease-silk) both;
+    }
+
+    .btn, .iconbtn, .choice, .npkey, .footer-link, .hero, .panel, .mycard-item, .login-avatar-btn {
+      transition: transform 0.2s var(--ease-silk), box-shadow 0.22s var(--ease-silk), background-color 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .btn:active, .iconbtn:active, .npkey:active {
+      transform: translateY(3px) scale(0.985);
+    }
+
+    .choice:active, .mycard-item:active {
+      transform: translateY(2px) scale(0.975);
+    }
+
+    .dfill, .boss-hp-bar {
+      transition-timing-function: var(--ease-silk);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 
@@ -2903,15 +3053,19 @@
       document.body.appendChild(ov);
 
       // 모달 닫기 및 해당 슬롯 확인 기록 저장
+      let verseClosed = false;
       const close = () => {
+        if (verseClosed) return;
+        verseClosed = true;
         localStorage.setItem(info.slotKey, 'true');
         if (window.RECALL) RECALL.note(v.ref);
-        ov.remove();
-        if (!force && isGlassReadyToBreak() && !window.__glassAutoShownOnHome) {
-          window.__glassAutoShownOnHome = true;
-          GLASS.track('glass_auto_after_reward');
-          NEWS.openFeed('right');
-        }
+        smoothRemove(ov, () => {
+          if (!force && isGlassReadyToBreak() && !window.__glassAutoShownOnHome) {
+            window.__glassAutoShownOnHome = true;
+            GLASS.track('glass_auto_after_reward');
+            NEWS.openFeed('right');
+          }
+        });
       };
 
       ov.querySelector('#closeVerseBtn').addEventListener('click', close);
@@ -3245,10 +3399,30 @@
       }
     }
     function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+    function smoothRemove(node, after, ms = 220) {
+      if (!node || !node.isConnected) { if (typeof after === 'function') after(); return; }
+      if (node.dataset.closing === '1') return;
+      node.dataset.closing = '1';
+      node.classList.add('is-closing');
+      if (!node.classList.contains('overlay') && !node.classList.contains('reward-overlay') &&
+          !node.classList.contains('cutscene-overlay') && !node.classList.contains('app-toast') &&
+          !node.classList.contains('pwa-install-bar') && !node.classList.contains('wr-celeb-ov') &&
+          !node.classList.contains('wr-inv-ov')) {
+        node.style.transition = `opacity ${ms}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+        node.style.opacity = '0';
+        node.style.transform = 'translateY(8px) scale(0.97)';
+      }
+      setTimeout(() => {
+        if (node.isConnected) node.remove();
+        if (typeof after === 'function') after();
+      }, ms);
+    }
+    window.smoothRemove = smoothRemove;
     function showToast(text) {
-      const t = el(`<div style="position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(40,30,25,.9);color:#fff;font-family:'Jua';font-size:15px;padding:12px 22px;border-radius:999px;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:86vw;text-align:center;">${text}</div>`);
+      document.querySelectorAll('.app-toast').forEach((prev) => smoothRemove(prev, null, 180));
+      const t = el(`<div class="app-toast">${text}</div>`);
       document.body.appendChild(t);
-      setTimeout(() => t.remove(), 2000);
+      setTimeout(() => smoothRemove(t, null, 220), 2100);
     }
     function buildGiftLink(cardId) {
       const base = location.origin + location.pathname;
@@ -3704,7 +3878,7 @@
     </div>`);
       document.body.appendChild(ov);
       let done = false;
-      ov.querySelector('#scOk').addEventListener('click', () => { if (done) return; done = true; ov.remove(); onOk(); });
+      ov.querySelector('#scOk').addEventListener('click', () => { if (done) return; done = true; smoothRemove(ov, onOk); });
     }
     function loginFromKeypad(digits, viaShortcut) {
       const key = viaShortcut ? null : shortcutOf(digits);
@@ -4837,7 +5011,7 @@
     </div>`);
       document.body.appendChild(ov);
       let closed = false;
-      const close = () => { if (closed) return; closed = true; ov.remove(); if (onClose) onClose(); };
+      const close = () => { if (closed) return; closed = true; smoothRemove(ov, onClose); };
       ov.addEventListener('click', close);
       setTimeout(close, 2000); // 팝업 띄우는 시간 약간 늘림 (글씨가 많아졌으므로)
     }
@@ -5100,7 +5274,7 @@
       </div>
     </div>`);
       document.body.appendChild(ov);
-      ov.querySelector('#mathRecOk').addEventListener('click', () => { ov.remove(); onClose(); });
+      ov.querySelector('#mathRecOk').addEventListener('click', () => { smoothRemove(ov, onClose); });
     }
     function playMath({ lv, qs = 10, onDone = null } = {}) {
       setRandomBackground();
@@ -5824,8 +5998,7 @@
         document.body.appendChild(ov);
         if (isCorrect) { beep(784, 0.15); celebrateAt(ov.querySelector('.modal'), { count: 15 }); } else { beep(220, 0.15); }
         ov.querySelector('#modalNextBtn').addEventListener('click', () => {
-          ov.remove();
-          if (onNext) onNext();
+          smoothRemove(ov, onNext);
         });
       }
 
@@ -6280,7 +6453,7 @@
           beep(880, 0.25);
 
           await new Promise(r => setTimeout(r, 450));
-          ov.remove();
+          await new Promise(r => smoothRemove(ov, r, 220));
 
           // 결과 화면 노출
           if (outcome === 'empty') {
@@ -6305,11 +6478,14 @@
     </button>`;
     }
     function closeRewardOverlay(ov) {
-      if (ov && ov.parentNode) ov.remove();
-      if (isGlassReadyToBreak()) {
-        GLASS.track('glass_auto_after_reward');
-        NEWS.openFeed('right');
-      }
+      const goGlass = () => {
+        if (isGlassReadyToBreak()) {
+          GLASS.track('glass_auto_after_reward');
+          NEWS.openFeed('right');
+        }
+      };
+      if (ov && ov.parentNode) smoothRemove(ov, goGlass, 220);
+      else goGlass();
     }
 
     /**
@@ -6520,13 +6696,13 @@
       document.body.appendChild(ov);
       spawnBurstParticles(ov.querySelector('#fxWrap'));
       const zoomBtn = ov.querySelector('#zoomCard');
-      if (zoomBtn) zoomBtn.addEventListener('click', () => { ov.remove(); showCardZoomModal(card, img, countText); });
+      if (zoomBtn) zoomBtn.addEventListener('click', () => { smoothRemove(ov, () => showCardZoomModal(card, img, countText), 190); });
       const closeBtn = ov.querySelector('#closeCard');
-      if (closeBtn) closeBtn.addEventListener('click', () => ov.remove());
+      if (closeBtn) closeBtn.addEventListener('click', () => smoothRemove(ov));
       const libBtn = ov.querySelector('#toLibraryBtn');
-      if (libBtn) libBtn.addEventListener('click', () => { ov.remove(); renderMyCards(); });
+      if (libBtn) libBtn.addEventListener('click', () => smoothRemove(ov, () => renderMyCards()));
       const contBtn = ov.querySelector('#continueGame');
-      if (contBtn) contBtn.addEventListener('click', () => { ov.remove(); startSession(); });
+      if (contBtn) contBtn.addEventListener('click', () => smoothRemove(ov, () => startSession()));
     }
     function showLockedCardMsg() {
       const ov = el(`
@@ -6539,7 +6715,7 @@
       </div>
     </div>`);
       document.body.appendChild(ov);
-      ov.querySelector('#closeLock').addEventListener('click', () => ov.remove());
+      ov.querySelector('#closeLock').addEventListener('click', () => smoothRemove(ov));
     }
     function showCardZoomModal(card, img, countText = null) {
       const ov = el(`
@@ -6552,7 +6728,7 @@
       </div>
     </div>`);
       document.body.appendChild(ov);
-      ov.addEventListener('click', () => ov.remove());
+      ov.addEventListener('click', () => smoothRemove(ov));
     }
 
     // ==========================================================
@@ -6726,17 +6902,17 @@
       <div class="hero" style="padding:14px 16px;">
         ${compactStatsHtml}
         <p class="hello" style="font-size:21px;margin:0 0 2px;">${greet} 😊</p>
-        <p class="sub" style="font-size:14.5px;margin:0;">오늘 할 두뇌 게임은 모두 ${buildStages().length}개예요.</p>
+        <p class="sub" id="homeStageSub" style="font-size:14.5px;margin:0;">오늘 할 두뇌 게임은 모두 ${buildStages().length}개예요.</p>
       </div>
       <div class="hero" style="padding:16px 20px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
-            <div style="font-family:'Jua';font-size:20px;">난이도 ${'⭐'.repeat(Math.min(5, Math.ceil(curLevel() / 2)))}</div>
+            <div id="homeLvStars" style="font-family:'Jua';font-size:20px;">난이도 ${'⭐'.repeat(Math.min(5, Math.ceil(curLevel() / 2)))}</div>
             <div style="font-size:14px;color:var(--ink-soft);margin-top:2px;">숫자가 클수록 어려워요</div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <button class="iconbtn" id="lvDown" style="font-family:'Jua';font-size:28px;">−</button>
-            <div style="font-family:'Jua';font-size:36px;min-width:54px;text-align:center;">${curLevel()}<span style="font-size:18px;color:var(--ink-soft)">단계</span></div>
+            <div id="homeLvVal" style="font-family:'Jua';font-size:36px;min-width:54px;text-align:center;">${curLevel()}<span style="font-size:18px;color:var(--ink-soft)">단계</span></div>
             <button class="iconbtn" id="lvUp" style="font-family:'Jua';font-size:26px;">＋</button>
           </div>
         </div>
@@ -6767,8 +6943,21 @@
       app.appendChild(v);
       v.querySelector('#verseBtn').addEventListener('click', () => showVerseCard(true));
       v.querySelector('#infoBtn').addEventListener('click', showInfo);
-      v.querySelector('#lvDown').addEventListener('click', () => { setLevel(curLevel() - 1); renderHome(); });
-      v.querySelector('#lvUp').addEventListener('click', () => { setLevel(curLevel() + 1); renderHome(); });
+      const syncLevelUI = (nextLv) => {
+        setLevel(nextLv);
+        const lv = curLevel();
+        const starsEl = v.querySelector('#homeLvStars');
+        const valEl = v.querySelector('#homeLvVal');
+        const subEl = v.querySelector('#homeStageSub');
+        if (starsEl) starsEl.textContent = `난이도 ${'⭐'.repeat(Math.min(5, Math.ceil(lv / 2)))}`;
+        if (valEl) {
+          valEl.innerHTML = `${lv}<span style="font-size:18px;color:var(--ink-soft)">단계</span>`;
+          juiceTap(valEl);
+        }
+        if (subEl) subEl.textContent = `오늘 할 두뇌 게임은 모두 ${buildStages().length}개예요.`;
+      };
+      v.querySelector('#lvDown').addEventListener('click', () => syncLevelUI(curLevel() - 1));
+      v.querySelector('#lvUp').addEventListener('click', () => syncLevelUI(curLevel() + 1));
       v.querySelector('#startBtn').addEventListener('click', startSession);
       v.querySelector('#decomposeBtn').addEventListener('click', () => playDecompose({ lv: 1 }));
       v.querySelectorAll('.practice-btn').forEach(b => b.addEventListener('click', () => playPractice(b.dataset.type)));
@@ -6865,8 +7054,8 @@
       <button class="btn btn-primary" id="closeInfo">닫기</button>
     </div></div>`);
       document.body.appendChild(ov);
-      ov.querySelector('#closeInfo').addEventListener('click', () => ov.remove());
-      ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+      ov.querySelector('#closeInfo').addEventListener('click', () => smoothRemove(ov));
+      ov.addEventListener('click', e => { if (e.target === ov) smoothRemove(ov); });
     }
 
     // ==========================================================
@@ -7223,7 +7412,7 @@
       </div>
     </div>`);
       document.body.appendChild(ov);
-      ov.querySelector('#closeGrant').addEventListener('click', () => ov.remove());
+      ov.querySelector('#closeGrant').addEventListener('click', () => smoothRemove(ov));
       idx.forEach(c => {
         getCardImage(c.id).then(img => {
           if (img) { const t = ov.querySelector(`.gc-thumb[data-id="${c.id}"]`); if (t) t.innerHTML = `<img src="${img}" style="width:100%;height:100%;object-fit:cover;">`; }
@@ -7237,7 +7426,7 @@
             currentMember.cards = currentMember.cards || {};
             currentMember.cards[cardId] = (currentMember.cards[cardId] || 0) + 1;
           }
-          ov.remove();
+          smoothRemove(ov);
           const card = idx.find(c => c.id === cardId);
           const img = await getCardImage(cardId);
           renderAdminDashboard();
@@ -7384,20 +7573,20 @@
     // ---------- INIT ----------
     (function init() { renderLoginScreen(); })();
   </script>
-  <script src="benchmark.js?v=8"></script>
-  <script src="coop.js?v=4"></script>
-  <script src="recall.js?v=1"></script>
-  <script src="radio.js?v=3"></script>
-  <script src="glass.js?v=7"></script>
-  <script src="weather.js?v=4"></script>
-  <script src="wardrobe.js?v=3"></script>
-  <script src="pet.js?v=19"></script>
-  <script src="video.js?v=2"></script>
-  <script src="clean.js?v=6"></script>
-  <script src="why.js?v=10"></script>
+  <script src="benchmark.js?v=9"></script>
+  <script src="coop.js?v=5"></script>
+  <script src="recall.js?v=2"></script>
+  <script src="radio.js?v=4"></script>
+  <script src="glass.js?v=8"></script>
+  <script src="weather.js?v=5"></script>
+  <script src="wardrobe.js?v=4"></script>
+  <script src="pet.js?v=20"></script>
+  <script src="video.js?v=3"></script>
+  <script src="clean.js?v=7"></script>
+  <script src="why.js?v=11"></script>
   <script src="train.js?v=2"></script>
-  <script src="news.js?v=11"></script>
-  <script src="pwa.js?v=1"></script>
+  <script src="news.js?v=12"></script>
+  <script src="pwa.js?v=2"></script>
 </body>
 
 </html>

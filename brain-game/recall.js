@@ -58,29 +58,47 @@
     let tries = 0;
     const gone = new Set();
 
-    const draw = (hint) => {
+    const draw = () => {
       const v = render(`
         <div class="topbar"><div class="brand" style="font-size:22px;">📝 말씀 떠올리기</div><button class="iconbtn" id="rcExit">✕</button></div>
         <div class="panel" style="text-align:center;padding:24px 18px;">
           <div style="font-size:15px;color:var(--ink-soft);">${ageText(target.age)} 본 말씀이에요</div>
           <div style="font-family:'Jua';font-size:22px;margin:12px 0 4px;line-height:1.6;white-space:pre-line;">“${esc(head(verse))}</div>
           <div style="font-size:16px;color:var(--ink-soft);margin-bottom:14px;">이어지는 말씀은 무엇일까요?</div>
-          ${hint ? `<div style="font-size:15px;color:var(--ok);margin-bottom:10px;">${esc(hint)}</div>` : ''}
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            ${options.map((o, i) => gone.has(i) ? '' : `<button class="choice" data-i="${i}" style="font-size:17px;line-height:1.5;padding:14px 12px;text-align:left;font-family:inherit;">${esc(o.text)}</button>`).join('')}
+          <div id="rcHint" style="font-size:15px;color:var(--ok);min-height:0;overflow:hidden;opacity:0;transform:translateY(-4px);transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),margin .28s ease;"></div>
+          <div id="rcOpts" style="display:flex;flex-direction:column;gap:10px;">
+            ${options.map((o, i) => `<button class="choice" data-i="${i}" style="font-size:17px;line-height:1.5;padding:14px 12px;text-align:left;font-family:inherit;transition:opacity .28s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),max-height .32s cubic-bezier(.22,1,.36,1);max-height:160px;overflow:hidden;">${esc(o.text)}</button>`).join('')}
           </div>
         </div>`);
       v.querySelector('#rcExit').addEventListener('click', () => renderHome());
-      v.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => pick(+b.dataset.i)));
+      v.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => pick(+b.dataset.i, v)));
     };
 
-    const pick = (i) => {
+    const pick = (i, v) => {
+      if (gone.has(i)) return;
       tries++;
       if (options[i].ok) return done();
       gone.add(i);
       if (typeof beep === 'function') beep(330, 0.1);
+      const btn = v && v.querySelector(`[data-i="${i}"]`);
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0';
+        btn.style.transform = 'scale(.95)';
+        btn.style.maxHeight = '0px';
+        btn.style.paddingTop = '0px';
+        btn.style.paddingBottom = '0px';
+        btn.style.borderWidth = '0px';
+        btn.style.margin = '0px';
+      }
       const first = tail(verse).trim().charAt(0);
-      draw(`괜찮아요, 다시 생각해봐요. 힌트: 이어지는 말씀은 '${first}'(으)로 시작해요`);
+      const hintEl = v && v.querySelector('#rcHint');
+      if (hintEl) {
+        hintEl.textContent = `괜찮아요, 다시 생각해봐요. 힌트: 이어지는 말씀은 '${first}'(으)로 시작해요`;
+        hintEl.style.marginBottom = '10px';
+        hintEl.style.opacity = '1';
+        hintEl.style.transform = 'translateY(0)';
+      }
     };
 
     const done = () => {

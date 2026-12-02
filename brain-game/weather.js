@@ -115,16 +115,17 @@
     const st = document.createElement('style');
     st.id = 'weatherStyle';
     st.textContent = `
-      .wx{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#191F28;padding-top:6px;}
+      .wx{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#191F28;padding-top:6px;animation:wxFadeUp .38s cubic-bezier(.22,1,.36,1) both;}
+      @keyframes wxFadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
       .wx-loc{display:flex;align-items:center;gap:8px;margin:6px 0 4px;}
-      .wx-loc button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:18px;padding:11px 18px;cursor:pointer;}
-      .wx-loc button:active,.wx-pick button:active{transform:scale(.96);}
+      .wx-loc button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:18px;padding:11px 18px;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .22s ease;}
+      .wx-loc button:active,.wx-pick button:active{transform:scale(.95);}
       .wx-now{text-align:center;padding:10px 0 4px;}
       .wx-ic{font-size:84px;line-height:1.1;}
       .wx-temp{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1.05;}
       .wx-desc{font-size:22px;font-weight:700;margin-top:4px;}
       .wx-meta{font-size:17px;color:#6B7684;margin-top:6px;}
-      .wx-card{background:#F9FAFB;border-radius:20px;padding:16px 16px;margin-top:14px;}
+      .wx-card{background:#F9FAFB;border-radius:20px;padding:16px 16px;margin-top:14px;animation:wxFadeUp .42s cubic-bezier(.22,1,.36,1) both;}
       .wx-h{font-size:18px;font-weight:800;margin-bottom:10px;}
       .wx-tip{font-size:18px;line-height:1.5;padding:6px 0;}
       .wx-air{display:flex;gap:10px;}
@@ -142,10 +143,11 @@
       .wx-day .r{width:52px;font-size:14px;color:#3182F6;font-weight:700;white-space:nowrap;letter-spacing:-.3px;}
       .wx-day .lo{width:34px;text-align:right;color:#6B7684;}
       .wx-day .hi{width:34px;font-weight:800;}
-      .wx-bar{flex:1;height:8px;border-radius:4px;background:#E5E8EB;position:relative;}
-      .wx-bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#64A8FF,#FF9F1C);}
+      .wx-bar{flex:1;height:8px;border-radius:4px;background:#E5E8EB;position:relative;overflow:hidden;}
+      .wx-bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#64A8FF,#FF9F1C);transform-origin:left center;animation:wxBarIn .65s cubic-bezier(.22,1,.36,1) both;}
+      @keyframes wxBarIn{from{transform:scaleX(.05);opacity:.3;}to{transform:scaleX(1);opacity:1;}}
       .wx-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
-      .wx-pick button{border:0;border-radius:14px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:17px;height:48px;cursor:pointer;}
+      .wx-pick button{border:0;border-radius:14px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:17px;height:48px;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .22s ease,color .22s ease;}
       .wx-pick button.on{background:#191F28;color:#fff;}
       .wx-pick .me{grid-column:1/-1;background:#3182F6;color:#fff;}
       .wx-src{text-align:center;color:#8B95A1;font-size:13px;padding:14px 0 70px;}
