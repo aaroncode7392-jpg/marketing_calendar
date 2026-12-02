@@ -282,12 +282,12 @@
     const st = document.createElement('style');
     st.id = 'glassStyle';
     st.textContent = `
-      .gl-blur{filter:blur(5px) saturate(1.1);transition:filter .38s cubic-bezier(.22,1,.36,1);}
-      .gl-reveal{animation:glReveal .78s cubic-bezier(.22,1,.36,1) both;}
-      @keyframes glReveal{0%{transform:scale(1.06);filter:brightness(1.55) blur(8px);}60%{filter:brightness(1.1) blur(0);}100%{transform:none;filter:none;}}
-      .gl-pane{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;overflow:hidden;
-        background:linear-gradient(115deg,rgba(255,255,255,.36) 0%,rgba(200,225,255,.20) 35%,rgba(255,255,255,.32) 58%,rgba(180,210,255,.18) 100%);
-        backdrop-filter:blur(8px) saturate(1.35);-webkit-backdrop-filter:blur(8px) saturate(1.35);animation:glIn .38s cubic-bezier(.22,1,.36,1) both;}
+      .gl-blur{filter:blur(4px) saturate(1.06);}
+      .gl-reveal{animation:glReveal .62s cubic-bezier(.33,1,.68,1) both;}
+      @keyframes glReveal{0%{transform:scale(1.03);filter:brightness(1.35) blur(6px);}60%{filter:brightness(1.08) blur(0);}100%{transform:none;filter:none;}}
+      .gl-pane{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:pan-y;overflow:hidden;
+        background:linear-gradient(125deg,rgba(240,248,255,.52) 0%,rgba(205,230,255,.36) 40%,rgba(245,250,255,.48) 70%,rgba(190,220,255,.34) 100%);
+        backdrop-filter:blur(5px) saturate(1.2);-webkit-backdrop-filter:blur(5px) saturate(1.2);animation:glIn .24s cubic-bezier(.33,1,.68,1) both;}
       @keyframes glIn{from{opacity:0;}to{opacity:1;}}
       @keyframes glOut{from{opacity:1;}to{opacity:0;}}
       .gl-pane.is-closing{pointer-events:none;animation:glOut .24s cubic-bezier(.22,1,.36,1) both;}

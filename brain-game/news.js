@@ -74,14 +74,22 @@
       .nw-back:active,.nw-chip:active,.nw-tab:active{transform:scale(.95);}
       .nw-logo{font-family:'Jua';font-size:34px;line-height:1.1;letter-spacing:2px;padding-top:36px;white-space:nowrap;}
       .nw-date{font-size:16px;color:var(--ink-soft);margin-top:4px;}
-      .nw-tabs{display:flex;gap:4px;margin:14px 14px 4px;padding:4px;background:#F2F4F6;border-radius:18px;}
-      .nw-tab{flex:1;min-width:0;border:0;background:transparent;font-family:var(--tds);font-weight:700;font-size:16px;height:62px;border-radius:14px;color:#8B95A1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background-color .26s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1),box-shadow .26s cubic-bezier(.22,1,.36,1),transform .18s cubic-bezier(.22,1,.36,1);}
-      .nw-tab .ic{font-size:22px;line-height:1;transition:transform .24s cubic-bezier(.22,1,.36,1);}
+      .nw-tabs{position:relative;display:flex;gap:4px;margin:14px 14px 4px;padding:4px;background:#F2F4F6;border-radius:18px;}
+      .nw-tab-ind{position:absolute;top:4px;bottom:4px;left:0;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);pointer-events:none;z-index:0;opacity:0;transition:transform .28s cubic-bezier(.33,1,.68,1),width .28s cubic-bezier(.33,1,.68,1),opacity .18s ease;}
+      .nw-tabs.has-ind .nw-tab-ind{opacity:1;}
+      .nw-tab{position:relative;z-index:1;flex:1;min-width:0;border:0;background:transparent;font-family:var(--tds);font-weight:700;font-size:16px;height:62px;border-radius:14px;color:#8B95A1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .24s cubic-bezier(.33,1,.68,1),transform .18s cubic-bezier(.33,1,.68,1);}
+      .nw-tab .ic{font-size:22px;line-height:1;transition:transform .24s cubic-bezier(.33,1,.68,1);}
       .nw-tab.on{background:#fff;color:#191F28;box-shadow:0 2px 8px rgba(0,0,0,.12);}
+      .nw-tabs.has-ind .nw-tab.on{background:transparent;box-shadow:none;}
       .nw-tab.on .ic{transform:scale(1.08);}
-      .nw-chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 6px;}
-      .nw-chip{flex:0 0 auto;border:0;background:#F2F4F6;color:#4E5968;font-family:var(--tds);font-weight:600;font-size:18px;height:46px;padding:0 18px;border-radius:999px;cursor:pointer;transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1),transform .18s cubic-bezier(.22,1,.36,1);}
+      .nw-chips{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 6px;}
+      .nw-chip-ind{position:absolute;top:0;left:0;border-radius:999px;background:#191F28;box-shadow:0 2px 8px rgba(25,31,40,.16);pointer-events:none;z-index:0;opacity:0;transition:transform .28s cubic-bezier(.33,1,.68,1),width .28s cubic-bezier(.33,1,.68,1),height .24s ease,opacity .18s ease;}
+      .nw-chips.has-ind .nw-chip-ind{opacity:1;}
+      .nw-chip{position:relative;z-index:1;flex:0 0 auto;border:0;background:#F2F4F6;color:#4E5968;font-family:var(--tds);font-weight:600;font-size:18px;height:46px;padding:0 18px;border-radius:999px;cursor:pointer;transition:background-color .22s ease,color .22s cubic-bezier(.33,1,.68,1),transform .18s cubic-bezier(.33,1,.68,1);}
       .nw-chip.on{background:#191F28;color:#fff;}
+      .nw-chips.has-ind .nw-chip.on{background:transparent;color:#fff;}
+      @keyframes nwElemIn{from{opacity:0;transform:translate3d(0,12px,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+      .nw-enter{animation:nwElemIn .32s cubic-bezier(.33,1,.68,1) both;}
       .nw-body{padding:4px 14px 14px;}
       .nw-card{display:block;text-decoration:none;color:var(--ink);transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .26s ease;}
       .nw-card:active{transform:scale(.985);}
@@ -119,12 +127,12 @@
       .nw-hint.ready{background:linear-gradient(135deg,#FF9F1C,#F04452);box-shadow:0 6px 18px rgba(240,68,82,.45);animation:nwGlow 1.6s ease-in-out infinite;}
       @keyframes nwGlow{0%,100%{transform:scale(1);}50%{transform:scale(1.025);}}
       .nw-hint small{display:block;font-family:var(--tds);font-weight:500;font-size:15px;color:rgba(255,255,255,.85);margin-top:2px;}
-      .nw-from-r{animation:nwInR .42s cubic-bezier(.22,1,.36,1) both;} .nw-from-l{animation:nwInL .42s cubic-bezier(.22,1,.36,1) both;}
-      @keyframes nwInR{from{opacity:0;transform:translateX(34px) scale(.99);}to{opacity:1;transform:none;}}
-      @keyframes nwInL{from{opacity:0;transform:translateX(-34px) scale(.99);}to{opacity:1;transform:none;}}
-      @keyframes nwOut{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(28px);}}
-      .nw-reader{position:fixed;inset:0;z-index:300;background:#fff;display:flex;flex-direction:column;animation:nwInR .34s cubic-bezier(.22,1,.36,1) both;}
-      .nw-reader.is-closing{pointer-events:none;animation:nwOut .24s cubic-bezier(.22,1,.36,1) both;}
+      .nw-from-r{animation:nwInR .28s cubic-bezier(.33,1,.68,1) both;} .nw-from-l{animation:nwInL .28s cubic-bezier(.33,1,.68,1) both;}
+      @keyframes nwInR{from{opacity:0;transform:translate3d(40px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+      @keyframes nwInL{from{opacity:0;transform:translate3d(-40px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
+      @keyframes nwOut{from{opacity:1;transform:translate3d(0,0,0);}to{opacity:0;transform:translate3d(28px,0,0);}}
+      .nw-reader{position:fixed;inset:0;z-index:300;background:#fff;display:flex;flex-direction:column;animation:nwInR .26s cubic-bezier(.33,1,.68,1) both;}
+      .nw-reader.is-closing{pointer-events:none;animation:nwOut .22s cubic-bezier(.33,1,.68,1) both;}
       .nw-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--cream);}
       .nw-bar button,.nw-bar a{font-family:var(--tds);font-weight:700;font-size:17px;padding:11px 16px;border-radius:12px;border:0;background:#F2F4F6;color:#333D4B;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .18s cubic-bezier(.22,1,.36,1);}
       .nw-bar button:active,.nw-bar a:active{transform:scale(.95);}
@@ -138,15 +146,15 @@
   const tagHtml = it => `<span class="nw-tag" style="background:${CAT_COLOR[it.cat] || '#7A6A5E'}">${esc(it.cat)}</span>`;
   const metaHtml = (it, isRead) => `${esc(it.src)} · ${esc(ago(it.ts))}${isRead ? ' · 읽음' : ''}`;
 
-  function leadHtml(it, isRead) {
-    return `<a class="nw-card nw-lead${isRead ? ' read' : ''}" draggable="false" data-id="${esc(it.id)}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">
+  function leadHtml(it, isRead, delayMs = 0) {
+    return `<a class="nw-card nw-lead nw-enter${isRead ? ' read' : ''}" style="animation-delay:${delayMs}ms" draggable="false" data-id="${esc(it.id)}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">
       <img class="nw-img" draggable="false" src="${esc(it.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
       <div class="nw-ov">${tagHtml(it)}<div class="nw-title">${esc(it.title)}</div><div class="nw-meta">${metaHtml(it, isRead)}</div></div>
     </a>`;
   }
-  function rowHtml(it, isRead) {
+  function rowHtml(it, isRead, delayMs = 0) {
     const img = it.img ? `<img class="nw-thumb" draggable="false" src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-    return `<a class="nw-card nw-row${isRead ? ' read' : ''}" draggable="false" data-id="${esc(it.id)}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">
+    return `<a class="nw-card nw-row nw-enter${isRead ? ' read' : ''}" style="animation-delay:${delayMs}ms" draggable="false" data-id="${esc(it.id)}" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">
       <div class="nw-txt"><div class="nw-meta">${tagHtml(it)}</div><div class="nw-title">${esc(it.title)}</div><div class="nw-meta">${metaHtml(it, isRead)}</div></div>
       ${img}
     </a>`;
@@ -180,7 +188,7 @@
           <div class="nw-logo">오늘의 소식</div>
           <div class="nw-date">${esc(todayText())}</div>
         </div>
-        <div class="nw-tabs">${TABS.map(([t, ic, label]) => `<button class="nw-tab${t === 'news' ? ' on' : ''}" data-t="${t}"><span class="ic">${ic}</span>${label}</button>`).join('')}</div>
+        <div class="nw-tabs"><div class="nw-tab-ind" aria-hidden="true"></div>${TABS.map(([t, ic, label]) => `<button class="nw-tab${t === 'news' ? ' on' : ''}" data-t="${t}"><span class="ic">${ic}</span>${label}</button>`).join('')}</div>
         <div class="nw-chips" id="nwChips"></div>
         <div class="nw-body" id="nwList"><div class="nw-note">불러오는 중이에요…</div></div>
       </div>
@@ -193,17 +201,68 @@
 
     const list = wrap.querySelector('#nwList');
     const chips = wrap.querySelector('#nwChips');
-    let tab = 'news', data = null, read = new Set();
+    const tabsWrap = wrap.querySelector('.nw-tabs');
+    const tabInd = tabsWrap.querySelector('.nw-tab-ind');
+    let tab = 'news', data = null, read = new Set(), lastChipTab = null;
     const firstCat = currentMember ? FIRST_CAT_BY_MEMBER[currentMember.birthdate] : null;
     const newsCats = firstCat ? [firstCat, ...CATS.filter(c => c !== firstCat)] : CATS;
     const cats = { news: firstCat || '전체', video: '전체' };
     const failNote = what => `<div class="nw-note">지금은 ${what}을 불러올 수 없어요.<br>잠시 뒤에 다시 눌러 주세요.</div>`;
 
+    const syncTabInd = (immediate = false) => {
+      const act = tabsWrap.querySelector('.nw-tab.on');
+      if (!act || !tabInd) return;
+      const w = act.offsetWidth;
+      if (w <= 0) return;
+      tabsWrap.classList.add('has-ind');
+      if (immediate) {
+        tabInd.style.transition = 'none';
+        tabInd.style.width = `${w}px`;
+        tabInd.style.transform = `translate3d(${act.offsetLeft}px,0,0)`;
+        void tabInd.offsetWidth;
+        tabInd.style.transition = '';
+      } else {
+        tabInd.style.width = `${w}px`;
+        tabInd.style.transform = `translate3d(${act.offsetLeft}px,0,0)`;
+      }
+    };
+
+    const syncChipInd = (immediate = false) => {
+      const chipInd = chips.querySelector('.nw-chip-ind');
+      const act = chips.querySelector('.nw-chip.on');
+      if (!chipInd || !act) return;
+      const w = act.offsetWidth, h = act.offsetHeight;
+      if (w <= 0 || h <= 0) return;
+      chips.classList.add('has-ind');
+      if (immediate) {
+        chipInd.style.transition = 'none';
+        chipInd.style.width = `${w}px`;
+        chipInd.style.height = `${h}px`;
+        chipInd.style.transform = `translate3d(${act.offsetLeft}px,${act.offsetTop}px,0)`;
+        void chipInd.offsetWidth;
+        chipInd.style.transition = '';
+      } else {
+        chipInd.style.width = `${w}px`;
+        chipInd.style.height = `${h}px`;
+        chipInd.style.transform = `translate3d(${act.offsetLeft}px,${act.offsetTop}px,0)`;
+      }
+    };
+
+    const onResize = () => {
+      if (!wrap.isConnected) { window.removeEventListener('resize', onResize); return; }
+      syncTabInd(true);
+      syncChipInd(true);
+    };
+    window.addEventListener('resize', onResize);
+
     const listHtml = items => {
       const leadIdx = items.findIndex(it => it.img);
-      const html = items.map((it, i) => (i === leadIdx ? leadHtml(it, read.has(it.id)) : rowHtml(it, read.has(it.id))));
-      if (leadIdx > 0) html.unshift(html.splice(leadIdx, 1)[0]);
-      return html.join('');
+      const ordered = items.slice();
+      if (leadIdx > 0) ordered.unshift(ordered.splice(leadIdx, 1)[0]);
+      return ordered.map((it, i) => {
+        const delayMs = Math.min(i * 28, 220);
+        return (i === 0 && leadIdx >= 0) ? leadHtml(it, read.has(it.id), delayMs) : rowHtml(it, read.has(it.id), delayMs);
+      }).join('');
     };
     const paintNews = () => {
       if (!data) return;
@@ -211,16 +270,27 @@
       const stale = Date.now() - Date.parse(data.updated) > STALE_DAYS * 86400e3;
       list.innerHTML = (stale ? '<div class="nw-note">⚠️ 며칠째 새 소식이 오지 않았어요.</div>' : '')
         + (items.length ? listHtml(items) : '<div class="nw-note">지금은 보여드릴 소식이 없어요.</div>')
-        + '<div class="nw-note">누르면 앱 안에서 기사가 열려요. 소식은 매일 아침 새로 바뀌어요.</div>';
+        + '<div class="nw-note nw-enter">누르면 앱 안에서 기사가 열려요. 소식은 매일 아침 새로 바뀌어요.</div>';
     };
     const VCATS = window.VIDEO ? VIDEO.CATS : ['전체'];
-    const paint = () => {
+    const paint = (isInit = false) => {
       wrap.querySelectorAll('.nw-tab').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
+      syncTabInd(isInit);
       const noChips = tab === 'radio' || tab === 'weather';
       chips.style.display = noChips ? 'none' : '';
       if (!noChips) {
         const set = tab === 'news' ? newsCats : VCATS;
-        chips.innerHTML = set.map(c => `<button class="nw-chip${c === cats[tab] ? ' on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+        const needRebuild = lastChipTab !== tab || !chips.querySelector('.nw-chip-ind');
+        if (needRebuild) {
+          lastChipTab = tab;
+          chips.classList.remove('has-ind');
+          chips.innerHTML = `<div class="nw-chip-ind" aria-hidden="true"></div>`
+            + set.map((c, idx) => `<button class="nw-chip nw-enter${c === cats[tab] ? ' on' : ''}" style="animation-delay:${Math.min(idx * 20, 140)}ms" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+          syncChipInd(true);
+        } else {
+          chips.querySelectorAll('.nw-chip').forEach(x => x.classList.toggle('on', x.dataset.c === cats[tab]));
+          syncChipInd(false);
+        }
       }
       if (tab === 'news') {
         if (data) paintNews(); else list.innerHTML = '<div class="nw-note">불러오는 중이에요…</div>';
@@ -230,6 +300,7 @@
       const mod = { radio: window.RADIO, weather: window.WEATHER, video: window.VIDEO }[tab];
       list.innerHTML = '';
       const box = document.createElement('div');
+      box.className = 'nw-enter';
       list.appendChild(box);
       if (!mod) box.innerHTML = '<div class="nw-note">지금은 열 수 없어요.</div>';
       else if (tab === 'radio') mod.mountStations(box);
@@ -237,16 +308,17 @@
       else mod.mount(box);
     };
 
-    wrap.querySelector('.nw-tabs').addEventListener('click', e => {
+    tabsWrap.addEventListener('click', e => {
       const b = e.target.closest('.nw-tab'); if (!b || b.dataset.t === tab) return;
-      tab = b.dataset.t; paint();
+      tab = b.dataset.t; paint(false);
       if (window.GLASS && tab === 'weather') GLASS.track('tab_weather');
     });
     chips.addEventListener('click', e => {
       const b = e.target.closest('.nw-chip'); if (!b) return;
       cats[tab] = b.dataset.c;
       chips.querySelectorAll('.nw-chip').forEach(x => x.classList.toggle('on', x === b));
-      if (tab === 'news') paintNews(); else paint();
+      syncChipInd(false);
+      if (tab === 'news') paintNews(); else paint(false);
     });
     list.addEventListener('click', e => {
       if (tab !== 'news') return; // 유튜브·라디오·날씨는 각자 눌림을 처리한다
@@ -258,8 +330,8 @@
       if (window.GLASS) GLASS.track('article');
     });
 
-    paint();
-    if (startTab && startTab !== 'news') { tab = startTab; paint(); }
+    paint(true);
+    if (startTab && startTab !== 'news') { tab = startTab; paint(false); }
     load().then(d => {
       data = d; read = readSet(d.updated);
       if (tab === 'news') paintNews();
@@ -307,12 +379,12 @@
   const onFeed = () => !!document.getElementById('nwBack') && !busy();
   const allowed = dx => (onHome() ? true : onFeed() ? (feedDir === 'right' ? dx > 0 : dx < 0) : false);
   const movers = () => [document.getElementById('app'), document.querySelector('.gl-pane')].filter(Boolean);
-  function setOffset(dx, animate) {
+  function setOffset(dx, animate, fadeOut = false) {
     const W = window.innerWidth;
     for (const el of movers()) {
-      el.style.transition = animate ? 'transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s' : 'none';
-      el.style.transform = dx ? `translateX(${dx.toFixed(1)}px)` : '';
-      el.style.opacity = dx ? String(Math.max(0.3, 1 - (Math.abs(dx) / W) * 0.7).toFixed(3)) : '';
+      el.style.transition = animate ? 'transform .24s cubic-bezier(.33,1,.68,1), opacity .24s cubic-bezier(.33,1,.68,1)' : 'none';
+      el.style.transform = dx ? `translate3d(${dx.toFixed(1)}px,0,0)` : '';
+      el.style.opacity = fadeOut ? '0' : (dx ? String(Math.max(0.45, 1 - (Math.abs(dx) / W) * 0.45).toFixed(3)) : '');
     }
   }
   function clearOffset() { for (const el of movers()) { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; } }
@@ -320,18 +392,26 @@
     if (bound) return; bound = true;
     const begin = (x, y, target) => {
       drag = (onHome() || onFeed()) && !(target.closest && target.closest('input, textarea'))
-        ? { x, y, at: Date.now(), axis: null, moved: false } : null;
+        ? { x, y, scrollY: window.scrollY, at: Date.now(), axis: null, moved: false } : null;
     };
-    const move = (x, y) => {
+    const move = (x, y, ev) => {
       if (!drag) return;
       const dx = x - drag.x, dy = y - drag.y;
       if (!drag.axis) {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        drag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+          drag.axis = 'x';
+        } else {
+          // 세로 스크롤로 판정되면 즉시 스와이프를 해제해 아래로 스크롤과 겹치지 않게 한다
+          drag = null;
+          return;
+        }
       }
       if (drag.axis !== 'x') return;
+      if (ev && ev.cancelable) ev.preventDefault();
+      if (Math.abs(window.scrollY - drag.scrollY) > 1) window.scrollTo(0, drag.scrollY);
       drag.moved = true;
-      setOffset(allowed(dx) ? dx : dx * 0.12, false); // 못 가는 방향은 살짝만 끌린다
+      setOffset(allowed(dx) ? dx : dx * 0.14, false); // 못 가는 방향은 살짝만 끌린다
     };
     const finish = (x) => {
       const d = drag; drag = null;
@@ -340,25 +420,25 @@
       const dx = x - d.x, W = window.innerWidth;
       const speed = Math.abs(dx) / Math.max(1, Date.now() - d.at);
       const go = allowed(dx) && (Math.abs(dx) > W * COMMIT_RATIO || (Math.abs(dx) > FLICK_PX && speed > FLICK_SPEED));
-      if (!go) { setOffset(0, true); setTimeout(() => { if (!drag) clearOffset(); }, 300); return; }
+      if (!go) { setOffset(0, true); setTimeout(() => { if (!drag) clearOffset(); }, 260); return; }
       const sign = dx > 0 ? 1 : -1;
       const wasHome = onHome();
-      setOffset(sign * W, true);
+      setOffset(sign * W, true, true);
       setTimeout(() => {
         clearOffset();
         if (wasHome) openFeed(sign < 0 ? 'right' : 'left');
         else leaveFeed(sign < 0 ? 'right' : 'left');
-      }, 190);
+      }, 220);
     };
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) { drag = null; return; }
       begin(e.touches[0].clientX, e.touches[0].clientY, e.target);
     }, { passive: true });
-    document.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    document.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
     document.addEventListener('touchend', e => { if (e.changedTouches.length) finish(e.changedTouches[0].clientX); }, { passive: true });
-    document.addEventListener('touchcancel', () => { if (drag && drag.moved) setOffset(0, true); drag = null; }, { passive: true });
+    document.addEventListener('touchcancel', () => { if (drag && drag.moved) { setOffset(0, true); setTimeout(() => { if (!drag) clearOffset(); }, 260); } drag = null; }, { passive: true });
     document.addEventListener('mousedown', e => { if (e.button === 0) begin(e.clientX, e.clientY, e.target); });
-    document.addEventListener('mousemove', e => { if (drag && e.buttons & 1) move(e.clientX, e.clientY); });
+    document.addEventListener('mousemove', e => { if (drag && e.buttons & 1) move(e.clientX, e.clientY, e); });
     document.addEventListener('mouseup', e => finish(e.clientX));
     // 마우스로 끌고 놓았을 때 그 자리 버튼이 눌리지 않게
     document.addEventListener('click', e => { if (Date.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); } }, true);

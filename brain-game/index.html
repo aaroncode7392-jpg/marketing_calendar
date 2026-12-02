@@ -48,6 +48,9 @@
       color: var(--ink);
       font-family: 'Gowun Dodum', sans-serif;
       min-height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
     }
 
     body {
@@ -2660,8 +2663,8 @@
     }
 
     @keyframes fade {
-      from { opacity: 0; transform: translateY(10px) scale(0.992); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes pop {
@@ -2710,7 +2713,7 @@
     }
 
     .fade {
-      animation: fade 0.42s var(--ease-silk) both;
+      animation: fade 0.32s cubic-bezier(0.33, 1, 0.68, 1) both;
     }
 
     .overlay {
@@ -7583,16 +7586,16 @@
   <script src="benchmark.js?v=9"></script>
   <script src="coop.js?v=5"></script>
   <script src="recall.js?v=2"></script>
-  <script src="radio.js?v=4"></script>
-  <script src="glass.js?v=9"></script>
-  <script src="weather.js?v=5"></script>
+  <script src="radio.js?v=5"></script>
+  <script src="glass.js?v=10"></script>
+  <script src="weather.js?v=6"></script>
   <script src="wardrobe.js?v=4"></script>
   <script src="pet.js?v=20"></script>
-  <script src="video.js?v=3"></script>
+  <script src="video.js?v=4"></script>
   <script src="clean.js?v=7"></script>
   <script src="why.js?v=11"></script>
   <script src="train.js?v=2"></script>
-  <script src="news.js?v=13"></script>
+  <script src="news.js?v=14"></script>
   <script src="pwa.js?v=2"></script>
 </body>
 

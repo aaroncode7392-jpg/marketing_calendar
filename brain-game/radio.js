@@ -182,14 +182,15 @@
           });
           return;
         }
-        let html = '', group = '';
+        let html = '', group = '', idx = 0;
         for (const s of STATIONS) {
-          if (s.group !== group) { group = s.group; html += `<div class="rd-group">${esc(group)}</div>`; }
+          if (s.group !== group) { group = s.group; html += `<div class="rd-group nw-enter" style="animation-delay:${Math.min(idx * 24, 180)}ms">${esc(group)}</div>`; }
           const mine = state.id === s.id;
           const cls = mine ? (state.status === 'error' ? 'err' : 'on') : '';
           const label = !mine ? '▶ 듣기' : state.status === 'loading' ? '…' : state.status === 'error' ? '다시' : '■ 끄기';
           const sub = mine && statusText() ? statusText() : s.desc;
-          html += `<button class="rd-card ${cls}" data-id="${esc(s.id)}"><span class="rd-emoji">${s.emoji}</span><span class="rd-txt"><b>${esc(s.name)}</b><small>${esc(sub)}</small></span><span class="rd-btn">${label}</span></button>`;
+          html += `<button class="rd-card nw-enter ${cls}" style="animation-delay:${Math.min(idx * 26, 210)}ms" data-id="${esc(s.id)}"><span class="rd-emoji">${s.emoji}</span><span class="rd-txt"><b>${esc(s.name)}</b><small>${esc(sub)}</small></span><span class="rd-btn">${label}</span></button>`;
+          idx++;
         }
         el.innerHTML = html + '<div style="text-align:center;color:var(--ink-soft);font-size:16px;padding:6px 0 80px;">홈으로 돌아가면 라디오가 꺼져요.</div>';
       },

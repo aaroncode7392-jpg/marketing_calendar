@@ -150,6 +150,8 @@
         shown += next.length;
         const old = listEl.querySelector('.vd-more'); if (old) old.remove();
         listEl.insertAdjacentHTML('beforeend', next.map(it => cardHtml(it, !!watched[it.id])).join(''));
+        const appended = [...listEl.querySelectorAll('.nw-vcard')].slice(-next.length);
+        appended.forEach((c, idx) => { c.classList.add('nw-enter'); c.style.animationDelay = `${Math.min(idx * 28, 220)}ms`; });
         if (shown < order.length) {
           listEl.insertAdjacentHTML('beforeend', '<button type="button" class="vd-more">영상 더 보기</button>');
           const btn = listEl.querySelector('.vd-more');

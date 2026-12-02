@@ -115,17 +115,17 @@
     const st = document.createElement('style');
     st.id = 'weatherStyle';
     st.textContent = `
-      .wx{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#191F28;padding-top:6px;animation:wxFadeUp .38s cubic-bezier(.22,1,.36,1) both;}
-      @keyframes wxFadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+      .wx{font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#191F28;padding-top:6px;animation:wxFadeUp .32s cubic-bezier(.33,1,.68,1) both;}
+      @keyframes wxFadeUp{from{opacity:0;transform:translate3d(0,10px,0);}to{opacity:1;transform:none;}}
       .wx-loc{display:flex;align-items:center;gap:8px;margin:6px 0 4px;}
-      .wx-loc button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:18px;padding:11px 18px;cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .22s ease;}
+      .wx-loc button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:18px;padding:11px 18px;cursor:pointer;transition:transform .2s cubic-bezier(.33,1,.68,1),background-color .22s ease;}
       .wx-loc button:active,.wx-pick button:active{transform:scale(.95);}
-      .wx-now{text-align:center;padding:10px 0 4px;}
+      .wx-now{text-align:center;padding:10px 0 4px;animation:wxFadeUp .34s cubic-bezier(.33,1,.68,1) .03s both;}
       .wx-ic{font-size:84px;line-height:1.1;}
       .wx-temp{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1.05;}
       .wx-desc{font-size:22px;font-weight:700;margin-top:4px;}
       .wx-meta{font-size:17px;color:#6B7684;margin-top:6px;}
-      .wx-card{background:#F9FAFB;border-radius:20px;padding:16px 16px;margin-top:14px;animation:wxFadeUp .42s cubic-bezier(.22,1,.36,1) both;}
+      .wx-card{background:#F9FAFB;border-radius:20px;padding:16px 16px;margin-top:14px;animation:wxFadeUp .36s cubic-bezier(.33,1,.68,1) .08s both;}
       .wx-h{font-size:18px;font-weight:800;margin-bottom:10px;}
       .wx-tip{font-size:18px;line-height:1.5;padding:6px 0;}
       .wx-air{display:flex;gap:10px;}
