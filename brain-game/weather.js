@@ -151,6 +151,21 @@
       .wx-pick button.on{background:#191F28;color:#fff;}
       .wx-pick .me{grid-column:1/-1;background:#3182F6;color:#fff;}
       .wx-src{text-align:center;color:#8B95A1;font-size:13px;padding:14px 0 70px;}
+      .wx-brief-modal{max-width:380px;width:90vw;background:linear-gradient(180deg,#EFF6FF 0%,#FFFFFF 46%,#FFFBEB 100%);border-radius:26px;padding:24px 20px 20px;text-align:center;box-shadow:0 22px 48px rgba(15,23,42,.24);border:2px solid rgba(186,230,253,.85);font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#0F172A;}
+      .wx-brief-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#E0F2FE;color:#0369A1;font-family:'Jua',sans-serif;font-size:14.5px;margin-bottom:8px;}
+      .wx-brief-sub{font-size:13px;color:#64748B;font-weight:700;margin-bottom:10px;}
+      .wx-brief-ic{font-size:62px;line-height:1.05;margin:2px 0;}
+      .wx-brief-temp{font-size:44px;font-weight:900;letter-spacing:-1.5px;color:#0F172A;line-height:1.1;}
+      .wx-brief-desc{font-size:19px;font-weight:800;color:#1E293B;margin-top:4px;}
+      .wx-brief-meta{font-size:14.5px;font-weight:700;color:#475569;margin-top:6px;}
+      .wx-brief-tips{background:#FFFFFF;border:1.5px solid #E2E8F0;border-radius:18px;padding:12px 14px;margin:14px 0 12px;text-align:left;box-shadow:0 4px 12px rgba(15,23,42,.04);}
+      .wx-brief-tip-h{font-family:'Jua',sans-serif;font-size:14px;color:#0369A1;margin-bottom:6px;}
+      .wx-brief-tip-row{font-size:15px;font-weight:700;line-height:1.45;color:#1E293B;padding:3px 0;}
+      .wx-brief-air{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #E2E8F0;font-size:13px;font-weight:800;}
+      .wx-brief-air span{padding:4px 10px;border-radius:999px;background:#F8FAFC;border:1px solid #E2E8F0;}
+      .wx-brief-btn{width:100%;border:0;border-radius:16px;padding:14px 16px;font-family:'Jua',sans-serif;font-size:17.5px;color:#fff;background:linear-gradient(135deg,#0284C7,#2563EB);box-shadow:0 4px 0 #1D4ED8;cursor:pointer;transition:transform .16s cubic-bezier(.22,1,.36,1);}
+      .wx-brief-btn:active{transform:translateY(2px) scale(.98);}
+      .wx-brief-alt{margin-top:10px;border:0;background:transparent;color:#64748B;font-family:'Jua',sans-serif;font-size:14px;cursor:pointer;padding:4px 10px;text-decoration:underline;text-underline-offset:3px;}
     `;
     document.head.appendChild(st);
   }
@@ -248,7 +263,8 @@
     const place = city.name === '지금 있는 곳' ? '이곳은' : topic(city.name);
     const pm10 = air && air.current ? airGrade(air.current.pm10, 'pm10') : null;
     const pm25 = air && air.current ? airGrade(air.current.pm2_5, 'pm25') : null;
-    const tipShort = tips(fc, pm10, pm25)[0].short;
+    const tipList = tips(fc, pm10, pm25);
+    const tipShort = tipList[0].short;
     return {
       city: city.name,
       at: Date.now(),
@@ -256,10 +272,15 @@
       dailyCode,
       currentCode,
       temp: r(c.temperature_2m),
+      feelsLike: r(c.apparent_temperature),
       tmax: r(d.temperature_2m_max[0]),
       tmin: r(d.temperature_2m_min[0]),
+      rainProb: r(d.precipitation_probability_max[0] || 0),
       isDay: c.is_day !== undefined ? c.is_day : 1,
       tip: tipShort,
+      tipsLong: tipList.slice(0, 2).map(t => t.long),
+      pm10: pm10 ? { text: pm10.text, emoji: pm10.emoji, color: pm10.color } : null,
+      pm25: pm25 ? { text: pm25.text, emoji: pm25.emoji, color: pm25.color } : null,
       title: `${describe(effectiveCode, 1).icon} 오늘 ${place} ${PREDICATE[effectiveCode] || '날씨를 알 수 없어요'}`,
       lines: [`지금 ${r(c.temperature_2m)}° · 최고 ${r(d.temperature_2m_max[0])}° · 최저 ${r(d.temperature_2m_min[0])}° · ${tipShort}`],
     };
@@ -296,5 +317,111 @@
     });
   }
 
-  window.WEATHER = { mount, describe, airGrade, injectHomeBrief };
+  function showBriefModal(opts = {}) {
+    injectStyle();
+    const prev = document.getElementById('wxBriefOverlay');
+    if (prev) prev.remove();
+
+    const city = loadCity();
+    const hour = new Date().getHours();
+    const slotSub = hour < 6 ? '고요한 새벽 날씨 안내'
+      : hour < 12 ? '상쾌한 아침 날씨 안내'
+        : hour < 18 ? '포근한 오후 날씨 안내'
+          : '편안한 저녁 날씨 안내';
+
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.id = 'wxBriefOverlay';
+    ov.style.zIndex = '90';
+
+    const renderBody = (b, isLoading = false) => {
+      let bodyHtml = '';
+      if (isLoading && !b) {
+        bodyHtml = `
+          <div class="wx-brief-ic">🌤️</div>
+          <div class="wx-brief-desc">오늘 날씨를 불러오고 있어요…</div>
+          <div class="wx-brief-meta">잠시만 기다려 주세요</div>
+        `;
+      } else if (b) {
+        const w = describe(Number.isFinite(b.code) ? b.code : 0, b.isDay !== undefined ? b.isDay : 1);
+        const tipsArr = Array.isArray(b.tipsLong) && b.tipsLong.length ? b.tipsLong : (b.tip ? [b.tip] : ['🚶 오늘도 건강하고 즐겁게 두뇌운동 해보세요!']);
+        const rainTxt = Number.isFinite(b.rainProb) ? ` · 비 ${b.rainProb}%` : '';
+        const airHtml = (b.pm10 || b.pm25) ? `
+          <div class="wx-brief-air">
+            ${b.pm10 ? `<span style="color:${b.pm10.color}">미세먼지 ${esc(b.pm10.emoji)} ${esc(b.pm10.text)}</span>` : ''}
+            ${b.pm25 ? `<span style="color:${b.pm25.color}">초미세 ${esc(b.pm25.emoji)} ${esc(b.pm25.text)}</span>` : ''}
+          </div>` : '';
+        bodyHtml = `
+          <div class="wx-brief-ic">${w.icon}</div>
+          <div class="wx-brief-temp">${Number.isFinite(b.temp) ? `${b.temp}°` : '--°'}</div>
+          <div class="wx-brief-desc">${esc(w.text)}</div>
+          <div class="wx-brief-meta">최고 ${b.tmax}° · 최저 ${b.tmin}°${rainTxt}</div>
+          <div class="wx-brief-tips">
+            <div class="wx-brief-tip-h">🧥 오늘 챙길 것</div>
+            ${tipsArr.map(t => `<div class="wx-brief-tip-row">${esc(t)}</div>`).join('')}
+            ${airHtml}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="wx-brief-ic">🌤️</div>
+          <div class="wx-brief-desc">오늘도 건강한 하루 보내세요!</div>
+          <div class="wx-brief-tips">
+            <div class="wx-brief-tip-h">🧥 외출 안내</div>
+            <div class="wx-brief-tip-row">일교차에 맞게 겉옷을 챙기시고, 즐겁게 두뇌운동 시작해 보세요!</div>
+          </div>
+        `;
+      }
+      const box = ov.querySelector('#wxBriefBody');
+      if (box) box.innerHTML = bodyHtml;
+    };
+
+    ov.innerHTML = `
+      <div class="wx-brief-modal fade">
+        <div class="wx-brief-badge">📍 ${esc(city.name)} · 오늘의 날씨</div>
+        <div class="wx-brief-sub">${slotSub}</div>
+        <div id="wxBriefBody"></div>
+        <button type="button" class="wx-brief-btn" id="closeWxBriefBtn">확인했어요 · 게임하러 가기 👉</button>
+        ${typeof opts.onShowVerse === 'function' ? `<button type="button" class="wx-brief-alt" id="wxToVerseBtn">📖 오늘의 말씀도 보기</button>` : ''}
+      </div>
+    `;
+
+    let closed = false;
+    const finish = (cb) => {
+      if (closed) return;
+      closed = true;
+      const done = () => {
+        if (typeof cb === 'function') cb();
+        else if (typeof opts.onClose === 'function') opts.onClose();
+      };
+      if (typeof window.smoothRemove === 'function') window.smoothRemove(ov, done);
+      else { ov.remove(); done(); }
+    };
+
+    ov.querySelector('#closeWxBriefBtn').addEventListener('click', () => finish());
+    const altBtn = ov.querySelector('#wxToVerseBtn');
+    if (altBtn) altBtn.addEventListener('click', () => finish(opts.onShowVerse));
+    ov.addEventListener('click', (e) => { if (e.target === ov) finish(); });
+
+    document.body.appendChild(ov);
+
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(BRIEF_KEY) || 'null'); } catch (e) { saved = null; }
+    const usable = saved && saved.city === city.name && Number.isFinite(saved.temp) && Date.now() - saved.at < BRIEF_MAX_MS;
+    renderBody(usable ? saved : null, !usable);
+
+    if (!usable || Date.now() - saved.at >= BRIEF_FRESH_MS) {
+      load(city).then(data => {
+        const b = briefOf(city, data);
+        try { localStorage.setItem(BRIEF_KEY, JSON.stringify(b)); } catch (e) { /* 무시 */ }
+        if (ov.isConnected) renderBody(b, false);
+        if (window.PET && typeof PET.onWeather === 'function') PET.onWeather(b);
+      }).catch(() => {
+        if (ov.isConnected && !usable) renderBody(null, false);
+      });
+    }
+    return true;
+  }
+
+  window.WEATHER = { mount, describe, airGrade, injectHomeBrief, showBriefModal };
 })();

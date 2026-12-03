@@ -3049,6 +3049,7 @@
           <span class="verse-ref">${v.ref} <span style="font-size:12px;color:var(--ink-soft);font-weight:normal;">(새번역)</span></span>
         </div>
         <button class="verse-btn" id="closeVerseBtn">마음에 새기기 🙏</button>
+        ${window.WEATHER && typeof WEATHER.showBriefModal === 'function' ? `<button type="button" id="verseToWxBtn" style="margin-top:10px;border:0;background:transparent;color:var(--ink-soft);font-family:'Jua',sans-serif;font-size:14px;cursor:pointer;padding:4px 10px;text-decoration:underline;text-underline-offset:3px;">🌤️ 오늘의 날씨도 보기</button>` : ''}
       </div>
     </div>
   `);
@@ -3057,12 +3058,16 @@
 
       // 모달 닫기 및 해당 슬롯 확인 기록 저장
       let verseClosed = false;
-      const close = () => {
+      const close = (afterCb) => {
         if (verseClosed) return;
         verseClosed = true;
         localStorage.setItem(info.slotKey, 'true');
         if (window.RECALL) RECALL.note(v.ref);
         smoothRemove(ov, () => {
+          if (typeof afterCb === 'function') {
+            afterCb();
+            return;
+          }
           if (!force && isGlassReadyToBreak() && !window.__glassAutoShownOnHome) {
             window.__glassAutoShownOnHome = true;
             GLASS.track('glass_auto_after_reward');
@@ -3071,11 +3076,46 @@
         });
       };
 
-      ov.querySelector('#closeVerseBtn').addEventListener('click', close);
+      ov.querySelector('#closeVerseBtn').addEventListener('click', () => close());
+      const toWxBtn = ov.querySelector('#verseToWxBtn');
+      if (toWxBtn) {
+        toWxBtn.addEventListener('click', () => close(() => {
+          if (window.WEATHER && typeof WEATHER.showBriefModal === 'function') {
+            WEATHER.showBriefModal({ onShowVerse: () => showVerseCard(true) });
+          }
+        }));
+      }
       ov.addEventListener('click', (e) => {
         if (e.target === ov) close();
       });
       return true;
+    }
+
+    /**
+     * 홈 진입 시 자동 안내: 날씨 먼저 → 다음 접속엔 말씀 → 다시 날씨 (교차 표시)
+     * 6시간 슬롯당 1회 표시(기존 verse_shown_* 슬롯 키 공유)
+     */
+    const ENTRY_BRIEF_NEXT_KEY = 'homeEntryBriefNext';
+    function showHomeEntryBrief() {
+      const info = getVerseSlotInfo();
+      if (localStorage.getItem(info.slotKey)) return false;
+
+      const nextKind = localStorage.getItem(ENTRY_BRIEF_NEXT_KEY) || 'weather';
+      if (nextKind === 'weather' && window.WEATHER && typeof WEATHER.showBriefModal === 'function') {
+        try { localStorage.setItem(ENTRY_BRIEF_NEXT_KEY, 'verse'); } catch (e) {}
+        return WEATHER.showBriefModal({
+          onClose: () => {
+            try { localStorage.setItem(info.slotKey, 'true'); } catch (e) {}
+          },
+          onShowVerse: () => {
+            try { localStorage.setItem(info.slotKey, 'true'); } catch (e) {}
+            showVerseCard(true);
+          },
+        });
+      }
+
+      try { localStorage.setItem(ENTRY_BRIEF_NEXT_KEY, 'weather'); } catch (e) {}
+      return showVerseCard(false);
     }
 
     // ---------- 에셋 폴더 기본 카드 (코드에 직접 한 줄씩 등록하는 방식 — 필수 아님) ----------
@@ -6983,9 +7023,9 @@
       if (window.PET) PET.mountHomeTamagotchi(v);
       if (window.WEATHER) WEATHER.injectHomeBrief(v);
 
-      // 6시간 슬롯 기준 첫 접속 시 자동 팝업 (+ 일요일 완주 특별 패딩 선물 안내)
+      // 6시간 슬롯 기준 첫 접속 시 자동 팝업 (날씨 먼저 ↔ 말씀 교차 안내 + 일요일 특별 패딩 선물)
       setTimeout(() => {
-        const shown = showVerseCard(false);
+        const shown = showHomeEntryBrief();
         const runAfterVerse = () => {
           const openGlassIfReady = () => {
             if (isGlassReadyToBreak() && !window.__glassAutoShownOnHome) {
@@ -7588,7 +7628,7 @@
   <script src="recall.js?v=2"></script>
   <script src="radio.js?v=5"></script>
   <script src="glass.js?v=11"></script>
-  <script src="weather.js?v=6"></script>
+  <script src="weather.js?v=7"></script>
   <script src="wardrobe.js?v=4"></script>
   <script src="pet.js?v=21"></script>
   <script src="video.js?v=4"></script>
