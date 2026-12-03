@@ -2663,53 +2663,119 @@
     }
 
     @keyframes fade {
-      from { opacity: 0; transform: translate3d(0, 10px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
     @keyframes pop {
-      from { opacity: 0; transform: translateY(8px) scale(0.94); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.94);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     @keyframes overlayFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
     }
 
     @keyframes overlayFadeOut {
-      from { opacity: 1; }
-      to { opacity: 0; }
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
     }
 
     @keyframes modalSlideIn {
-      from { opacity: 0; transform: translateY(16px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     @keyframes modalSlideOut {
-      from { opacity: 1; transform: translateY(0) scale(1); }
-      to { opacity: 0; transform: translateY(12px) scale(0.96); }
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+      }
     }
 
     @keyframes toastIn {
-      from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
-      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px) scale(0.94);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
     }
 
     @keyframes toastOut {
-      from { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      to { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
+      from {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.95);
+      }
     }
 
     @keyframes pwaBarIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     @keyframes pwaBarOut {
-      from { opacity: 1; transform: translateY(0) scale(1); }
-      to { opacity: 0; transform: translateY(8px) scale(0.96); }
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+      }
     }
 
     .fade {
@@ -2721,9 +2787,9 @@
       transition: opacity 0.24s var(--ease-silk);
     }
 
-    .overlay > .modal,
-    .overlay > .verse-modal,
-    .overlay > .card-zoom-modal {
+    .overlay>.modal,
+    .overlay>.verse-modal,
+    .overlay>.card-zoom-modal {
       animation: modalSlideIn 0.36s var(--ease-silk) both;
     }
 
@@ -2734,9 +2800,9 @@
       animation: overlayFadeOut 0.22s var(--ease-silk) both;
     }
 
-    .overlay.is-closing > .modal,
-    .overlay.is-closing > .verse-modal,
-    .overlay.is-closing > .card-zoom-modal {
+    .overlay.is-closing>.modal,
+    .overlay.is-closing>.verse-modal,
+    .overlay.is-closing>.card-zoom-modal {
       animation: modalSlideOut 0.22s var(--ease-silk) both;
     }
 
@@ -2782,24 +2848,39 @@
       animation: toastOut 0.22s var(--ease-silk) both;
     }
 
-    .btn, .iconbtn, .choice, .npkey, .footer-link, .hero, .panel, .mycard-item, .login-avatar-btn {
+    .btn,
+    .iconbtn,
+    .choice,
+    .npkey,
+    .footer-link,
+    .hero,
+    .panel,
+    .mycard-item,
+    .login-avatar-btn {
       transition: transform 0.2s var(--ease-silk), box-shadow 0.22s var(--ease-silk), background-color 0.22s ease, border-color 0.22s ease, opacity 0.22s ease;
     }
 
-    .btn:active, .iconbtn:active, .npkey:active {
+    .btn:active,
+    .iconbtn:active,
+    .npkey:active {
       transform: translateY(3px) scale(0.985);
     }
 
-    .choice:active, .mycard-item:active {
+    .choice:active,
+    .mycard-item:active {
       transform: translateY(2px) scale(0.975);
     }
 
-    .dfill, .boss-hp-bar {
+    .dfill,
+    .boss-hp-bar {
       transition-timing-function: var(--ease-silk);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+
+      *,
+      *::before,
+      *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -3102,19 +3183,19 @@
 
       const nextKind = localStorage.getItem(ENTRY_BRIEF_NEXT_KEY) || 'weather';
       if (nextKind === 'weather' && window.WEATHER && typeof WEATHER.showBriefModal === 'function') {
-        try { localStorage.setItem(ENTRY_BRIEF_NEXT_KEY, 'verse'); } catch (e) {}
+        try { localStorage.setItem(ENTRY_BRIEF_NEXT_KEY, 'verse'); } catch (e) { }
         return WEATHER.showBriefModal({
           onClose: () => {
-            try { localStorage.setItem(info.slotKey, 'true'); } catch (e) {}
+            try { localStorage.setItem(info.slotKey, 'true'); } catch (e) { }
           },
           onShowVerse: () => {
-            try { localStorage.setItem(info.slotKey, 'true'); } catch (e) {}
+            try { localStorage.setItem(info.slotKey, 'true'); } catch (e) { }
             showVerseCard(true);
           },
         });
       }
 
-      try { localStorage.setItem(ENTRY_BRIEF_NEXT_KEY, 'weather'); } catch (e) {}
+      try { localStorage.setItem(ENTRY_BRIEF_NEXT_KEY, 'weather'); } catch (e) { }
       return showVerseCard(false);
     }
 
@@ -3448,9 +3529,9 @@
       node.dataset.closing = '1';
       node.classList.add('is-closing');
       if (!node.classList.contains('overlay') && !node.classList.contains('reward-overlay') &&
-          !node.classList.contains('cutscene-overlay') && !node.classList.contains('app-toast') &&
-          !node.classList.contains('pwa-install-bar') && !node.classList.contains('wr-celeb-ov') &&
-          !node.classList.contains('wr-inv-ov')) {
+        !node.classList.contains('cutscene-overlay') && !node.classList.contains('app-toast') &&
+        !node.classList.contains('pwa-install-bar') && !node.classList.contains('wr-celeb-ov') &&
+        !node.classList.contains('wr-inv-ov')) {
         node.style.transition = `opacity ${ms}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)`;
         node.style.opacity = '0';
         node.style.transform = 'translateY(8px) scale(0.97)';
@@ -6908,6 +6989,270 @@
     }
 
     // ==========================================================
+    // 관리자(1128 / 941128) 전용: 오늘 부모님 현황 & 최근 1주일 근황 대시보드
+    // ==========================================================
+    function injectAdminParentsStyle() {
+      if (document.getElementById('adminParentsStyle')) return;
+      const st = document.createElement('style');
+      st.id = 'adminParentsStyle';
+      st.textContent = `
+        .adm-p-card{background:linear-gradient(180deg,#F8FAFF 0%,#FFFFFF 100%);border:2px solid #CBD5E1;border-radius:20px;padding:15px 14px;margin:0 0 14px;box-shadow:0 8px 22px rgba(15,23,42,.06);text-align:left;}
+        .adm-p-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+        .adm-p-title{font-family:'Jua',sans-serif;font-size:16.5px;color:#0F172A;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+        .adm-p-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+        .adm-p-mini-btn{border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;border-radius:999px;padding:5px 10px;font-family:'Jua',sans-serif;font-size:12.5px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:transform .16s ease,background-color .18s ease;}
+        .adm-p-mini-btn:active{transform:scale(.95);}
+        .adm-p-today{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+        .adm-p-box{background:#FFFFFF;border:1.5px solid #E2E8F0;border-radius:15px;padding:10px 10px 9px;cursor:pointer;text-align:left;transition:transform .16s ease,border-color .2s ease,box-shadow .2s ease;}
+        .adm-p-box:active{transform:scale(.98);}
+        .adm-p-box.done{border-color:#86EFAC;background:linear-gradient(180deg,#F0FDF4 0%,#FFFFFF 65%);}
+        .adm-p-box-top{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px;}
+        .adm-p-name{font-family:'Jua',sans-serif;font-size:15px;color:#0F172A;}
+        .adm-p-badge{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;}
+        .adm-p-badge.done{background:#DCFCE7;color:#15803D;}
+        .adm-p-badge.wait{background:#FEF3C7;color:#B45309;}
+        .adm-p-line{font-size:12.5px;font-weight:700;color:#334155;line-height:1.4;}
+        .adm-p-sub{font-size:11.5px;color:#64748B;margin-top:2px;line-height:1.35;}
+        .adm-p-week{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:15px;padding:10px 10px 9px;}
+        .adm-p-week-h{display:flex;align-items:center;justify-content:space-between;font-family:'Jua',sans-serif;font-size:13.5px;color:#1E293B;margin-bottom:8px;}
+        .adm-p-week-row{margin-bottom:9px;}
+        .adm-p-week-row:last-child{margin-bottom:0;}
+        .adm-p-w-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;}
+        .adm-p-w-meta span:last-child{font-weight:700;color:#64748B;font-size:11.5px;}
+        .adm-p-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+        .adm-p-day{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;border-radius:10px;background:#FFFFFF;border:1px solid #E2E8F0;font-size:10.5px;color:#94A3B8;line-height:1.2;}
+        .adm-p-day.is-today{border-color:#93C5FD;}
+        .adm-p-day.hit{background:#DCFCE7;border-color:#86EFAC;color:#166534;font-weight:800;}
+        .adm-p-day b{font-size:12px;margin-top:2px;font-family:'Jua',sans-serif;}
+        .adm-p-insight{margin-top:10px;padding:8px 10px;border-radius:12px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:12.5px;font-weight:700;color:#1E40AF;line-height:1.45;}
+      `;
+      document.head.appendChild(st);
+    }
+
+    async function loadParentMemberSnapshot(bd) {
+      const db = initFirebase();
+      if (db) {
+        try {
+          const snap = await db.collection('members').doc(bd).get();
+          if (snap.exists) return snap.data();
+        } catch (e) { /* 오프라인 시 로컬 폴백 */ }
+      }
+      try {
+        const raw = await stGet('bg:member:' + bd);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { }
+      try {
+        const raw2 = localStorage.getItem('member_' + bd);
+        if (raw2) return JSON.parse(raw2);
+      } catch (e) { }
+      return null;
+    }
+
+    function localYmdOf(input) {
+      const d = input instanceof Date ? input : new Date(input);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function summarizeParent7Days(member, days) {
+      const todayYmd = days[days.length - 1].ymd;
+      const byDay = {};
+      days.forEach((d) => { byDay[d.ymd] = { done: false, plays: 0, best: null, sum: 0 }; });
+
+      if (member && typeof member === 'object') {
+        const markDone = (ymdStr) => {
+          if (ymdStr && byDay[ymdStr]) byDay[ymdStr].done = true;
+        };
+        if (member.lastDay) markDone(String(member.lastDay).slice(0, 10));
+        if (member.crownDate) markDone(String(member.crownDate).slice(0, 10));
+        if (Array.isArray(member.completedLog)) {
+          member.completedLog.forEach((ts) => markDone(localYmdOf(ts)));
+        }
+        if (Array.isArray(member.measureClearLog)) {
+          member.measureClearLog.forEach((dStr) => markDone(String(dStr).slice(0, 10)));
+        }
+        if (Array.isArray(member.scoreLog)) {
+          member.scoreLog.forEach((s) => {
+            if (!s || !s.ts) return;
+            const y = localYmdOf(s.ts);
+            if (!byDay[y]) return;
+            byDay[y].done = true;
+            byDay[y].plays += 1;
+            const sc = Number(s.total);
+            if (Number.isFinite(sc)) {
+              byDay[y].sum += sc;
+              if (byDay[y].best === null || sc > byDay[y].best) byDay[y].best = sc;
+            }
+          });
+        }
+      }
+
+      const activeDays = days.filter((d) => byDay[d.ymd].done).length;
+      let totalPlays = 0, scoreSum = 0, scoreCount = 0;
+      days.forEach((d) => {
+        const info = byDay[d.ymd];
+        totalPlays += info.plays;
+        if (info.plays > 0 && info.sum > 0) {
+          scoreSum += info.sum;
+          scoreCount += info.plays;
+        }
+      });
+      const avgScore = scoreCount > 0 ? Math.round(scoreSum / scoreCount) : null;
+      const todayInfo = byDay[todayYmd];
+      const glassToday = Boolean(member && member.glassDay && String(member.glassDay).slice(0, 10) === todayYmd);
+      return { member, byDay, activeDays, totalPlays, avgScore, todayInfo, glassToday };
+    }
+
+    function injectAdminParentsDashboard(homeView) {
+      if (!currentMember || String(currentMember.birthdate || '') !== '941128') return;
+      injectAdminParentsStyle();
+
+      const firstHero = homeView.querySelector('.hero');
+      if (!firstHero) return;
+
+      const card = document.createElement('div');
+      card.className = 'adm-p-card';
+      card.id = 'adminParentsCard';
+      card.innerHTML = `
+        <div class="adm-p-head">
+          <div class="adm-p-title">👨‍👩‍👧 부모님 오늘 현황</div>
+          <div class="adm-p-actions">
+            <button type="button" class="adm-p-mini-btn" id="admParentsRefreshBtn" title="새로고침">🔄</button>
+            <button type="button" class="adm-p-mini-btn" id="admParentsManageBtn">관리자 ›</button>
+          </div>
+        </div>
+        <div id="admParentsBody" style="font-size:13px;color:#64748B;padding:6px 2px;">부모님 근황을 불러오는 중이에요…</div>
+      `;
+      firstHero.insertAdjacentElement('afterend', card);
+
+      const buildLast7Days = () => {
+        const wnames = ['일', '월', '화', '수', '목', '금', '토'];
+        const list = [];
+        for (let i = 6; i >= 0; i--) {
+          const dt = new Date(Date.now() - i * 86400000);
+          list.push({
+            ymd: localYmdOf(dt),
+            label: i === 0 ? '오늘' : wnames[dt.getDay()],
+            isToday: i === 0,
+          });
+        }
+        return list;
+      };
+
+      const fmtShortLogin = (iso) => {
+        if (!iso) return '접속 기록 없음';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '접속 기록 없음';
+        const todayYmd = localYmdOf(new Date());
+        const dYmd = localYmdOf(d);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return dYmd === todayYmd ? `오늘 ${hh}:${mm}` : `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+      };
+
+      const renderDashboard = async () => {
+        const bodyEl = card.querySelector('#admParentsBody');
+        if (!bodyEl) return;
+        const days = buildLast7Days();
+        const [dadRaw, momRaw] = await Promise.all([
+          loadParentMemberSnapshot('610708'),
+          loadParentMemberSnapshot('691105'),
+        ]);
+        if (!card.isConnected) return;
+
+        const dad = summarizeParent7Days(dadRaw, days);
+        const mom = summarizeParent7Days(momRaw, days);
+
+        const renderParentCard = (label, emoji, sum, bd) => {
+          const m = sum.member;
+          const done = sum.todayInfo.done;
+          const scoreLine = sum.todayInfo.best !== null
+            ? `오늘 최고 ${sum.todayInfo.best}점${sum.todayInfo.plays > 1 ? ` (${sum.todayInfo.plays}회)` : ''}`
+            : (done ? '오늘 운동 완료!' : `최근 접속 ${fmtShortLogin(m && m.lastLogin)}`);
+          const streak = (m && m.streak) || 0;
+          const lv = (m && m.level) || 8;
+          const newsTxt = sum.glassToday ? ' · 📰소식봄' : '';
+          return `
+            <button type="button" class="adm-p-box${done ? ' done' : ''}" data-parent-bd="${bd}">
+              <div class="adm-p-box-top">
+                <span class="adm-p-name">${emoji} ${label}</span>
+                <span class="adm-p-badge ${done ? 'done' : 'wait'}">${done ? '✅ 완료' : '⏳ 전'}</span>
+              </div>
+              <div class="adm-p-line">${scoreLine}</div>
+              <div class="adm-p-sub">🔥 ${streak}일 연속 · ${lv}단계${newsTxt}</div>
+            </button>`;
+        };
+
+        const renderWeekRow = (label, emoji, sum) => {
+          const avgTxt = sum.avgScore !== null ? `평균 ${sum.avgScore}점` : '점수 기록 없음';
+          const playsTxt = sum.totalPlays > 0 ? ` · ${sum.totalPlays}회` : '';
+          return `
+            <div class="adm-p-week-row">
+              <div class="adm-p-w-meta">
+                <span>${emoji} ${label}</span>
+                <span>출석 ${sum.activeDays}/7일 · ${avgTxt}${playsTxt}</span>
+              </div>
+              <div class="adm-p-days">
+                ${days.map((d) => {
+                  const info = sum.byDay[d.ymd];
+                  const val = info.done ? (info.best !== null ? `${info.best}` : '✓') : '·';
+                  return `<div class="adm-p-day${info.done ? ' hit' : ''}${d.isToday ? ' is-today' : ''}"><span>${d.label}</span><b>${val}</b></div>`;
+                }).join('')}
+              </div>
+            </div>`;
+        };
+
+        let insight = '';
+        if (dad.todayInfo.done && mom.todayInfo.done) {
+          insight = '🎉 오늘 두 분 모두 두뇌운동을 마치셨어요! 거실 트리 장식도 해금되었어요.';
+        } else if (dad.todayInfo.done && !mom.todayInfo.done) {
+          insight = `👨 아빠는 오늘 완료! 👩 엄마는 아직 전이에요. (최근 7일: 아빠 ${dad.activeDays}일 · 엄마 ${mom.activeDays}일)`;
+        } else if (!dad.todayInfo.done && mom.todayInfo.done) {
+          insight = `👩 엄마는 오늘 완료! 👨 아빠는 아직 전이에요. (최근 7일: 아빠 ${dad.activeDays}일 · 엄마 ${mom.activeDays}일)`;
+        } else if (dad.activeDays === 0 && mom.activeDays === 0) {
+          insight = '📞 최근 1주일 기록이 아직 없어요 — 부모님께 안부 연락 한 번 드려보세요!';
+        } else {
+          insight = `📊 최근 1주일 참여: 아빠 ${dad.activeDays}/7일 · 엄마 ${mom.activeDays}/7일 (각 카드를 누르면 상세 기록을 볼 수 있어요)`;
+        }
+
+        bodyEl.innerHTML = `
+          <div class="adm-p-today">
+            ${renderParentCard('아빠', '👨', dad, '610708')}
+            ${renderParentCard('엄마', '👩', mom, '691105')}
+          </div>
+          <div class="adm-p-week">
+            <div class="adm-p-week-h">
+              <span>📅 최근 1주일 근황 (7일)</span>
+              <span style="font-family:inherit;font-size:11.5px;color:#64748B;">${days[0].ymd.slice(5)} ~ 오늘</span>
+            </div>
+            ${renderWeekRow('아빠', '👨', dad)}
+            ${renderWeekRow('엄마', '👩', mom)}
+          </div>
+          <div class="adm-p-insight">${insight}</div>
+        `;
+
+        bodyEl.querySelectorAll('.adm-p-box').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const bd = btn.dataset.parentBd;
+            const target = bd === '610708' ? dadRaw : momRaw;
+            if (target) renderMemberDetail(target);
+            else showToast('아직 저장된 회원 기록이 없어요.');
+          });
+        });
+      };
+
+      card.querySelector('#admParentsRefreshBtn').addEventListener('click', () => {
+        if (typeof beep === 'function') beep(520, 0.04);
+        renderDashboard();
+      });
+      card.querySelector('#admParentsManageBtn').addEventListener('click', () => {
+        renderAdminDashboard();
+      });
+
+      renderDashboard();
+    }
+
+    // ==========================================================
     // HOME SCREEN
     // ==========================================================
     async function renderHome(isNew = false) {
@@ -7022,6 +7367,7 @@
       if (window.NEWS) NEWS.injectHomeCard(v);
       if (window.PET) PET.mountHomeTamagotchi(v);
       if (window.WEATHER) WEATHER.injectHomeBrief(v);
+      injectAdminParentsDashboard(v);
 
       // 6시간 슬롯 기준 첫 접속 시 자동 팝업 (날씨 먼저 ↔ 말씀 교차 안내 + 일요일 특별 패딩 선물)
       setTimeout(() => {
