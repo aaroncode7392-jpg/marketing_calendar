@@ -115,6 +115,22 @@
       .pet-wb-chip.active{background:#FEF9C3;color:#92400E;border-color:#F59E0B;}
       .pet-wb-open{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#F59E0B,#D97706);box-shadow:0 3px 0 #B45309;cursor:pointer;white-space:nowrap;flex-shrink:0;animation:petChipEaseIn .4s cubic-bezier(.22,1,.36,1) both;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1);}
       .pet-wb-open:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 #B45309;}
+      .pet-tree-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;background:linear-gradient(135deg,#ECFDF5,#FEF3C7);border-top:1.5px solid rgba(16,185,129,.28);animation:petChipEaseIn .44s cubic-bezier(.22,1,.36,1) .15s both;}
+      .pet-tree-meta{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;}
+      .pet-tree-title{font-family:'Jua';font-size:13.5px;color:#065F46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .pet-tree-sub{font-size:11.5px;font-weight:700;color:#475569;white-space:nowrap;}
+      .pet-tree-btn{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 3px 0 #047857;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1);}
+      .pet-tree-btn.is-ready{background:linear-gradient(135deg,#EF4444,#F59E0B);box-shadow:0 3px 0 #B91C1C;animation:petTreePulse 1.8s ease-in-out infinite;}
+      @keyframes petTreePulse{0%,100%{box-shadow:0 3px 0 #B91C1C,0 0 0 0 rgba(245,158,11,.45);}50%{box-shadow:0 3px 0 #B91C1C,0 0 0 7px rgba(245,158,11,0);}}
+      .pet-tree-btn:active{transform:translateY(2px) scale(.97);}
+      .pet-tree-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;max-height:46vh;overflow-y:auto;padding:2px;}
+      .pet-orn-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 4px;border-radius:14px;border:2px solid #E2E8F0;background:#FFF;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .2s ease,background-color .2s ease,box-shadow .2s ease;}
+      .pet-orn-btn:active{transform:scale(.95);}
+      .pet-orn-btn.selected{border-color:#EF4444;background:#FEF2F2;box-shadow:0 4px 12px rgba(239,68,68,.2);}
+      .pet-orn-btn.placed{border-color:#A7F3D0;background:#ECFDF5;opacity:.76;cursor:default;}
+      .pet-orn-ico{font-size:26px;line-height:1.1;}
+      .pet-orn-nm{font-family:'Jua';font-size:11.5px;color:#1E293B;line-height:1.2;word-break:keep-all;}
+      .pet-orn-st{font-size:10px;font-weight:800;color:#059669;}
     `;
     document.head.appendChild(st);
   }
@@ -319,28 +335,28 @@
       const calTheme = getCalendarTheme();
       const calSeason = seasonFromTheme(calTheme);
       if (previewPreset === 'drizzle') {
-        return { theme: calTheme, season: calSeason, isChristmas: false, isSeollal: calTheme === 'seollal', isRain: true, isDrizzle: true, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: true, badge: '🌦️ 이슬비 · 우산 산책', line: '🌦️ 촉촉한 이슬비가 내려서 우산을 챙겨 들고 산책해요!' };
+        return applyNightIndoor({ theme: calTheme, season: calSeason, isChristmas: calTheme === 'xmas', isSeollal: calTheme === 'seollal', isRain: true, isDrizzle: true, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'rain') {
-        return { theme: calTheme, season: calSeason, isChristmas: false, isSeollal: calTheme === 'seollal', isRain: true, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: true, badge: '☂️ 비 · 우산 산책', line: '☂️ 비가 내려서 두 분 다 우산을 챙겨 들고 산책 중이에요!' };
+        return applyNightIndoor({ theme: calTheme, season: calSeason, isChristmas: calTheme === 'xmas', isSeollal: calTheme === 'seollal', isRain: true, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'seollal') {
-        return { theme: 'seollal', season: 'winter', isChristmas: false, isSeollal: true, isRain: false, isDrizzle: false, isSnow: false, isCold: true, isHot: false, isNight: false, outfit: 'coat', hasUmbrella: false, badge: '🧧 설날 · 복된 새해 광장', line: '🧧 새해 복 많이 받으세요! 설날 광장에서 따뜻한 코트를 입고 산책해요!' };
+        return applyNightIndoor({ theme: 'seollal', season: 'winter', isChristmas: false, isSeollal: true, isRain: false, isDrizzle: false, isSnow: false, isCold: true, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'cold') {
-        return { theme: 'xmas', season: 'winter', isChristmas: true, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: true, isHot: false, isNight: false, outfit: 'coat', hasUmbrella: false, badge: '🎄 추위 · 코트와 목도리', line: '🎄 크리스마스 겨울 광장! 날씨가 쌀쌀해서 따뜻한 코트와 목도리를 두르고 산책해요!' };
+        return applyNightIndoor({ theme: 'xmas', season: 'winter', isChristmas: true, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: true, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'snow') {
-        return { theme: 'xmas', season: 'winter', isChristmas: true, isSeollal: false, isRain: false, isDrizzle: false, isSnow: true, isCold: true, isHot: false, isNight: false, outfit: 'pad', hasUmbrella: true, badge: '🎄 눈 · 우산과 패딩', line: '🎄 화이트 크리스마스! 함박눈이 내려서 패딩을 입고 우산을 쓰고 걸어요!' };
+        return applyNightIndoor({ theme: 'xmas', season: 'winter', isChristmas: true, isSeollal: false, isRain: false, isDrizzle: false, isSnow: true, isCold: true, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'hot') {
-        return { theme: 'summer', season: 'summer', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: true, isNight: false, outfit: 'short', hasUmbrella: false, badge: '☀️ 여름 · 시원한 반팔', line: '☀️ 푸르른 여름 광장! 햇살이 따뜻해 시원한 반팔 차림으로 산책 중이에요!' };
+        return applyNightIndoor({ theme: 'summer', season: 'summer', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: true, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'spring') {
-        return { theme: 'spring', season: 'spring', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '🌸 봄꽃 공원 · 반팔', line: '🌸 벚꽃이 살랑살랑 흩날리는 봄날 공원을 함께 걸어요!' };
+        return applyNightIndoor({ theme: 'spring', season: 'spring', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'autumn') {
-        return { theme: 'autumn', season: 'autumn', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'coat', hasUmbrella: false, badge: '🍁 가을 단풍 공원', line: '🍁 노랑·빨강 단풍잎이 물든 가을 공원 산책로를 함께 걸어요!' };
+        return applyNightIndoor({ theme: 'autumn', season: 'autumn', isChristmas: false, isSeollal: false, isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: false, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
       }
       if (previewPreset === 'night') {
         return applyNightIndoor({ theme: calTheme, season: calSeason, isChristmas: calTheme === 'xmas', isSeollal: calTheme === 'seollal', isRain: false, isDrizzle: false, isSnow: false, isCold: false, isHot: false, isNight: true, outfit: 'short', hasUmbrella: false, badge: '', line: '' });
@@ -442,27 +458,149 @@
     return applyNightIndoor({ theme, season, isChristmas, isSeollal, isNight, isRain, isDrizzle, isSnow, isCold, isHot, outfit, hasUmbrella, badge, line, temp });
   }
 
-  // 밤에는 집 안 거실이므로 우산은 내려놓고 편한 실내복(반팔) 차림 + 창밖 날씨 안내 문구
+  // ==========================================================
+  // 🎄 우리집 거실 가운데 공유 크리스마스 트리 (20일 · 20종 장식)
+  // 매일 아빠(610708)·엄마(691105) 두 분 모두 클리어하면 장식 1개 꾸미기 가능!
+  // ==========================================================
+  const TREE_STORAGE_KEY = 'petSharedTreeState:v1';
+  const TREE_ORNAMENTS = [
+    { id: 'red_ball', name: '빨간 볼', emoji: '🔴', color: '#EF4444', accent: '#FCA5A5' },
+    { id: 'gold_star', name: '황금 별', emoji: '⭐', color: '#F59E0B', accent: '#FEF08A' },
+    { id: 'candy_cane', name: '지팡이 사탕', emoji: '🍬', color: '#EC4899', accent: '#FBCFE8' },
+    { id: 'gold_bell', name: '황금 종', emoji: '🔔', color: '#EAB308', accent: '#FEF9C3' },
+    { id: 'red_ribbon', name: '빨간 리본', emoji: '🎀', color: '#E11D48', accent: '#FDA4AF' },
+    { id: 'mini_gift', name: '꼬마 선물', emoji: '🎁', color: '#2563EB', accent: '#93C5FD' },
+    { id: 'snowflake', name: '눈꽃 결정', emoji: '❄️', color: '#38BDF8', accent: '#E0F2FE' },
+    { id: 'snowman_mini', name: '꼬마 눈사람', emoji: '⛄', color: '#94A3B8', accent: '#F8FAFC' },
+    { id: 'gingerbread', name: '진저 쿠키', emoji: '🍪', color: '#B45309', accent: '#FDE68A' },
+    { id: 'santa_hat', name: '산타 모자', emoji: '🎅', color: '#DC2626', accent: '#FECACA' },
+    { id: 'sock', name: '성탄 양말', emoji: '🧦', color: '#16A34A', accent: '#BBF7D0' },
+    { id: 'wreath', name: '미니 리스', emoji: '🌿', color: '#15803D', accent: '#86EFAC' },
+    { id: 'rudolph', name: '루돌프', emoji: '🦌', color: '#92400E', accent: '#FCD34D' },
+    { id: 'angel', name: '아기 천사', emoji: '👼', color: '#F59E0B', accent: '#FEF3C7' },
+    { id: 'candle', name: '따뜻한 촛불', emoji: '🕯️', color: '#FB923C', accent: '#FFEDD5' },
+    { id: 'pinecone', name: '솔방울', emoji: '🌰', color: '#78350F', accent: '#D6D3D1' },
+    { id: 'blue_ball', name: '사파이어 볼', emoji: '🔵', color: '#3B82F6', accent: '#BFDBFE' },
+    { id: 'heart_gold', name: '황금 하트', emoji: '💛', color: '#FACC15', accent: '#FEF9C3' },
+    { id: 'mitten', name: '포근 털장갑', emoji: '🧤', color: '#A855F7', accent: '#E9D5FF' },
+    { id: 'crown_top', name: '가족 왕관', emoji: '👑', color: '#D97706', accent: '#FDE047' },
+  ];
+  const TREE_ORNAMENT_BY_ID = Object.fromEntries(TREE_ORNAMENTS.map((o) => [o.id, o]));
+
+  // 거실 가운데 트리(기준점 290, 320) 위 20개 장식 자리 (상단 → 하단 4단 균등 배치)
+  const TREE_SLOTS = [
+    { dx: 0, dy: -150 },
+    { dx: -16, dy: -130 }, { dx: 16, dy: -128 },
+    { dx: -30, dy: -108 }, { dx: 0, dy: -112 }, { dx: 30, dy: -107 },
+    { dx: -44, dy: -86 }, { dx: -16, dy: -90 }, { dx: 16, dy: -89 }, { dx: 44, dy: -85 },
+    { dx: -54, dy: -64 }, { dx: -27, dy: -67 }, { dx: 0, dy: -65 }, { dx: 27, dy: -67 }, { dx: 54, dy: -63 },
+    { dx: -62, dy: -41 }, { dx: -32, dy: -44 }, { dx: 0, dy: -42 }, { dx: 32, dy: -44 }, { dx: 62, dy: -41 },
+  ];
+
+  function normalizeTreeState(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const items = [];
+    const seenIds = new Set();
+    if (Array.isArray(src.items)) {
+      src.items.forEach((it) => {
+        if (!it || !it.id || !TREE_ORNAMENT_BY_ID[it.id] || seenIds.has(it.id)) return;
+        seenIds.add(it.id);
+        items.push({
+          id: it.id,
+          slot: Number.isFinite(it.slot) ? Math.max(0, Math.min(TREE_SLOTS.length - 1, it.slot)) : items.length,
+          date: String(it.date || ''),
+          by: String(it.by || ''),
+          at: String(it.at || ''),
+        });
+      });
+    }
+    const decoratedDates = Array.isArray(src.decoratedDates)
+      ? [...new Set(src.decoratedDates.filter((d) => typeof d === 'string' && d.length >= 8))]
+      : [];
+    items.forEach((it) => { if (it.date && !decoratedDates.includes(it.date)) decoratedDates.push(it.date); });
+    return { items, decoratedDates };
+  }
+
+  let sharedTreeState = normalizeTreeState(null);
+  try {
+    sharedTreeState = normalizeTreeState(JSON.parse(localStorage.getItem(TREE_STORAGE_KEY) || 'null'));
+  } catch (e) { /* 무시 */ }
+
+  function saveTreeStateLocal() {
+    try { localStorage.setItem(TREE_STORAGE_KEY, JSON.stringify(sharedTreeState)); } catch (e) { /* 무시 */ }
+  }
+
+  function mergeTreeState(remoteRaw) {
+    const rem = normalizeTreeState(remoteRaw);
+    const mergedItems = sharedTreeState.items.slice();
+    const seenIds = new Set(mergedItems.map((x) => x.id));
+    rem.items.forEach((it) => {
+      if (!seenIds.has(it.id)) {
+        seenIds.add(it.id);
+        mergedItems.push({ ...it, slot: mergedItems.length % TREE_SLOTS.length });
+      }
+    });
+    const mergedDates = [...new Set([...sharedTreeState.decoratedDates, ...rem.decoratedDates])];
+    sharedTreeState = { items: mergedItems.slice(0, TREE_ORNAMENTS.length), decoratedDates: mergedDates };
+    saveTreeStateLocal();
+  }
+
+  function getTreeProgress(myIdOverride) {
+    const today = getTodayLocalYMD();
+    const myId = myIdOverride || getMyId();
+    const curMem = typeof currentMember !== 'undefined' ? currentMember : null;
+    const isAdmin1128 = curMem && (String(curMem.birthdate || '') === '941128' || String(curMem.birthdate || '') === '1128');
+    const dadDone = hasCrownNow('610708');
+    const momDone = hasCrownNow('691105');
+    const bothDoneToday = dadDone && momDone;
+    const alreadyDecoratedToday = sharedTreeState.decoratedDates.includes(today);
+    const count = sharedTreeState.items.length;
+    const total = TREE_ORNAMENTS.length;
+    const canDecorateToday = (bothDoneToday || isAdmin1128) && !alreadyDecoratedToday && count < total;
+    return { today, myId, isAdmin1128, dadDone, momDone, bothDoneToday, alreadyDecoratedToday, count, total, canDecorateToday, items: sharedTreeState.items };
+  }
+
+  // 거실은 낮·밤 모두 실내이므로 우산은 내려놓고 계절·날씨에 맞는 창밖 안내 문구 적용
   function applyNightIndoor(state) {
-    if (!state.isNight) return state;
+    const isNight = Boolean(state.isNight);
     const outside = state.isSnow
       ? '창밖엔 함박눈이 소복소복 ❄️'
       : state.isDrizzle
         ? '창밖엔 촉촉한 이슬비가 🌦️'
         : state.isRain
           ? '창밖엔 비가 주룩주룩 ☔'
-          : '창밖엔 반짝이는 서울 야경 ✨';
+          : isNight
+            ? '창밖엔 반짝이는 서울 야경 ✨'
+            : state.theme === 'spring'
+              ? '창밖엔 벚꽃 흩날리는 봄 햇살 🌸'
+              : state.theme === 'summer'
+                ? '창밖엔 푸르른 여름 햇살 ☀️'
+                : state.theme === 'autumn'
+                  ? '창밖엔 단풍 물든 가을 하늘 🍁'
+                  : '창밖엔 맑은 겨울 햇살 ☀️';
     const tempTxt = Number.isFinite(state.temp) ? ` ${state.temp}°` : '';
     const roomPrefix = state.theme === 'seollal'
-      ? '🧧 설날 밤 · 우리집 거실'
+      ? (isNight ? '🧧 설날 밤 · 우리집 거실' : '🧧 설날 · 우리집 거실')
       : state.theme === 'xmas'
-        ? '🎄 성탄 밤 · 우리집 거실'
-        : '🌙 밤 · 우리집 거실';
+        ? (isNight ? '🎄 성탄 밤 · 우리집 거실' : '🎄 크리스마스 · 우리집 거실')
+        : state.theme === 'spring'
+          ? (isNight ? '🌸 봄밤 · 우리집 거실' : '🌸 봄 · 우리집 거실')
+          : state.theme === 'summer'
+            ? (isNight ? '🌙 여름밤 · 우리집 거실' : '☀️ 여름 · 우리집 거실')
+            : state.theme === 'autumn'
+              ? (isNight ? '🍁 가을밤 · 우리집 거실' : '🍁 가을 · 우리집 거실')
+              : (isNight ? '🌙 밤 · 우리집 거실' : '🏡 우리집 거실');
     const roomLine = state.theme === 'seollal'
-      ? `🧧 설날 밤, 복 가득한 우리 집 거실에서 오순도순! ${outside}`
+      ? `🧧 설날 복 가득한 우리 집 거실에서 오순도순! ${outside}`
       : state.theme === 'xmas'
         ? `🎄 크리스마스 트리 빛나는 우리 집 거실에서 오순도순! ${outside}`
-        : `🌙 우리 집 거실에서 오순도순! ${outside}`;
+        : state.theme === 'spring'
+          ? `🌸 따뜻한 봄 햇살 가득한 우리 집 거실이에요! ${outside}`
+          : state.theme === 'summer'
+            ? `☀️ 시원한 여름 우리 집 거실에서 오순도순! ${outside}`
+            : state.theme === 'autumn'
+              ? `🍁 포근한 가을 우리 집 거실에서 오순도순! ${outside}`
+              : `🏡 우리 집 거실에서 오순도순! ${outside}`;
     return {
       ...state,
       outfit: 'short',
@@ -486,6 +624,13 @@
   // 계절(봄·여름·가을·겨울 크리스마스) & 날씨(맑음·이슬비·비·눈·추위·밤) 배경 공간 렌더러
   // ==========================================================
   function drawSceneryBackground(ctx, t, wx, bgParticles, ripples, dt = 1 / 60) {
+    const dt60 = Math.max(0.25, Math.min(3.0, dt * 60));
+    // 낮·밤 관계없이 항상 포근한 우리 집 거실 배경을 렌더링 (창밖 하늘·날씨만 낮/밤 전환!)
+    drawApartmentLivingRoom(ctx, t, wx, bgParticles, dt60);
+    return;
+  }
+
+  function _drawLegacyOutdoorUnused(ctx, t, wx, bgParticles, ripples, dt = 1 / 60) {
     const dt60 = Math.max(0.25, Math.min(3.0, dt * 60));
     const W = 580, H = 430;
     const horizonY = 252;
@@ -907,11 +1052,17 @@
     const W = 580, H = 430;
     const wallBottom = 296;
     const theme = wx.theme || getCalendarTheme();
+    const isNight = Boolean(wx.isNight);
 
-    // 1) 벽지 (따뜻한 아이보리 + 조명 받은 그라데이션)
+    // 1) 벽지 (낮에는 환한 햇살 크림톤, 밤에는 포근한 조명 아이보리톤)
     const wallGrad = ctx.createLinearGradient(0, 0, 0, wallBottom);
-    wallGrad.addColorStop(0, '#E9DCC8');
-    wallGrad.addColorStop(1, '#F6EBDC');
+    if (isNight) {
+      wallGrad.addColorStop(0, '#E9DCC8');
+      wallGrad.addColorStop(1, '#F6EBDC');
+    } else {
+      wallGrad.addColorStop(0, '#F5EBD9');
+      wallGrad.addColorStop(1, '#FFF9EE');
+    }
     ctx.fillStyle = wallGrad;
     ctx.fillRect(0, 0, W, wallBottom);
 
@@ -933,29 +1084,69 @@
     ctx.fillStyle = 'rgba(160, 130, 95, 0.25)';
     ctx.fillRect(0, 14, W, 3);
 
-    // 2) 베란다 통창 (창밖 서울 아파트 야경 + 실제 날씨)
+    // 2) 베란다 통창 (낮/밤 + 계절 + 실제 서울 날씨)
     const winX = 182, winY = 40, winW = 216, winH = 206;
     ctx.save();
     ctx.beginPath();
     ctx.rect(winX, winY, winW, winH);
     ctx.clip();
 
-    const nightSky = ctx.createLinearGradient(0, winY, 0, winY + winH);
-    if (wx.isRain) {
-      nightSky.addColorStop(0, '#1E293B');
-      nightSky.addColorStop(1, '#475569');
+    const winSky = ctx.createLinearGradient(0, winY, 0, winY + winH);
+    if (isNight) {
+      if (wx.isRain) {
+        winSky.addColorStop(0, '#1E293B');
+        winSky.addColorStop(1, '#475569');
+      } else if (wx.isSnow) {
+        winSky.addColorStop(0, '#1E3A5F');
+        winSky.addColorStop(1, '#64748B');
+      } else {
+        winSky.addColorStop(0, '#0B1330');
+        winSky.addColorStop(1, '#2B3A67');
+      }
+    } else if (wx.isRain) {
+      winSky.addColorStop(0, '#64748B');
+      winSky.addColorStop(1, '#CBD5E1');
     } else if (wx.isSnow) {
-      nightSky.addColorStop(0, '#1E3A5F');
-      nightSky.addColorStop(1, '#64748B');
+      winSky.addColorStop(0, '#60A5FA');
+      winSky.addColorStop(1, '#E0F2FE');
+    } else if (theme === 'spring') {
+      winSky.addColorStop(0, '#60A5FA');
+      winSky.addColorStop(1, '#FCE7F3');
+    } else if (theme === 'autumn') {
+      winSky.addColorStop(0, '#38BDF8');
+      winSky.addColorStop(1, '#FDE68A');
+    } else if (theme === 'summer') {
+      winSky.addColorStop(0, '#0284C7');
+      winSky.addColorStop(1, '#E0F2FE');
     } else {
-      nightSky.addColorStop(0, '#0B1330');
-      nightSky.addColorStop(1, '#2B3A67');
+      winSky.addColorStop(0, '#38BDF8');
+      winSky.addColorStop(1, '#E0F2FE');
     }
-    ctx.fillStyle = nightSky;
+    ctx.fillStyle = winSky;
     ctx.fillRect(winX, winY, winW, winH);
 
-    // 별 & 달 (맑은 밤에만)
-    if (!wx.isRain && !wx.isSnow) {
+    // 해/구름(낮) 또는 별/달(밤)
+    if (!isNight) {
+      if (!wx.isRain && !wx.isSnow) {
+        ctx.save();
+        ctx.fillStyle = '#FEF08A';
+        ctx.shadowColor = '#FDE047';
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.arc(winX + winW - 44, winY + 38, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = wx.isRain ? 'rgba(148, 163, 184, 0.72)' : 'rgba(255, 255, 255, 0.82)';
+      [[winX + 46, winY + 34], [winX + 126, winY + 26], [winX + 188, winY + 46]].forEach(([cx, cy], i) => {
+        const dx = Math.sin(t * 0.16 + i) * 7;
+        ctx.beginPath();
+        ctx.arc(cx + dx, cy, 16, 0, Math.PI * 2);
+        ctx.arc(cx + dx + 16, cy - 4, 13, 0, Math.PI * 2);
+        ctx.arc(cx + dx - 15, cy + 3, 12, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (!wx.isRain && !wx.isSnow) {
       for (let i = 0; i < 14; i++) {
         const sx = winX + ((i * 53) % winW);
         const sy = winY + 8 + ((i * 37) % 70);
@@ -973,13 +1164,11 @@
       ctx.arc(winX + winW - 46, winY + 38, 15, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      // 초승달 모양으로 깎기
-      ctx.fillStyle = nightSky;
+      ctx.fillStyle = winSky;
       ctx.beginPath();
       ctx.arc(winX + winW - 39, winY + 33, 13, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // 비/눈 오는 밤의 낮게 깔린 구름
       ctx.fillStyle = wx.isSnow ? 'rgba(203, 213, 225, 0.35)' : 'rgba(100, 116, 139, 0.55)';
       [[winX + 40, winY + 30], [winX + 120, winY + 22], [winX + 190, winY + 36]].forEach(([cx, cy], i) => {
         const dx = Math.sin(t * 0.15 + i) * 6;
@@ -992,25 +1181,35 @@
     }
 
     // 남산서울타워 실루엣 (멀리)
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+    ctx.fillStyle = isNight ? 'rgba(30, 41, 59, 0.85)' : 'rgba(100, 116, 139, 0.65)';
     const towerX = winX + 58;
     ctx.fillRect(towerX - 1.5, winY + 70, 3, 70);
     ctx.beginPath();
     ctx.roundRect(towerX - 6, winY + 92, 12, 9, 3);
     ctx.fill();
-    ctx.fillStyle = `rgba(248, 113, 113, ${0.5 + 0.5 * Math.sin(t * 1.6)})`;
-    ctx.beginPath();
-    ctx.arc(towerX, winY + 68, 2, 0, Math.PI * 2);
-    ctx.fill();
+    if (isNight) {
+      ctx.fillStyle = `rgba(248, 113, 113, ${0.5 + 0.5 * Math.sin(t * 1.6)})`;
+      ctx.beginPath();
+      ctx.arc(towerX, winY + 68, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // 창밖 아파트 단지 (불 켜진 창문들)
-    const blocks = [
-      { x: 0, w: 46, h: 96, c: '#1E293B' },
-      { x: 50, w: 38, h: 70, c: '#273449' },
-      { x: 92, w: 52, h: 118, c: '#1E293B' },
-      { x: 150, w: 40, h: 84, c: '#273449' },
-      { x: 194, w: 48, h: 108, c: '#1E293B' },
-    ];
+    // 창밖 아파트 단지 (낮에는 산뜻한 건물, 밤에는 불 켜진 야경)
+    const blocks = isNight
+      ? [
+          { x: 0, w: 46, h: 96, c: '#1E293B' },
+          { x: 50, w: 38, h: 70, c: '#273449' },
+          { x: 92, w: 52, h: 118, c: '#1E293B' },
+          { x: 150, w: 40, h: 84, c: '#273449' },
+          { x: 194, w: 48, h: 108, c: '#1E293B' },
+        ]
+      : [
+          { x: 0, w: 46, h: 96, c: '#94A3B8' },
+          { x: 50, w: 38, h: 70, c: '#CBD5E1' },
+          { x: 92, w: 52, h: 118, c: '#94A3B8' },
+          { x: 150, w: 40, h: 84, c: '#CBD5E1' },
+          { x: 194, w: 48, h: 108, c: '#94A3B8' },
+        ];
     blocks.forEach((b, bi) => {
       const bx = winX + b.x;
       const by = winY + winH - b.h;
@@ -1020,11 +1219,16 @@
         for (let col = 0; col < Math.floor((b.w - 6) / 9); col++) {
           const seed = Math.sin((bi + 1) * 91.7 + row * 12.3 + col * 7.1) * 43758.5;
           const r = seed - Math.floor(seed);
-          if (r > 0.42) {
-            const flick = r > 0.95 ? 0.6 + 0.4 * Math.sin(t * 0.7 + row) : 1;
-            ctx.fillStyle = r > 0.8
-              ? `rgba(254, 215, 170, ${0.85 * flick})`
-              : `rgba(253, 230, 138, ${0.7 * flick})`;
+          if (isNight) {
+            if (r > 0.42) {
+              const flick = r > 0.95 ? 0.6 + 0.4 * Math.sin(t * 0.7 + row) : 1;
+              ctx.fillStyle = r > 0.8
+                ? `rgba(254, 215, 170, ${0.85 * flick})`
+                : `rgba(253, 230, 138, ${0.7 * flick})`;
+              ctx.fillRect(bx + 4 + col * 9, by + 6 + row * 11, 5, 6);
+            }
+          } else {
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
             ctx.fillRect(bx + 4 + col * 9, by + 6 + row * 11, 5, 6);
           }
         }
@@ -1291,8 +1495,11 @@
     ctx.stroke();
     ctx.restore();
 
-    // 6) 왼쪽 구석: 계절/명절 실내 소품 (크리스마스 트리 · 설날 홍매화/복주머니 · 봄 벚꽃 · 여름 몬스테라 · 가을 단풍화병)
+    // 6) 왼쪽 구석: 계절/명절 실내 소품
     drawIndoorSeasonalCorner(ctx, 36, 336, theme, t);
+
+    // 6-2) 거실 가운데: 우리 가족 크리스마스 트리 (x=290, y=322) — 20일 장식 컬렉션 표시!
+    drawCenterLivingRoomTree(ctx, 290, 322, t, isNight);
 
     // 7) 오른쪽: 거실 소파 (앉기 위치 x=446, 좌판 y≈327) + 스탠드 조명
     ctx.save();
@@ -1379,9 +1586,15 @@
     ctx.ellipse(290, 32, 14, 5, 0, 0, Math.PI * 2);
     ctx.fill();
     const roomLight = ctx.createRadialGradient(290, 60, 20, 290, 220, 380);
-    roomLight.addColorStop(0, 'rgba(255, 237, 180, 0.22)');
-    roomLight.addColorStop(0.6, 'rgba(255, 237, 180, 0.05)');
-    roomLight.addColorStop(1, 'rgba(30, 20, 10, 0.22)');
+    if (isNight) {
+      roomLight.addColorStop(0, 'rgba(255, 237, 180, 0.22)');
+      roomLight.addColorStop(0.6, 'rgba(255, 237, 180, 0.05)');
+      roomLight.addColorStop(1, 'rgba(30, 20, 10, 0.22)');
+    } else {
+      roomLight.addColorStop(0, 'rgba(255, 252, 235, 0.22)');
+      roomLight.addColorStop(0.65, 'rgba(255, 250, 230, 0.04)');
+      roomLight.addColorStop(1, 'rgba(120, 90, 60, 0.07)');
+    }
     ctx.fillStyle = roomLight;
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
@@ -1885,9 +2098,201 @@
     }
   }
 
+  function drawCenterLivingRoomTree(ctx, x, y, t, isNight) {
+    const items = sharedTreeState.items || [];
+    const totalSlots = TREE_SLOTS.length;
+    const isComplete = items.length >= totalSlots;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 20개 완성 시 따뜻한 황금빛 후광
+    if (isComplete || isNight) {
+      const aura = ctx.createRadialGradient(0, -90, 10, 0, -90, isComplete ? 118 : 92);
+      aura.addColorStop(0, isComplete ? 'rgba(253, 224, 71, 0.34)' : 'rgba(254, 240, 138, 0.16)');
+      aura.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -90, isComplete ? 118 : 92, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 바닥 그림자
+    ctx.fillStyle = 'rgba(60, 35, 15, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 62, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 나무 화분 받침대 & 줄기
+    ctx.fillStyle = '#78350F';
+    ctx.fillRect(-10, -24, 20, 22);
+    ctx.fillStyle = '#991B1B';
+    ctx.beginPath();
+    ctx.moveTo(-22, -16);
+    ctx.lineTo(22, -16);
+    ctx.lineTo(17, 4);
+    ctx.lineTo(-17, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#F59E0B';
+    ctx.fillRect(-23, -18, 46, 5);
+
+    // 풍성한 4단 전나무 잎 (거실 중앙 주인공 크기)
+    const tiers = [
+      { topY: -86, botY: -18, halfW: 78, c1: '#15803D', c2: '#14532D' },
+      { topY: -116, botY: -50, halfW: 64, c1: '#16A34A', c2: '#15803D' },
+      { topY: -144, botY: -84, halfW: 48, c1: '#22C55E', c2: '#16A34A' },
+      { topY: -172, botY: -118, halfW: 31, c1: '#4ADE80', c2: '#16A34A' },
+    ];
+    tiers.forEach((tr) => {
+      const g = ctx.createLinearGradient(0, tr.topY, 0, tr.botY);
+      g.addColorStop(0, tr.c1);
+      g.addColorStop(1, tr.c2);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, tr.topY);
+      ctx.quadraticCurveTo(tr.halfW * 0.55, (tr.topY + tr.botY) * 0.52, tr.halfW, tr.botY);
+      ctx.quadraticCurveTo(0, tr.botY + 11, -tr.halfW, tr.botY);
+      ctx.quadraticCurveTo(-tr.halfW * 0.55, (tr.topY + tr.botY) * 0.52, 0, tr.topY);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 부드럽게 감긴 황금 전구 가랜드 라인
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+    ctx.lineWidth = 1.6;
+    [
+      [-26, -126, 28, -118],
+      [-45, -94, 46, -84],
+      [-60, -60, 61, -48],
+      [-70, -28, 70, -22],
+    ].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(0, (y1 + y2) * 0.5 + 11, x2, y2);
+      ctx.stroke();
+    });
+    // 미세 전구 반짝임
+    const bulbPts = [
+      [-18, -124], [8, -120], [-32, -91], [0, -85], [32, -88],
+      [-44, -56], [-12, -52], [20, -51], [48, -54], [-52, -26], [0, -22], [52, -25],
+    ];
+    bulbPts.forEach(([bx, by], i) => {
+      const tw = 0.45 + 0.55 * Math.sin(t * 2.6 + i * 1.1);
+      ctx.fillStyle = i % 2 === 0
+        ? `rgba(254, 240, 138, ${tw})`
+        : `rgba(252, 165, 165, ${tw})`;
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // 꼭대기 황금 별
+    ctx.save();
+    const starGlow = 0.78 + 0.22 * Math.sin(t * 3.0);
+    ctx.translate(0, -178);
+    ctx.shadowColor = '#FDE047';
+    ctx.shadowBlur = 14 * starGlow;
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 11.5 : 5;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 20개 장식 슬롯 렌더링: 아직 안 단 자리는 은은한 점선/별빛 힌트, 단 자리는 예쁜 장식!
+    const placedBySlot = {};
+    items.forEach((it, idx) => {
+      const sIdx = Number.isFinite(it.slot) ? it.slot : idx;
+      placedBySlot[sIdx] = it;
+    });
+
+    TREE_SLOTS.forEach((sl, sIdx) => {
+      const placed = placedBySlot[sIdx];
+      if (!placed) {
+        // 빈 장식 자리 (살짝 반짝이는 은은한 점)
+        const hintAlpha = 0.24 + 0.14 * Math.sin(t * 1.8 + sIdx * 0.7);
+        ctx.fillStyle = `rgba(255, 255, 255, ${hintAlpha})`;
+        ctx.beginPath();
+        ctx.arc(sl.dx, sl.dy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      const meta = TREE_ORNAMENT_BY_ID[placed.id];
+      if (!meta) return;
+      const sway = Math.sin(t * 1.6 + sIdx * 0.9) * 0.8;
+      ctx.save();
+      ctx.translate(sl.dx + sway, sl.dy);
+      // 둥근 백킹 디스크 + 테두리 광택
+      ctx.fillStyle = meta.color;
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.25)';
+      ctx.shadowBlur = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 8.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = meta.accent;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // 장식 이모지 아이콘
+      ctx.font = '11.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(meta.emoji, 0, 0.8);
+      ctx.restore();
+    });
+
+    // 트리 아래 작은 선물 상자 2개
+    [[-34, -4, 18, 13, '#EF4444', '#FEF08A'], [26, -3, 16, 12, '#3B82F6', '#FDE047']].forEach(([gx, gy, gw, gh, bc, rc]) => {
+      ctx.fillStyle = bc;
+      ctx.beginPath();
+      ctx.roundRect(gx, gy - gh, gw, gh, 2.5);
+      ctx.fill();
+      ctx.fillStyle = rc;
+      ctx.fillRect(gx + gw / 2 - 1.5, gy - gh, 3, gh);
+      ctx.fillRect(gx, gy - gh / 2 - 1.5, gw, 3);
+    });
+
+    ctx.restore();
+  }
+
   function drawIndoorSeasonalCorner(ctx, x, y, theme, t) {
     if (theme === 'xmas') {
-      drawChristmasTree(ctx, x, y, 0.86, t, true, true);
+      // 메인 트리가 거실 가운데에 있으므로 왼쪽 구석에는 포인세티아 화분과 선물 상자 배치
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#B91C1C';
+      ctx.beginPath();
+      ctx.moveTo(-13, -24); ctx.lineTo(13, -24); ctx.lineTo(9, 0); ctx.lineTo(-9, 0); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#15803D';
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * 11, -30 + Math.sin(a) * 6, 8, 4, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#EF4444';
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + Math.sin(t * 0.8) * 0.05;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * 7, -33 + Math.sin(a) * 4, 6.5, 3.2, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.arc(0, -33, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       return;
     }
     ctx.save();
@@ -3413,6 +3818,7 @@
         <canvas class="pet-canvas" id="petCanvas" width="580" height="430"></canvas>
         <div class="pet-fx-layer" id="petFxLayer"></div>
       </div>
+      <div class="pet-tree-bar" id="petTreeBar"></div>
       <div class="pet-wardrobe-bar" id="petWardrobeBar"></div>
     `;
 
@@ -3725,6 +4131,181 @@
     let lastEventSeq = null;
     let initialPositionsSynced = false;
 
+    // ==========================================================
+    // 거실 중앙 크리스마스 트리 20종 장식 바 & 모달 (두 분 모두 오늘 클리어 시 1일 1장식)
+    // ==========================================================
+    const treeBarEl = stageBox.querySelector('#petTreeBar');
+
+    function placeTreeOrnament(ornamentId) {
+      const p = getTreeProgress(myId);
+      if (!p.canDecorateToday) return false;
+      const orn = TREE_ORNAMENT_BY_ID[ornamentId];
+      if (!orn) return false;
+      if (sharedTreeState.items.some((it) => it.id === ornamentId)) return false;
+
+      const usedSlots = new Set(sharedTreeState.items.map((it) => it.slot));
+      let nextSlot = 0;
+      while (usedSlots.has(nextSlot) && nextSlot < TREE_SLOTS.length) nextSlot++;
+      if (nextSlot >= TREE_SLOTS.length) nextSlot = sharedTreeState.items.length % TREE_SLOTS.length;
+
+      sharedTreeState.items.push({
+        id: ornamentId,
+        slot: nextSlot,
+        date: p.today,
+        by: myId,
+        at: new Date().toISOString(),
+      });
+      if (!sharedTreeState.decoratedDates.includes(p.today)) {
+        sharedTreeState.decoratedDates.push(p.today);
+      }
+      saveTreeStateLocal();
+
+      if (sharedRef) {
+        sharedRef.set({
+          treeState: sharedTreeState,
+          updatedAt: new Date().toISOString(),
+        }, { merge: true }).catch(() => {});
+      }
+
+      renderTreeBar();
+      if (typeof beep === 'function') beep(784, 0.09);
+      spawnParticles(['🎄', orn.emoji, '⭐', '✨']);
+      triggerJumpBoth();
+      const doneCnt = sharedTreeState.items.length;
+      say(
+        doneCnt >= TREE_ORNAMENTS.length
+          ? `🎉 ${orn.emoji} ${orn.name} 장식으로 20개 거실 트리를 완성했어요! 최고예요! ✨`
+          : `🎄 ${orn.emoji} ${orn.name} 장식을 거실 트리에 달았어요! (${doneCnt}/${TREE_ORNAMENTS.length})`,
+        3800
+      );
+      return true;
+    }
+
+    function openTreeDecorateModal() {
+      const prev = document.getElementById('petTreeModalOverlay');
+      if (prev) prev.remove();
+
+      const p = getTreeProgress(myId);
+      const placedSet = new Set(p.items.map((it) => it.id));
+      let selectedId = null;
+      if (p.canDecorateToday) {
+        const firstAvail = TREE_ORNAMENTS.find((o) => !placedSet.has(o.id));
+        if (firstAvail) selectedId = firstAvail.id;
+      }
+
+      const ov = document.createElement('div');
+      ov.className = 'overlay';
+      ov.id = 'petTreeModalOverlay';
+
+      const pct = Math.round((p.count / p.total) * 100);
+      const statusHtml = p.count >= p.total
+        ? `<div style="padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1.5px solid #FDE68A;color:#92400E;font-size:13px;font-weight:800;margin-top:8px;">🎉 20일 동안 두 분이 함께 20개 장식을 모두 완성했어요!</div>`
+        : p.canDecorateToday
+          ? `<div style="padding:10px 12px;border-radius:12px;background:#ECFDF5;border:1.5px solid #A7F3D0;color:#065F46;font-size:13px;font-weight:800;margin-top:8px;">✨ 오늘의 트리 장식 1개를 골라 거실 트리에 달아주세요!</div>`
+          : p.alreadyDecoratedToday
+            ? `<div style="padding:10px 12px;border-radius:12px;background:#F0F9FF;border:1.5px solid #BAE6FD;color:#075985;font-size:13px;font-weight:800;margin-top:8px;">💛 오늘의 트리 장식을 이미 달았어요! 내일도 두 분 함께 클리어해 보세요.</div>`
+            : `<div style="padding:10px 12px;border-radius:12px;background:#FFF7ED;border:1.5px solid #FED7AA;color:#9A3412;font-size:13px;font-weight:800;margin-top:8px;">🔒 아빠 ${p.dadDone ? '✅ 완료' : '⏳ 도전 전'} · 엄마 ${p.momDone ? '✅ 완료' : '⏳ 도전 전'} — 두 분 모두 오늘 게임을 클리어하면 장식 1개가 열려요!</div>`;
+
+      const gridHtml = TREE_ORNAMENTS.map((o) => {
+        const isPlaced = placedSet.has(o.id);
+        const isSel = !isPlaced && selectedId === o.id;
+        return `
+          <button type="button" class="pet-orn-btn${isPlaced ? ' placed' : ''}${isSel ? ' selected' : ''}" data-orn-id="${o.id}" ${isPlaced || !p.canDecorateToday ? 'disabled' : ''}>
+            <span class="pet-orn-ico">${o.emoji}</span>
+            <span class="pet-orn-nm">${o.name}</span>
+            <span class="pet-orn-st">${isPlaced ? '✓ 달림' : (p.canDecorateToday ? '선택 가능' : '잠김')}</span>
+          </button>`;
+      }).join('');
+
+      ov.innerHTML = `
+        <div class="modal" style="max-width:440px;width:92vw;max-height:86vh;overflow-y:auto;text-align:left;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="font-size:18px;font-weight:900;color:#0F172A;">🎄 우리 집 거실 트리 꾸미기</div>
+            <span style="font-size:13px;font-weight:900;color:#15803D;background:#DCFCE7;padding:4px 10px;border-radius:999px;">${p.count} / ${p.total}</span>
+          </div>
+          <div style="margin-top:8px;height:8px;border-radius:999px;background:#E2E8F0;overflow:hidden;">
+            <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#22C55E,#16A34A,#F59E0B);border-radius:999px;transition:width .35s ease;"></div>
+          </div>
+          ${statusHtml}
+          <div class="pet-tree-grid" id="petTreeOrnGrid">${gridHtml}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:14px;">
+            ${p.canDecorateToday ? `<button type="button" id="petTreePlaceBtn" style="flex:1;min-width:0;width:auto;margin:0;border:0;border-radius:14px;padding:13px 14px;font-family:'Jua',sans-serif;font-size:15px;color:#fff;background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 3px 0 #047857;cursor:pointer;white-space:nowrap;">✨ 선택한 장식 트리에 달기</button>` : ''}
+            <button type="button" id="petTreeCloseBtn" style="${p.canDecorateToday ? 'flex:0 0 auto;min-width:78px;' : 'flex:1;'}width:auto;margin:0;border:1.5px solid #CBD5E1;border-radius:14px;padding:13px 16px;font-family:'Jua',sans-serif;font-size:14px;color:#334155;background:#F8FAFC;cursor:pointer;white-space:nowrap;">닫기</button>
+          </div>
+        </div>
+      `;
+
+      const closeModal = () => {
+        if (typeof window.smoothRemove === 'function') window.smoothRemove(ov, 230);
+        else ov.remove();
+      };
+
+      ov.addEventListener('click', (ev) => {
+        if (ev.target === ov) closeModal();
+      });
+
+      const closeBtn = ov.querySelector('#petTreeCloseBtn');
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+      if (p.canDecorateToday) {
+        const btns = ov.querySelectorAll('.pet-orn-btn:not(.placed)');
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedId = btn.dataset.ornId;
+            btns.forEach((b) => b.classList.toggle('selected', b.dataset.ornId === selectedId));
+            if (typeof beep === 'function') beep(520, 0.04);
+          });
+        });
+        const placeBtn = ov.querySelector('#petTreePlaceBtn');
+        if (placeBtn) {
+          placeBtn.addEventListener('click', () => {
+            if (!selectedId) return;
+            if (placeTreeOrnament(selectedId)) {
+              closeModal();
+            }
+          });
+        }
+      }
+
+      document.body.appendChild(ov);
+    }
+
+    function renderTreeBar() {
+      if (!treeBarEl) return;
+      const p = getTreeProgress(myId);
+      const titleText = p.count >= p.total
+        ? `🎄 거실 트리 완성! (${p.total}/${p.total})`
+        : `🎄 거실 트리 장식 ${p.count}/${p.total}`;
+      const subText = p.count >= p.total
+        ? '20개 장식을 모두 달았어요! 반짝이는 우리 집 트리 ✨'
+        : p.alreadyDecoratedToday
+          ? '오늘의 장식 완료! 내일도 두 분 함께 꾸며요 💛'
+          : p.canDecorateToday
+            ? (p.bothDoneToday
+              ? '두 분 모두 오늘 클리어! 장식 1개를 달아주세요 ✨'
+              : '오늘의 트리 장식 1개를 골라 달아볼 수 있어요 ✨')
+            : `아빠 ${p.dadDone ? '✅' : '⏳'} · 엄마 ${p.momDone ? '✅' : '⏳'} (두 분 모두 클리어 시 1개 해금)`;
+      const btnText = p.canDecorateToday
+        ? '🎁 장식 달기'
+        : (p.count >= p.total ? '🎄 트리 보기' : '🎄 장식 도감');
+
+      treeBarEl.innerHTML = `
+        <div class="pet-tree-meta">
+          <div class="pet-tree-title">${titleText}</div>
+          <div class="pet-tree-sub">${subText}</div>
+        </div>
+        <button type="button" class="pet-tree-btn${p.canDecorateToday ? ' is-ready' : ''}" id="petOpenTreeBtn">${btnText}</button>
+      `;
+      const btn = treeBarEl.querySelector('#petOpenTreeBtn');
+      if (btn) {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openTreeDecorateModal();
+        });
+      }
+    }
+    renderTreeBar();
+
     function pushSharedAction(actionData) {
       initialPositionsSynced = true;
       if (!sharedRef) return;
@@ -3773,6 +4354,7 @@
             const today = getTodayLocalYMD();
             playerState[id].crownDate = today;
             try { localStorage.setItem('petCrownDate:' + id, today); } catch (e) {}
+            renderTreeBar();
           }
           if (
             id !== myId &&
@@ -3803,6 +4385,12 @@
               }
             });
           }
+
+          // 1-1) 거실 중앙 트리 공유 장식 동기화
+          if (data.treeState && typeof data.treeState === 'object') {
+            mergeTreeState(data.treeState);
+          }
+          renderTreeBar();
 
           // 1-2) 상대방 착용 의상 실시간 동기화
           if (data.wardrobe && typeof data.wardrobe === 'object' && !(snap.metadata && snap.metadata.hasPendingWrites)) {
@@ -3892,6 +4480,10 @@
       const rect = cv.getBoundingClientRect();
       const clickX = ((e.clientX - rect.left) / rect.width) * 580;
       const clickY = ((e.clientY - rect.top) / rect.height) * 430;
+      if (clickX >= 232 && clickX <= 348 && clickY >= 138 && clickY <= 330) {
+        openTreeDecorateModal();
+        return;
+      }
       const clampedX = Math.max(85, Math.min(495, clickX));
       const clampedZ = Math.max(-18, Math.min(18, (clickY - 350) * 0.45));
       const now = performance.now();
@@ -4173,6 +4765,13 @@
         if (playerState[id] && playerState[id].playing) {
           applyActivityToChar(id, 'gaming', now, true);
         }
+        renderTreeBar();
+      },
+      openTreeDecorateModal() {
+        openTreeDecorateModal();
+      },
+      placeTreeOrnament(ornamentId) {
+        return placeTreeOrnament(ornamentId);
       },
       onWardrobeChanged(id) {
         if (!id || id === myId) renderWardrobeBar();
@@ -4235,6 +4834,12 @@
     });
   }
 
+  function openTreeDecorateModalPublic() {
+    if (activeMount && typeof activeMount.openTreeDecorateModal === 'function') {
+      activeMount.openTreeDecorateModal();
+    }
+  }
+
   window.PET = {
     mountHomeTamagotchi,
     onWeather,
@@ -4243,6 +4848,9 @@
     setPlayingState,
     markCompletedToday,
     setPlayerStatus,
+    openTreeDecorateModal: openTreeDecorateModalPublic,
+    getTreeState: () => getTreeProgress(),
+    TREE_ORNAMENTS,
     setWardrobe,
     getWardrobe: getWardrobeFor,
     hasCrownNow,
