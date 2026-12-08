@@ -12,7 +12,7 @@
   const MAX_LV = 3, LOG_CAP = 200;
   const TOTAL_DIALOGUES = 1000, PER_PART = 100, PER_CASE = 10, DATA_VERSION = 1;
   const LEVEL_DOWN_WRONG = 3;
-  const PENALTY = { brush: 15, report: 10, fix: 10 }, MIN_SCORE = 30;
+  const PENALTY = { brush: 15, trap: 10, report: 10, fix: 10 }, MIN_SCORE = 30;
   const LOSS_STEP_MS = 800;
 
   // 각 일: 윗사람(boss)이 시키고, 실수한 사람(jr)이 얼버무린다(open). layers를 차례로 물어야 마지막에 진짜 원인이 나온다.
@@ -261,6 +261,35 @@
     ['괜찮다, 그럴 수도 있지.', '고마워요! 헤헤'],
     ['됐다, 내가 알아서 할게.', '앗, 고마워요!'],
   ];
+  // "왜?"가 붙어 있지만 원인을 못 캐내는 함정 질문들 (화풀이·추궁형 / 남 탓·핀트 이탈형)
+  const TRAP_BLAME = [
+    ['왜 매번 이렇게 일을 대충 해요?', '죄송해요… 제가 그냥 더 조심할게요… (입을 닫아 버렸어요)'],
+    ['왜 저한테 미리 말씀을 안 하셨어요?', '혼날까 봐 말씀드리기 어려웠어요… 죄송합니다…'],
+    ['왜 그걸 이제야 얘기해요?', '죄송해요… 다음엔 바로 말씀드릴게요…'],
+    ['왜 항상 바쁘다는 핑계만 대요?', '핑계가 아니라… 죄송해요… (더 말을 안 해요)'],
+  ];
+  const TRAP_BLAME_HOME = [
+    ['왜 매번 이렇게 대충 하니?', '죄송해요… 다음엔 잘할게요… (입을 닫아 버렸어요)'],
+    ['왜 진작에 말을 안 했니?', '혼날까 봐 말을 못 했어요… 죄송해요…'],
+    ['왜 맨날 똑같은 실수를 하니?', '죄송해요… 앞으로 조심할게요…'],
+    ['왜 변명부터 늘어놓니?', '변명이 아니라… 죄송해요… (더 말을 안 해요)'],
+  ];
+  const TRAP_SIDETRACK = [
+    ['옆 사람은 왜 안 도와줬대요?', '글쎄요… 다들 자기 일 하느라 바빴겠죠.'],
+    ['왜 하필 오늘 이런 일이 생겼대요?', '그러게요… 오늘 운이 없었나 봐요.'],
+    ['상대방은 왜 그렇게 예민하게 굴었대요?', '원래 성격이 좀 급하신 것 같아요…'],
+    ['왜 저한테만 이런 골치 아픈 일이 떨어지죠?', '죄송해요… 제가 얼른 치울게요.'],
+  ];
+  const TRAP_SIDETRACK_HOME = [
+    ['다른 식구는 왜 아무도 안 챙겼대?', '글쎄요… 다들 바빠서 몰랐나 봐요.'],
+    ['왜 하필 오늘 이런 일이 생겼을까?', '그러게요… 오늘 운이 없었나 봐요.'],
+    ['왜 꼭 나만 신경 쓰게 만드니?', '죄송해요… 제가 알아서 해 볼게요.'],
+  ];
+  const TRAP_TIPS = {
+    blame: '💬 <b>"왜?"</b>가 붙었어도 혼내거나 따지면 상대가 입을 닫아 버려요! 방금 들은 말의 원인을 차분히 물어봐요.',
+    sidetrack: '💬 남 탓이나 엉뚱한 얘기로 빠지면 진짜 원인을 못 찾아요! 방금 상대가 한 말에서 이어서 물어봐요.',
+    offtopic: '💬 지금 대화 내용과 다른 상황의 질문이에요! 바로 위 대사를 다시 읽고 이어지는 질문을 골라 봐요.',
+  };
   const FAKE = ['일이 너무 많아서 그랬대요', '원래 실수가 잦은 사람이래요'];
   const FAKE_NO = '그건 직접 들은 말이 아니잖아요! 들은 대로 정확히 보고해요.';
   const WHY_SEEN_TIP = '💡 그때 <b>"왜?"</b> 하고 물어봤다면 막을 수 있었어요.';
@@ -367,10 +396,49 @@
     return c;
   }
 
-  // 단계별 보기: "왜?" 질문 하나 + 대충 넘어가는 말 1개(1단계) / 2개(2단계) / 3개(3단계, 보고에도 짐작이 섞임)
-  function questionOptions(L, layer, brushList) {
-    const brushes = shuffleArr(brushList).slice(0, L).map(([t, r]) => ({ t, r, kind: 'brush' }));
-    return shuffleArr([{ t: layer.q, kind: 'good' }, ...brushes]);
+  // 다른 상황의 실제 "왜?" 질문을 하나 뽑아 맥락 확인용 함정 보기로 만든다
+  function pickOfftopicQuestion(sc, layer) {
+    const curQs = new Set((sc.layers || []).map(l => l.q));
+    const pool = [];
+    for (const other of S) {
+      if (other.place === sc.place) continue;
+      if (Boolean(other.home) !== Boolean(sc.home)) continue;
+      for (const ol of (other.layers || [])) {
+        if (ol.q && !curQs.has(ol.q) && ol.q !== layer.q) pool.push(ol.q);
+      }
+    }
+    const q = pool.length ? pickOne(pool) : (sc.home ? '왜 창고 열쇠 자리를 몰랐니?' : '왜 창고 열쇠 자리를 몰랐어요?');
+    const r = sc.home
+      ? '네…? 갑자기 그게 무슨 얘기예요? 지금 이 일 얘기하고 있잖아요.'
+      : '네…? 갑자기 그건 무슨 말씀이세요? 지금 이 일 얘기가 아니잖아요.';
+    return { t: q, r, kind: 'offtopic' };
+  }
+
+  // 단계별 보기: "왜?" 단어만 보고 찍을 수 없도록, 화풀이·핀트 이탈·맥락 불일치 "왜?" 함정을 함께 섞는다
+  function questionOptions(L, layer, sc, layerIdx) {
+    const isHome = Boolean(sc.home);
+    const brushPool = isHome ? BRUSH_HOME : BRUSH;
+    const blamePool = isHome ? TRAP_BLAME_HOME : TRAP_BLAME;
+    const sidePool = isHome ? TRAP_SIDETRACK_HOME : TRAP_SIDETRACK;
+
+    const mkBrush = () => { const [t, r] = pickOne(brushPool); return { t, r, kind: 'brush' }; };
+    const mkBlame = () => { const [t, r] = pickOne(blamePool); return { t, r, kind: 'blame' }; };
+    const mkSide = () => { const [t, r] = pickOne(sidePool); return { t, r, kind: 'sidetrack' }; };
+    const mkOff = () => pickOfftopicQuestion(sc, layer);
+
+    const distractors = [];
+    if (L <= 1) {
+      distractors.push(Math.random() < 0.5 ? mkBlame() : mkSide());
+      distractors.push(layerIdx === 0 ? mkBrush() : mkOff());
+    } else if (L === 2) {
+      distractors.push(Math.random() < 0.5 ? mkBlame() : mkSide());
+      distractors.push(layerIdx === 0 && Math.random() < 0.45 ? mkBrush() : mkOff());
+    } else {
+      distractors.push(mkBlame());
+      distractors.push(mkSide());
+      distractors.push(layerIdx === 0 ? mkBrush() : mkOff());
+    }
+    return shuffleArr([{ t: layer.q, kind: 'good' }, ...distractors]);
   }
 
   function injectStyle() {
@@ -476,7 +544,7 @@
     const L = level();
     api.current = pick.s; // 테스트·관리자 확인용 (지금 대화)
     const startedAt = Date.now();
-    const tally = { brush: 0, report: 0, fix: 0 };
+    const tally = { brush: 0, trap: 0, report: 0, fix: 0 };
     const scores = [];
 
     function runScenario(sc) {
@@ -652,13 +720,27 @@
           return;
         }
         const layer = sc.layers[layerIdx];
-        const opts = questionOptions(L, layer, sc.home ? BRUSH_HOME : BRUSH);
-        area.innerHTML = `<div class="wy-ask">${esc(jrName)}에게 뭐라고 할까요?</div>
+        const opts = questionOptions(L, layer, sc, layerIdx);
+        area.innerHTML = `<div class="wy-ask">${esc(jrName)}에게 뭐라고 물어볼까요?</div>
           ${opts.map((o, i) => `<button class="wy-opt" type="button" data-i="${i}">${esc(o.t)}</button>`).join('')}`;
-        area.querySelectorAll('.wy-opt').forEach(b => b.addEventListener('click', () => onAsk(opts[Number(b.dataset.i)], layer)));
+        area.querySelectorAll('.wy-opt').forEach(b => b.addEventListener('click', () => onAsk(opts[Number(b.dataset.i)], layer, b)));
       }
 
-      function onAsk(o, layer) {
+      function onAsk(o, layer, btnEl) {
+        if (o.kind === 'blame' || o.kind === 'sidetrack' || o.kind === 'offtopic') {
+          if (btnEl) {
+            btnEl.classList.add('gone');
+            btnEl.disabled = true;
+          }
+          tally.trap++; wrongHere++;
+          say('me', o.t);
+          if (typeof beep === 'function') beep(240, 0.12);
+          later(() => {
+            say('jr', o.r, o.kind === 'blame' ? 'angry' : '');
+            tip(TRAP_TIPS[o.kind] || TRAP_TIPS.sidetrack, 'bad');
+          }, 420);
+          return;
+        }
         area.innerHTML = '';
         tip('');
         say('me', o.t);
@@ -676,7 +758,7 @@
           if (typeof beep === 'function') beep(660, 0.1);
           tip(foundRoot()
             ? '🔎 진짜 원인이 나왔어요! 보고하러 가요.'
-            : '👍 "왜?" 하고 물으니 이유가 나왔어요! 그런데 이게 끝일까요?', 'good');
+            : '👍 핵심을 잘 짚었어요! 방금 들은 말에서 한 번 더 파고들어 볼까요?', 'good');
           later(askStep, 1100);
         }, 600);
       }
@@ -798,7 +880,7 @@
         clearTimers();
         move(`🚶 ${jrName}에게 갔어요`);
         say('jr', sc.open);
-        if (L <= 2) tip(`🎯 <b>"왜?"</b> 하고 끝까지 물어서 진짜 원인을 알아 오세요.`);
+        if (L <= 2) tip(`🎯 방금 들은 말을 잘 읽고, <b>진짜 원인을 파고드는 질문</b>을 골라 보세요! (혼내거나 엉뚱한 "왜?"는 함정이에요)`);
         askStep();
       }
 
@@ -827,7 +909,7 @@
         } else {
           later(() => { move(`🚶 ${jrName}에게 갔어요`); say('jr', sc.open); }, 900);
           later(() => {
-            if (L <= 2) tip(`🎯 <b>"왜?"</b> 하고 끝까지 물어서 진짜 원인을 알아 오세요.`);
+            if (L <= 2) tip(`🎯 방금 들은 말을 잘 읽고, <b>진짜 원인을 파고드는 질문</b>을 골라 보세요! (혼내거나 엉뚱한 "왜?"는 함정이에요)`);
             askStep();
           }, 1700);
         }
@@ -839,11 +921,11 @@
 
     function finish() {
       const score = Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length));
-      const wrong = tally.brush + tally.report;
+      const wrong = tally.brush + tally.trap + tally.report;
       if (currentMember) {
         currentMember.probeLevel = wrong === 0 ? Math.min(MAX_LV, L + 1) : wrong >= LEVEL_DOWN_WRONG ? Math.max(1, L - 1) : L;
         currentMember.probeLog = [...(currentMember.probeLog || []), {
-          ts: new Date().toISOString(), lv: L, brush: tally.brush, report: tally.report, fix: tally.fix, score,
+          ts: new Date().toISOString(), lv: L, brush: tally.brush, trap: tally.trap, report: tally.report, fix: tally.fix, score,
           sec: Math.round((Date.now() - startedAt) / 1000), ids: [pick.i],
         }].slice(-LOG_CAP);
         if (typeof saveMember === 'function') saveMember();
