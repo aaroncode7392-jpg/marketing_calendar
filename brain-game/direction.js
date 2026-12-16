@@ -120,118 +120,252 @@
     return pickOne(pool)();
   }
 
-  // ---------------- 틀렸을 때 상냥하고 자세한 설명 ----------------
-  const HINT = {
-    left: '왼쪽은 화면 왼쪽의 <b style="color:#2563EB">파란색</b> 화살표예요. 내 몸에서 왼팔이 있는 쪽이에요.',
-    right: '오른쪽은 화면 오른쪽의 <b style="color:#EA580C">주황색</b> 화살표예요. 내 몸에서 오른팔이 있는 쪽이에요. (보통 젓가락 드는 손 쪽이에요)',
-    up: '앞은 지금 내가 <b>바라보고 있는 쪽</b>, 눈앞이에요. 화면에서는 위쪽 화살표예요.',
-    down: '뒤는 <b>내 등 뒤쪽</b>이에요. 몸은 그대로 앞을 보고 한 걸음 뒤로 물러나는 거예요. 화면에서는 아래쪽 화살표예요.',
+  // ---------------- 틀렸을 때 상냥하고 자세한 '방향 뜻' 설명 ----------------
+  const MEANING = {
+    left: '<b>왼쪽</b>은 내 몸에서 <b style="color:#2563EB">왼팔이 있는 쪽</b>(심장 쪽 · 시계 차는 손 쪽)을 뜻해요.',
+    right: '<b>오른쪽</b>은 내 몸에서 <b style="color:#EA580C">오른팔이 있는 쪽</b>(밥 먹을 때 숟가락·젓가락 드는 손 쪽)을 뜻해요.',
+    up: '<b>앞</b>은 지금 내 얼굴과 두 눈이 <b style="color:#16A34A">바라보고 있는 정면</b>을 뜻해요. 사거리에서 곧장 직진하는 방향이에요.',
+    down: '<b>뒤</b>는 내 <b style="color:#7C3AED">등과 뒤통수가 있는 쪽</b>을 뜻해요. 몸은 앞을 본 채 뒷걸음질로 한 걸음 물러나는 방향이에요.',
   };
+  function bodyMapHtml(exp, pressed) {
+    const cell = (dir, label) => {
+      const cls = dir === exp ? ' on' : (dir === pressed ? ' bad' : '');
+      return `<div class="dr-bm-c ${dir}${cls}">${label}</div>`;
+    };
+    return `<div class="dr-bm">
+      ${cell('up', '앞<small>눈앞</small>')}
+      ${cell('left', '왼쪽<small>왼손 쪽</small>')}
+      <div class="dr-bm-c mid">🧍<small>나</small></div>
+      ${cell('right', '오른쪽<small>오른손 쪽</small>')}
+      ${cell('down', '뒤<small>등 뒤</small>')}
+    </div>`;
+  }
   function explainHtml(q, idx, pressed, reason) {
     const step = q.steps[idx], seg = step.seg, exp = step.dir;
-    const open = pickOne(['아이고, 괜찮아요! 틀려도 돼요. 같이 천천히 알아볼까요? 😊', '조금 헷갈리셨죠? 누구나 그래요. 천천히 같이 봐요 😊', '괜찮아요, 괜찮아요! 연습하는 거니까 틀려도 하나도 이상하지 않아요 🌷']);
+    const open = pickOne(['아이고, 괜찮아요! 틀려도 돼요. 뜻부터 천천히 같이 알아볼까요? 😊', '조금 헷갈리셨죠? 누구나 그래요. 방향의 뜻을 천천히 같이 봐요 😊', '괜찮아요, 괜찮아요! 방향 감각을 익히는 연습이니까 천천히 이해해 봐요 🌷']);
     const lines = [];
     if (q.steps.length > 1) {
-      lines.push(`이 문제는 <b>${q.steps.length}번</b> 눌러야 하는 문제였어요. 지금은 <b>${idx + 1}번째</b> 차례였어요. 하나씩 차근차근 해요.`);
+      lines.push(`이 문제는 <b>${q.steps.length}번</b> 이어서 움직이는 길이에요. 지금은 <b>${idx + 1}번째</b> 차례였어요.`);
     }
-    lines.push(`안내문은 <b>"${esc(segText(seg).replace(/\s*\d+번/, ''))}"</b>${seg.n > 1 ? ` (${seg.n}번)` : ''}이었어요.`);
     if (seg.kind === 'opposite') {
-      lines.push(`"<b>${NAME[seg.base]}</b>의 <b>반대편</b>"은 ${NAME[seg.base]}의 <b>정반대 쪽</b>이에요.`);
-      lines.push(`서로 반대편인 짝은 이래요: <b>왼쪽 ↔ 오른쪽</b>, <b>앞 ↔ 뒤</b>.`);
-      lines.push(`그래서 ${NAME[seg.base]}의 반대편은 바로 <b>${NAME[exp]}</b>이에요. ${ARROW[exp]}`);
+      lines.push(`<b>"반대편"</b>은 서로 등 돌리고 마주 보는 정반대 짝을 뜻해요.`);
+      lines.push(`<b>왼손 ↔ 오른손</b>이 서로 반대편이고, <b>내 눈앞(앞) ↔ 내 등 뒤(뒤)</b>가 서로 반대편이에요.`);
+      lines.push(`그래서 <b>${NAME[seg.base]}의 반대편</b>은 바로 <b>${NAME[exp]}</b>을 뜻해요.`);
     } else if (seg.kind === 'opposite2') {
-      lines.push(`"반대편의 반대편"은 <b>두 번 뒤집는 거예요.</b> 한 번 뒤집으면 ${NAME[OPP[seg.base]]}이 되고, 한 번 더 뒤집으면 다시 <b>${NAME[exp]}</b>으로 돌아와요. ${ARROW[exp]}`);
+      lines.push(`<b>"반대편의 반대편"</b>은 한 번 뒤집었다가 다시 원래 쪽으로 돌아온다는 뜻이에요.`);
+      lines.push(`${NAME[seg.base]}을 한 번 뒤집으면 ${NAME[OPP[seg.base]]}이고, 한 번 더 뒤집으면 다시 <b>${NAME[exp]}</b>이 돼요.`);
     } else if (seg.kind === 'landmark') {
-      lines.push(`화면에서 초록색 <b>편의점 간판</b>이 <b>${SIDE_NAME[seg.side]}</b>에 보이지요?`);
+      lines.push(`사거리에서 초록색 <b>편의점 간판</b>이 내 몸 기준 <b>${SIDE_NAME[seg.side]}</b> 길에 보이지요?`);
       lines.push(seg.near
-        ? `"편의점이 있는 쪽"은 간판이 보이는 쪽이니까 <b>${NAME[exp]}</b>이에요. ${ARROW[exp]}`
-        : `"편의점 반대쪽"은 간판이 없는 쪽이니까 <b>${NAME[exp]}</b>이에요. ${ARROW[exp]}`);
+        ? `<b>"편의점이 있는 쪽"</b>은 간판이 보이는 방향이니까 <b>${NAME[exp]}</b>으로 돌아서 가는 뜻이에요.`
+        : `<b>"편의점 반대쪽"</b>은 간판이 없는 정반대 방향이니까 <b>${NAME[exp]}</b>으로 돌아서 가는 뜻이에요.`);
     } else {
-      lines.push(`"${GO[exp]} 가세요"는 <b>${NAME[exp]}</b> 화살표를 누르라는 말이에요. ${ARROW[exp]}`);
+      lines.push(`안내문은 <b>"${GO[exp]} 가세요"</b>였어요.`);
     }
-    lines.push(HINT[exp]);
+    lines.push(MEANING[exp]);
     if (reason === 'timeout') {
-      lines.push('⏰ 시간이 다 되었어요. 하지만 괜찮아요! 천천히 읽고 눌러도 돼요. 급하지 않아요.');
+      lines.push('⏰ 시간이 조금 부족했어요. 천천히 방향을 떠올려 보고 다시 해 봐요.');
     } else if (pressed === OPP[exp]) {
-      lines.push(`방금은 <b>${eulReul(NAME[pressed])}</b> 누르셨어요. 정반대 쪽을 누르신 거예요. 반대 방향은 누구나 제일 많이 헷갈려요. 정말 괜찮아요!`);
+      lines.push(`방금은 <b>${eulReul(NAME[pressed])}</b> 고르셨어요. 딱 정반대 방향이었어요! 왼손·오른손(또는 앞·뒤)이 헷갈릴 때가 제일 많으니 정말 괜찮아요.`);
     } else if (pressed) {
-      lines.push(`방금은 <b>${eulReul(NAME[pressed])}</b> 누르셨어요. 정답은 <b>${NAME[exp]}</b>이었어요.`);
+      lines.push(`방금은 <b>${NAME[pressed]}</b> 방향을 고르셨는데, 이 뜻은 <b>${NAME[exp]}</b> 방향이에요.`);
     }
-    return `<div class="dr-ex-open">${open}</div>${lines.map(l => `<div class="dr-ex-line">${l}</div>`).join('')}<div class="dr-ex-close">이제 다음 문제는 꼭 할 수 있어요! 💪</div>`;
+    return `<div class="dr-ex-open">${open}</div>${bodyMapHtml(exp, pressed)}${lines.map(l => `<div class="dr-ex-line">${l}</div>`).join('')}<div class="dr-ex-close">방향 뜻이 조금 더 또렷해지셨죠? 다음 문제도 같이 해봐요! 💪</div>`;
   }
 
-  // ---------------- 1인칭 길 그리기 (가짜 3D) ----------------
+  // ---------------- 1인칭 3D 사거리(4-way intersection) 렌더러 ----------------
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  const lerp = (a, b, t) => a + (b - a) * t;
-  function drawScene(cv, storeSide, seed) {
+  function drawScene(cv, storeSide, seed, camOpt) {
     const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, R = mulberry(seed || 7);
-    const vx = W / 2, vy = H * 0.44;
-    const wallFarX = 28, wallNearTop = -26, wallFarTop = vy - 36, wallNearBot = H * 0.8, wallFarBot = vy + 6;
-    // 하늘
-    let g = ctx.createLinearGradient(0, 0, 0, vy); g.addColorStop(0, '#7DB9FF'); g.addColorStop(1, '#E6F3FF');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, vy + 2);
-    ctx.fillStyle = 'rgba(255,255,255,.9)';
-    [[W * .18, 34, 26], [W * .74, 24, 20], [W * .5, 50, 18]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.arc(x + r * .9, y + 4, r * .8, 0, 7); ctx.arc(x - r * .9, y + 5, r * .7, 0, 7); ctx.fill(); });
-    // 땅
-    g = ctx.createLinearGradient(0, vy, 0, H); g.addColorStop(0, '#9CA3AF'); g.addColorStop(1, '#6B7280');
-    ctx.fillStyle = g; ctx.fillRect(0, vy, W, H - vy);
-    // 인도
-    ctx.fillStyle = '#D6CDBB';
-    ctx.beginPath(); ctx.moveTo(0, wallNearBot); ctx.lineTo(vx - wallFarX, wallFarBot); ctx.lineTo(vx - 8, vy); ctx.lineTo(-50, H); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(W, wallNearBot); ctx.lineTo(vx + wallFarX, wallFarBot); ctx.lineTo(vx + 8, vy); ctx.lineTo(W + 50, H); ctx.fill();
-    // 도로 중앙선
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    for (let i = 0; i < 6; i++) {
-      const t0 = Math.pow(i / 6, 1.8), t1 = Math.pow((i + .5) / 6, 1.8);
-      const y0 = lerp(vy, H, t0), y1 = lerp(vy, H, t1), w0 = lerp(1, 7, t0), w1 = lerp(1, 7, t1);
-      ctx.beginPath(); ctx.moveTo(vx - w0 / 2, y0); ctx.lineTo(vx + w0 / 2, y0); ctx.lineTo(vx + w1 / 2, y1); ctx.lineTo(vx - w1 / 2, y1); ctx.fill();
-    }
-    // 저 멀리 건물들
-    const farCols = ['#E9D5FF', '#FDE68A', '#BAE6FD', '#FBCFE8'];
-    for (let i = 0; i < 4; i++) { ctx.fillStyle = farCols[i]; const h = 14 + R() * 22; ctx.fillRect(vx - 38 + i * 19, vy + 6 - h, 17, h); }
-    // 정면 편의점
-    if (storeSide === 'up') {
-      ctx.fillStyle = '#F8FAFC'; ctx.fillRect(vx - 34, vy - 26, 68, 32);
-      ctx.fillStyle = '#16A34A'; ctx.fillRect(vx - 34, vy - 32, 68, 11);
-      ctx.fillStyle = '#fff'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('편의점', vx, vy - 26);
-      ctx.fillStyle = '#BFE3FF'; ctx.fillRect(vx - 28, vy - 17, 26, 17); ctx.fillRect(vx + 4, vy - 17, 24, 17);
-      ctx.fillStyle = '#FDE047'; ctx.fillRect(vx - 2, vy - 15, 4, 15);
-    }
-    const wallCols = ['#F6D8AE', '#C9D5FF', '#F9C9E0', '#BDEFCB', '#FCE49A'];
-    function wall(side) {
-      const sgn = side === 'left' ? -1 : 1, nearX = side === 'left' ? 0 : W, farX = vx + sgn * wallFarX;
-      const topAt = tt => lerp(wallNearTop, wallFarTop, tt), botAt = tt => lerp(wallNearBot, wallFarBot, tt);
-      const xAt = tt => lerp(nearX, farX, tt), ease = t => 1 - Math.pow(1 - t, 1.7);
-      const col = wallCols[Math.floor(R() * wallCols.length)];
-      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(nearX, topAt(0)); ctx.lineTo(farX, topAt(1)); ctx.lineTo(farX, botAt(1)); ctx.lineTo(nearX, botAt(0)); ctx.fill();
-      g = ctx.createLinearGradient(nearX, 0, farX, 0); g.addColorStop(0, 'rgba(0,0,0,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(nearX, topAt(0)); ctx.lineTo(farX, topAt(1)); ctx.lineTo(farX, botAt(1)); ctx.lineTo(nearX, botAt(0)); ctx.fill();
-      const quad = (t0, t1, f0, f1, fill) => {
-        const a = ease(t0), b = ease(t1), x0 = xAt(a), x1 = xAt(b);
-        const y = (tt, f) => topAt(tt) + (botAt(tt) - topAt(tt)) * f;
-        ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x0, y(a, f0)); ctx.lineTo(x1, y(b, f0)); ctx.lineTo(x1, y(b, f1)); ctx.lineTo(x0, y(a, f1)); ctx.fill();
-        return { x0, x1, ya0: y(a, f0), yb0: y(b, f0), yb1: y(b, f1), ya1: y(a, f1) };
+    const cam = Object.assign({ x: 0, y: 1.75, z: 0, yaw: 0 }, camOpt || {});
+    const fov = W * 0.72, cx = W * 0.5, cy = H * 0.45;
+    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+    const NEAR = 0.45;
+
+    function toCam(wx, wy, wz) {
+      const dx = wx - cam.x, dy = wy - cam.y, dz = wz - cam.z;
+      return {
+        x: dx * cosY - dz * sinY,
+        y: dy,
+        z: dx * sinY + dz * cosY,
       };
-      if (storeSide === side) {
-        quad(0.22, 0.86, 0.50, 0.96, '#FFF7C2');             // 환한 유리 진열창
-        quad(0.22, 0.86, 0.50, 0.58, 'rgba(0,0,0,.08)');
-        quad(0.34, 0.50, 0.62, 0.96, 'rgba(147,197,253,.75)'); // 문
-        const s = quad(0.16, 0.92, 0.16, 0.46, '#16A34A');   // 간판
-        ctx.save();
-        const w = s.x1 - s.x0, hh = s.ya1 - s.ya0, slope = (s.yb0 - s.ya0) / (s.x1 - s.x0);
-        ctx.translate(s.x0, s.ya0); ctx.transform(1, slope, 0, 1, 0, 0);
-        const F = hh * 0.62; ctx.font = `900 ${F}px sans-serif`; const tw = ctx.measureText('편의점').width;
-        ctx.scale(Math.min(1, w * 0.9 / tw), 1); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('편의점', (w / Math.min(1, w * 0.9 / tw)) / 2, hh / 2);
-        ctx.restore();
+    }
+    function clipPoly(pts) {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        const aIn = a.z >= NEAR, bIn = b.z >= NEAR;
+        if (aIn && bIn) out.push(b);
+        else if (aIn && !bIn) {
+          const t = (NEAR - a.z) / (b.z - a.z);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR });
+        } else if (!aIn && bIn) {
+          const t = (NEAR - a.z) / (b.z - a.z);
+          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR });
+          out.push(b);
+        }
+      }
+      return out;
+    }
+    function proj(p) { return [cx + (p.x / p.z) * fov, cy - (p.y / p.z) * fov]; }
+    function drawPoly3D(worldPts, fill, stroke) {
+      const cp = clipPoly(worldPts.map(([x, y, z]) => toCam(x, y, z)));
+      if (cp.length < 3) return null;
+      const sp = cp.map(proj);
+      ctx.beginPath();
+      ctx.moveTo(sp[0][0], sp[0][1]);
+      for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+      return sp;
+    }
+
+    // 1) 하늘 & 구름 (카메라 회전에 맞춰 구름이 좌우로 자연스럽게 이동!)
+    let g = ctx.createLinearGradient(0, 0, 0, cy + 4);
+    g.addColorStop(0, '#60A5FA'); g.addColorStop(1, '#E0F2FE');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, cy + 4);
+    const cloudShift = -cam.yaw * (W * 0.55);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    for (let k = -1; k <= 1; k++) {
+      [[W * .18, 34, 22], [W * .54, 46, 17], [W * .82, 26, 20]].forEach(([bx, by, r]) => {
+        const x = bx + cloudShift + k * W;
+        if (x < -80 || x > W + 80) return;
+        ctx.beginPath();
+        ctx.arc(x, by, r, 0, 7); ctx.arc(x + r * .85, by + 3, r * .78, 0, 7); ctx.arc(x - r * .85, by + 4, r * .68, 0, 7);
+        ctx.fill();
+      });
+    }
+
+    // 2) 바닥 기본 (인도 색) + 4거리(십자 아스팔트 도로)
+    const gg = ctx.createLinearGradient(0, cy, 0, H);
+    gg.addColorStop(0, '#D6CEBF'); gg.addColorStop(1, '#C5BAA7');
+    ctx.fillStyle = gg; ctx.fillRect(0, cy, W, H - cy);
+
+    const IZ = 7.4, RW = 3.1; // 사거리 중심 z=7.4, 도로 반폭 3.1 (폭 6.2)
+    // 남북 도로 (앞·뒤)
+    drawPoly3D([[-RW, 0, -22], [RW, 0, -22], [RW, 0, 44], [-RW, 0, 44]], '#64748B');
+    // 동서 도로 (왼쪽·오른쪽 갈림길!)
+    drawPoly3D([[-44, 0, IZ - RW], [44, 0, IZ - RW], [44, 0, IZ + RW], [-44, 0, IZ + RW]], '#64748B');
+    // 사거리 교차로 중앙 아스팔트 약간 밝게
+    drawPoly3D([[-RW, 0.005, IZ - RW], [RW, 0.005, IZ - RW], [RW, 0.005, IZ + RW], [-RW, 0.005, IZ + RW]], '#6E7E94');
+
+    // 도로 가장자리 흰 실선 & 중앙 점선
+    for (let z = -12; z <= 36; z += 3.2) {
+      if (z > IZ - RW - 1.4 && z < IZ + RW + 0.6) continue;
+      drawPoly3D([[-0.12, 0.01, z], [0.12, 0.01, z], [0.12, 0.01, z + 1.6], [-0.12, 0.01, z + 1.6]], 'rgba(255,255,255,.88)');
+    }
+    for (let x = -34; x <= 34; x += 3.2) {
+      if (x > -RW - 1.4 && x < RW + 0.6) continue;
+      drawPoly3D([[x, 0.01, IZ - 0.12], [x + 1.6, 0.01, IZ - 0.12], [x + 1.6, 0.01, IZ + 0.12], [x, 0.01, IZ + 0.12]], 'rgba(255,255,255,.88)');
+    }
+    // 횡단보도 (4방향 사거리 표시!)
+    for (let i = -2; i <= 2; i++) {
+      const s = i * 1.05;
+      // 정면 횡단보도 & 가까운 횡단보도
+      drawPoly3D([[s - 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 1.45], [s - 0.3, 0.012, IZ + RW + 1.45]], 'rgba(255,255,255,.9)');
+      drawPoly3D([[s - 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 0.25], [s - 0.3, 0.012, IZ - RW - 0.25]], 'rgba(255,255,255,.82)');
+      // 왼쪽 & 오른쪽 갈림길 횡단보도
+      drawPoly3D([[-RW - 1.45, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s + 0.3], [-RW - 1.45, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.9)');
+      drawPoly3D([[RW + 0.25, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s + 0.3], [RW + 0.25, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.9)');
+    }
+
+    // 3) 4거리 주변 3D 건물 목록 (가까운 4개 모퉁이 + 각 갈림길 안쪽 건물들)
+    const palette = ['#FDE68A', '#FED7AA', '#FECDD3', '#DDD6FE', '#BAE6FD', '#BBF7D0'];
+    const shopNames = ['빵집', '약국', '카페', '꽃집', '마트', '서점'];
+    const pickCol = () => palette[Math.floor(R() * palette.length)];
+    const pickShop = () => shopNames[Math.floor(R() * shopNames.length)];
+
+    const buildings = [
+      // 가까운 왼쪽·오른쪽 모퉁이 (사거리 입구 양옆)
+      { x0: -10.5, x1: -4.4, z0: -3.5, z1: 3.1, h: 5.4, col: pickCol(), sign: pickShop(), signFace: 'E' },
+      { x0: 4.4, x1: 10.5, z0: -3.5, z1: 3.1, h: 5.2, col: pickCol(), sign: pickShop(), signFace: 'W' },
+      // 사거리 건너편 왼쪽·오른쪽 모퉁이
+      { x0: -10.5, x1: -4.4, z0: 11.7, z1: 18.2, h: 6.0, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '편의점' : pickShop(), signFace: 'S' },
+      { x0: 4.4, x1: 10.5, z0: 11.7, z1: 18.2, h: 5.8, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '편의점' : pickShop(), signFace: 'S' },
+      // 정면 길 안쪽 (직진 방향)
+      { x0: -9.8, x1: -4.4, z0: 20.5, z1: 27.5, h: 6.4, col: pickCol() },
+      { x0: 4.4, x1: 9.8, z0: 20.5, z1: 27.5, h: 6.2, col: pickCol() },
+      // 정면 끝 (storeSide === 'up' 이면 정면 편의점!)
+      { x0: -3.6, x1: 3.6, z0: 29.0, z1: 34.5, h: 5.2, col: storeSide === 'up' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'up', sign: storeSide === 'up' ? '편의점' : '동네회관', signFace: 'S' },
+      // 왼쪽 갈림길 안쪽 건물들 (왼쪽으로 회전하면 정면에 펼쳐짐!)
+      { x0: -19.5, x1: -12.2, z0: 11.7, z1: 17.5, h: 5.6, col: pickCol(), sign: pickShop(), signFace: 'S' },
+      { x0: -19.5, x1: -12.2, z0: -2.2, z1: 3.1, h: 5.0, col: pickCol() },
+      { x0: -29.0, x1: -23.0, z0: 4.2, z1: 10.6, h: 5.4, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '편의점' : '공원입구', signFace: 'E' },
+      // 오른쪽 갈림길 안쪽 건물들 (오른쪽으로 회전하면 정면에 펼쳐짐!)
+      { x0: 12.2, x1: 19.5, z0: 11.7, z1: 17.5, h: 5.6, col: pickCol(), sign: pickShop(), signFace: 'S' },
+      { x0: 12.2, x1: 19.5, z0: -2.2, z1: 3.1, h: 5.0, col: pickCol() },
+      { x0: 23.0, x1: 29.0, z0: 4.2, z1: 10.6, h: 5.4, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '편의점' : '공원입구', signFace: 'W' },
+    ];
+
+    // 화가 알고리즘: 카메라에서 먼 건물부터 그리기
+    buildings.forEach((b) => {
+      const mx = (b.x0 + b.x1) * 0.5, mz = (b.z0 + b.z1) * 0.5;
+      b._dist = Math.hypot(mx - cam.x, mz - cam.z);
+    });
+    buildings.sort((a, b) => b._dist - a._dist);
+
+    function drawFaceText(pts3D, label, bg, fg) {
+      const sp = drawPoly3D(pts3D, bg);
+      if (!sp || sp.length < 4) return;
+      const xs = sp.map(p => p[0]), ys = sp.map(p => p[1]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const bw = maxX - minX, bh = maxY - minY;
+      if (bw < 18 || bh < 8) return;
+      const fs = Math.max(9, Math.min(20, Math.min(bh * 0.68, bw / Math.max(2, label.length) * 0.9)));
+      ctx.save();
+      ctx.fillStyle = fg || '#FFFFFF';
+      ctx.font = `900 ${fs.toFixed(1)}px 'Jua', sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, (minX + maxX) * 0.5, (minY + maxY) * 0.5);
+      ctx.restore();
+    }
+
+    function drawBuildingFace(b, face, shade) {
+      const { x0, x1, z0, z1, h } = b;
+      let pts;
+      if (face === 'S') pts = [[x0, 0, z0], [x1, 0, z0], [x1, h, z0], [x0, h, z0]];
+      else if (face === 'N') pts = [[x1, 0, z1], [x0, 0, z1], [x0, h, z1], [x1, h, z1]];
+      else if (face === 'W') pts = [[x0, 0, z1], [x0, 0, z0], [x0, h, z0], [x0, h, z1]];
+      else pts = [[x1, 0, z0], [x1, 0, z1], [x1, h, z1], [x1, h, z0]];
+
+      const sp = drawPoly3D(pts, b.col, 'rgba(15,23,42,.12)');
+      if (!sp) return;
+      if (shade > 0) drawPoly3D(pts, `rgba(15,23,42,${shade})`);
+
+      const lerp3 = (pA, pB, u) => [pA[0] + (pB[0] - pA[0]) * u, pA[1] + (pB[1] - pA[1]) * u, pA[2] + (pB[2] - pA[2]) * u];
+      const subQuad = (u0, u1, v0, v1) => {
+        const b0 = lerp3(pts[0], pts[1], u0), b1 = lerp3(pts[0], pts[1], u1);
+        const t0 = [b0[0], h * v0, b0[2]], t1 = [b1[0], h * v0, b1[2]];
+        const t2 = [b1[0], h * v1, b1[2]], t3 = [b0[0], h * v1, b0[2]];
+        return [t0, t1, t2, t3];
+      };
+
+      const showSign = b.sign && (b.signFace === face || b.isStore);
+      if (b.isStore && showSign) {
+        // 초록 편의점 간판 + 밝은 유리창 + 문
+        drawPoly3D(subQuad(0.08, 0.92, 0.02, 0.48), '#FEF9C3', 'rgba(15,23,42,.12)');
+        drawPoly3D(subQuad(0.38, 0.62, 0.02, 0.42), '#93C5FD', 'rgba(15,23,42,.18)');
+        drawFaceText(subQuad(0.04, 0.96, 0.50, 0.72), '편의점', '#16A34A', '#FFFFFF');
+        drawPoly3D(subQuad(0.04, 0.96, 0.72, 0.77), '#F97316');
       } else {
-        for (let i = 0; i < 5; i++) {
-          const t0 = i / 5 + 0.05;
-          quad(t0, t0 + 0.11, 0.18, 0.42, '#9FD3FF'); quad(t0, t0 + 0.11, 0.56, 0.80, '#9FD3FF');
+        // 일반 동네 건물 창문 + 1층 간판
+        if (showSign) drawFaceText(subQuad(0.14, 0.86, 0.34, 0.50), b.sign, '#334155', '#FFFFFF');
+        for (let col = 0; col < 3; col++) {
+          const u0 = 0.12 + col * 0.28, u1 = u0 + 0.18;
+          drawPoly3D(subQuad(u0, u1, 0.62, 0.82), '#93C5FD');
+          if (!showSign) drawPoly3D(subQuad(u0, u1, 0.24, 0.44), '#BAE6FD');
         }
       }
     }
-    wall('left'); wall('right');
+
+    buildings.forEach((b) => {
+      // 카메라 위치 기준으로 보이는 벽면만 렌더링 (back-face culling)
+      if (cam.z < b.z0) drawBuildingFace(b, 'S', 0.0);
+      if (cam.z > b.z1) drawBuildingFace(b, 'N', 0.08);
+      if (cam.x < b.x0) drawBuildingFace(b, 'W', 0.12);
+      if (cam.x > b.x1) drawBuildingFace(b, 'E', 0.12);
+    });
   }
 
   // ---------------- 화면 ----------------
@@ -272,6 +406,12 @@
       .dr-ex-open{font-family:'Jua';font-size:19px;color:#9F1239;margin-bottom:8px;}
       .dr-ex-line{font-size:18px;line-height:1.55;color:#191F28;margin:6px 0;word-break:keep-all;}
       .dr-ex-close{font-family:'Jua';font-size:18px;color:#166534;margin-top:10px;}
+      .dr-bm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:250px;margin:8px auto 10px;}
+      .dr-bm-c{border-radius:12px;padding:7px 4px;text-align:center;font-family:'Jua';font-size:14px;background:#FFFFFF;border:2px solid #E2E8F0;color:#64748B;line-height:1.2;}
+      .dr-bm-c small{display:block;font-size:11px;font-family:'Pretendard',sans-serif;font-weight:700;margin-top:1px;}
+      .dr-bm-c.up{grid-column:2;grid-row:1;} .dr-bm-c.left{grid-column:1;grid-row:2;} .dr-bm-c.mid{grid-column:2;grid-row:2;background:#F8FAFC;color:#0F172A;} .dr-bm-c.right{grid-column:3;grid-row:2;} .dr-bm-c.down{grid-column:2;grid-row:3;}
+      .dr-bm-c.on{background:#DCFCE7;border-color:#16A34A;color:#166534;box-shadow:0 3px 8px rgba(22,163,74,.2);}
+      .dr-bm-c.bad{background:#FEE2E2;border-color:#EF4444;color:#991B1B;border-style:dashed;}
       .dr-intro{margin-top:10px;background:#F0F9FF;border:3px solid #7DD3FC;border-radius:18px;padding:16px;text-align:left;font-size:19px;line-height:1.6;color:#0C4A6E;}
       .dr-intro b.l{color:#2563EB}.dr-intro b.r{color:#EA580C}
     `;
@@ -297,7 +437,7 @@
           </div>
           <div class="dr-view" id="drView">
             <canvas class="dr-cv" id="drCv" width="360" height="250"></canvas>
-            <div class="dr-edge l${hideEdgeLabels ? ' off' : ''}">왼쪽</div><div class="dr-edge r${hideEdgeLabels ? ' off' : ''}">오른쪽</div>
+            <div class="dr-edge l${hideEdgeLabels ? ' off' : ''}"></div><div class="dr-edge r${hideEdgeLabels ? ' off' : ''}"></div>
             <div class="dr-foot" id="drFoot">👣</div>
             <div class="dr-ov" id="drOv"></div>
           </div>
@@ -398,14 +538,48 @@
       body.querySelector('#drRetry').addEventListener('click', () => ask(true));
     }
 
-    async function animate(dir, ms = 480) {
-      const tf = { up: 'scale(1.38) translateY(10px)', down: 'scale(.78)', left: 'translateX(24%) scale(1.06)', right: 'translateX(-24%) scale(1.06)' }[dir];
-      footEl.style.transition = 'none'; footEl.style.opacity = '1';
-      cv.style.transition = `transform ${ms}ms cubic-bezier(.4,.1,.3,1), opacity ${ms}ms ease`;
-      cv.style.transform = tf; cv.style.opacity = '.55';
-      await wait(ms);
-      footEl.style.transition = 'opacity .3s ease'; footEl.style.opacity = '0';
-      cv.style.transition = 'none'; cv.style.transform = 'none'; cv.style.opacity = '1';
+    function animate(dir, ms = 640) {
+      return new Promise((resolve) => {
+        const t0 = performance.now();
+        const side = (q && q.storeSide) || 'up';
+        footEl.style.transition = 'none'; footEl.style.opacity = '1';
+        const stepFrame = (now) => {
+          const p = Math.min(1, (now - t0) / ms);
+          const e = 1 - Math.pow(1 - p, 3); // cubic ease-out
+          const bob = Math.sin(p * Math.PI * 2) * 0.08;
+          let x = 0, z = 0, yaw = 0;
+          if (dir === 'up') {
+            z = 5.4 * e;
+          } else if (dir === 'down') {
+            z = -3.0 * e;
+          } else if (dir === 'left') {
+            // 사거리 중심으로 살짝 들어가면서 왼쪽(-90°)으로 시선 회전 + 좌회전 진입!
+            const turn = Math.min(1, p / 0.72);
+            const te = 1 - Math.pow(1 - turn, 3);
+            yaw = -(Math.PI * 0.5) * te;
+            z = 6.2 * Math.sin(e * Math.PI * 0.5);
+            x = -3.8 * Math.max(0, (p - 0.25) / 0.75);
+          } else if (dir === 'right') {
+            // 사거리 중심으로 살짝 들어가면서 오른쪽(+90°)으로 시선 회전 + 우회전 진입!
+            const turn = Math.min(1, p / 0.72);
+            const te = 1 - Math.pow(1 - turn, 3);
+            yaw = (Math.PI * 0.5) * te;
+            z = 6.2 * Math.sin(e * Math.PI * 0.5);
+            x = 3.8 * Math.max(0, (p - 0.25) / 0.75);
+          }
+          drawScene(cv, side, sceneSeed, { x, y: 1.75 + bob, z, yaw });
+          if (p < 1) {
+            requestAnimationFrame(stepFrame);
+          } else {
+            footEl.style.transition = 'opacity .25s ease'; footEl.style.opacity = '0';
+            setTimeout(() => {
+              drawScene(cv, side, sceneSeed, { x: 0, y: 1.75, z: 0, yaw: 0 });
+              resolve();
+            }, 120);
+          }
+        };
+        requestAnimationFrame(stepFrame);
+      });
     }
     function flash(text) { ovEl.textContent = text; ovEl.classList.remove('show'); void ovEl.offsetWidth; ovEl.classList.add('show'); }
 
