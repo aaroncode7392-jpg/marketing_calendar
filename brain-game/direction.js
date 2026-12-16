@@ -261,8 +261,7 @@
       .dr-timer{height:9px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin:8px 4px 0;}
       .dr-timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22C55E,#F59E0B,#EF4444);transform-origin:left center;}
       .dr-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px auto 4px;max-width:340px;}
-      .dr-k{height:84px;border:0;border-radius:20px;font-size:40px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .12s ease,box-shadow .12s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px;font-family:'Jua';}
-      .dr-k small{font-size:15px;font-family:'Jua';}
+      .dr-k{height:84px;border:0;border-radius:20px;font-size:44px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .12s ease,box-shadow .12s ease;display:flex;align-items:center;justify-content:center;line-height:1;}
       .dr-k:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
       .dr-k.up{background:#16A34A;grid-column:2;grid-row:1;} .dr-k.left{background:#2563EB;grid-column:1;grid-row:2;}
       .dr-k.right{background:#EA580C;grid-column:3;grid-row:2;} .dr-k.down{background:#7C3AED;grid-column:2;grid-row:3;}
@@ -335,11 +334,11 @@
 
     function padHtml() {
       return `<div class="dr-pad">
-        <button type="button" class="dr-k up" data-d="up">⬆️<small>앞</small></button>
-        <button type="button" class="dr-k left" data-d="left">⬅️<small>왼쪽</small></button>
+        <button type="button" class="dr-k up" data-d="up" aria-label="앞">⬆️</button>
+        <button type="button" class="dr-k left" data-d="left" aria-label="왼쪽">⬅️</button>
         <div class="dr-mid">🧍</div>
-        <button type="button" class="dr-k right" data-d="right">➡️<small>오른쪽</small></button>
-        <button type="button" class="dr-k down" data-d="down">⬇️<small>뒤</small></button>
+        <button type="button" class="dr-k right" data-d="right" aria-label="오른쪽">➡️</button>
+        <button type="button" class="dr-k down" data-d="down" aria-label="뒤">⬇️</button>
       </div>`;
     }
 
