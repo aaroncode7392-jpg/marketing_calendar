@@ -125,7 +125,7 @@
     left: '<b>왼쪽</b>은 내 몸에서 <b style="color:#2563EB">왼팔이 있는 쪽</b>(심장 쪽 · 시계 차는 손 쪽)을 뜻해요.',
     right: '<b>오른쪽</b>은 내 몸에서 <b style="color:#EA580C">오른팔이 있는 쪽</b>(밥 먹을 때 숟가락·젓가락 드는 손 쪽)을 뜻해요.',
     up: '<b>앞</b>은 지금 내 얼굴과 두 눈이 <b style="color:#16A34A">바라보고 있는 정면</b>을 뜻해요. 사거리에서 곧장 직진하는 방향이에요.',
-    down: '<b>뒤</b>는 내 <b style="color:#7C3AED">등과 뒤통수가 있는 쪽</b>을 뜻해요. 몸은 앞을 본 채 뒷걸음질로 한 걸음 물러나는 방향이에요.',
+    down: '<b>뒤</b>는 내 <b style="color:#7C3AED">등과 뒤통수가 있는 쪽</b>을 뜻해요. 몸을 뒤로 돌아서 내 등 뒤쪽 길로 걸어가는 방향이에요.',
   };
   function bodyMapHtml(exp, pressed) {
     const cell = (dir, label) => {
@@ -234,9 +234,9 @@
     sunG.addColorStop(1, 'rgba(254,240,138,0)');
     ctx.fillStyle = sunG; ctx.fillRect(0, 0, W, cy + 4);
 
-    // 뭉게구름
+    // 뭉게구름 (360° 전방위 회전 대응)
     const cloudShift = -cam.yaw * (W * 0.55);
-    for (let k = -1; k <= 1; k++) {
+    for (let k = -2; k <= 2; k++) {
       [[W * .16, 36, 22], [W * .50, 44, 18], [W * .84, 28, 21]].forEach(([bx, by, r]) => {
         const x = bx + cloudShift + k * W;
         if (x < -90 || x > W + 90) return;
@@ -249,9 +249,9 @@
       });
     }
 
-    // 여의도 원경 스카이라인 (63빌딩 황금빛 타워 + IFC/파크원 유리 마천루)
+    // 여의도 원경 스카이라인 (63빌딩 황금빛 타워 + IFC/파크원 유리 마천루, 360° 회전 대응)
     const skyShift = -cam.yaw * (W * 0.48);
-    for (let k = -1; k <= 1; k++) {
+    for (let k = -2; k <= 2; k++) {
       const ox = skyShift + k * W;
       const towers = [
         [24, 34, 22, '#93C5FD'], [52, 52, 24, '#7DD3FC'], [82, 42, 18, '#A5B4FC'],
@@ -287,15 +287,15 @@
     ctx.fillStyle = gg; ctx.fillRect(0, cy, W, H - cy);
 
     const IZ = 7.4, RW = 3.1; // 사거리 중심 z=7.4, 도로 반폭 3.1 (폭 6.2)
-    // 남북 도로 (앞·뒤)
-    drawPoly3D([[-RW, 0, -22], [RW, 0, -22], [RW, 0, 44], [-RW, 0, 44]], '#526071');
+    // 남북 도로 (앞·뒤 전체 길게 연결)
+    drawPoly3D([[-RW, 0, -40], [RW, 0, -40], [RW, 0, 44], [-RW, 0, 44]], '#526071');
     // 동서 도로 (왼쪽·오른쪽 갈림길!)
     drawPoly3D([[-44, 0, IZ - RW], [44, 0, IZ - RW], [44, 0, IZ + RW], [-44, 0, IZ + RW]], '#526071');
     // 사거리 교차로 중앙 아스팔트 + 연석 테두리
     drawPoly3D([[-RW, 0.005, IZ - RW], [RW, 0.005, IZ - RW], [RW, 0.005, IZ + RW], [-RW, 0.005, IZ + RW]], '#5D6C7F');
 
-    // 도로 중앙 노란/흰 점선 (여의도 대로 느낌)
-    for (let z = -12; z <= 36; z += 3.2) {
+    // 도로 중앙 노란 점선 (앞·뒤·좌·우 모두 이어짐)
+    for (let z = -34; z <= 36; z += 3.2) {
       if (z > IZ - RW - 1.4 && z < IZ + RW + 0.6) continue;
       drawPoly3D([[-0.11, 0.01, z], [0.11, 0.01, z], [0.11, 0.01, z + 1.6], [-0.11, 0.01, z + 1.6]], '#FDE047');
     }
@@ -338,15 +338,23 @@
       { x0: 12.8, x1: 20.2, z0: 11.9, z1: 17.8, h: 7.2, col: pickCol(), sign: pickShop(), signFace: 'S' },
       { x0: 12.8, x1: 20.2, z0: -2.4, z1: 2.9, h: 6.4, col: pickCol() },
       { x0: 22.5, x1: 28.5, z0: 4.2, z1: 10.6, h: 5.6, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '24시 편의점' : '여의도공원', signFace: 'W' },
+      // 뒤쪽(남쪽) 여의도 거리 건물들 (뒤로 180° 돌아서면 눈앞에 펼쳐짐!)
+      { x0: -11.2, x1: -4.9, z0: -13.0, z1: -6.2, h: 6.8, col: pickCol(), sign: pickShop(), signFace: 'E' },
+      { x0: 4.9, x1: 11.2, z0: -13.0, z1: -6.2, h: 6.6, col: pickCol(), sign: pickShop(), signFace: 'W' },
+      { x0: -10.6, x1: -4.9, z0: -22.5, z1: -15.5, h: 8.0, col: pickCol() },
+      { x0: 4.9, x1: 10.6, z0: -22.5, z1: -15.5, h: 7.8, col: pickCol() },
+      { x0: -4.2, x1: 4.2, z0: -30.5, z1: -25.0, h: 5.8, col: '#F0F9FF', sign: '여의도역', signFace: 'N' },
     ];
 
-    // 여름 여의도 가로수(풍성한 초록 플라타너스 나무들) 위치
+    // 여름 여의도 가로수(풍성한 초록 플라타너스 나무들 — 앞·뒤·좌·우 사방 배치)
     const trees = [
       { x: -4.1, z: 3.4 }, { x: 4.1, z: 3.4 },
       { x: -4.1, z: 11.4 }, { x: 4.1, z: 11.4 },
       { x: -4.1, z: 19.6 }, { x: 4.1, z: 19.6 },
       { x: -12.0, z: 11.4 }, { x: -12.0, z: 3.4 },
       { x: 12.0, z: 11.4 }, { x: 12.0, z: 3.4 },
+      { x: -4.1, z: -5.2 }, { x: 4.1, z: -5.2 },
+      { x: -4.1, z: -14.2 }, { x: 4.1, z: -14.2 },
     ];
 
     // 화가 알고리즘: 건물 + 가로수를 함께 거리순 정렬해서 자연스럽게 겹치기
@@ -647,20 +655,27 @@
       body.querySelector('#drRetry').addEventListener('click', () => ask(true));
     }
 
-    function animate(dir, ms = 640) {
+    function animate(dir, ms = 680) {
       return new Promise((resolve) => {
+        const dur = dir === 'down' ? Math.max(ms, 860) : ms;
         const t0 = performance.now();
         const side = (q && q.storeSide) || 'up';
         footEl.style.transition = 'none'; footEl.style.opacity = '1';
         const stepFrame = (now) => {
-          const p = Math.min(1, (now - t0) / ms);
+          const p = Math.min(1, (now - t0) / dur);
           const e = 1 - Math.pow(1 - p, 3); // cubic ease-out
           const bob = Math.sin(p * Math.PI * 2) * 0.08;
           let x = 0, z = 0, yaw = 0;
           if (dir === 'up') {
             z = 5.4 * e;
           } else if (dir === 'down') {
-            z = -3.0 * e;
+            // 몸을 뒤로 180° 완전히 돌아서 뒤쪽 여의도 거리를 바라보며 걸어감!
+            const turnP = Math.min(1, p / 0.65);
+            const te = turnP < 0.5 ? 2 * turnP * turnP : 1 - Math.pow(-2 * turnP + 2, 2) / 2;
+            yaw = Math.PI * te;
+            const walkP = Math.max(0, (p - 0.50) / 0.50);
+            const we = 1 - Math.pow(1 - walkP, 3);
+            z = -6.2 * we;
           } else if (dir === 'left') {
             // 사거리 중심으로 살짝 들어가면서 왼쪽(-90°)으로 시선 회전 + 좌회전 진입!
             const turn = Math.min(1, p / 0.72);
