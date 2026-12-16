@@ -7028,6 +7028,16 @@
         .adm-p-day.hit{background:#DCFCE7;border-color:#86EFAC;color:#166534;font-weight:800;}
         .adm-p-day b{font-size:12px;margin-top:2px;font-family:'Jua',sans-serif;}
         .adm-p-insight{margin-top:10px;padding:8px 10px;border-radius:12px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:12.5px;font-weight:700;color:#1E40AF;line-height:1.45;}
+        .adm-lab{margin-top:12px;padding-top:12px;border-top:1.5px dashed #CBD5E1;}
+        .adm-lab-h{font-family:'Jua',sans-serif;font-size:14.5px;color:#0F172A;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+        .adm-lab-main{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ECFDF5,#F0FDF4);border:1.5px solid #86EFAC;border-radius:14px;padding:8px 10px;margin-bottom:8px;}
+        .adm-lab-main-t{font-family:'Jua',sans-serif;font-size:14px;color:#166534;flex:1;white-space:nowrap;}
+        .adm-lab-sel{border:1.5px solid #86EFAC;background:#FFFFFF;border-radius:10px;padding:5px 6px;font-family:'Jua',sans-serif;font-size:13px;color:#0F172A;}
+        .adm-lab-go{border:0;border-radius:10px;padding:7px 12px;background:#16A34A;color:#FFFFFF;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #15803D;}
+        .adm-lab-go:active{transform:translateY(1px);}
+        .adm-lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+        .adm-lab-btn{border:1px solid #CBD5E1;background:#FFFFFF;border-radius:12px;padding:8px 8px;font-family:'Jua',sans-serif;font-size:13px;color:#1E293B;cursor:pointer;text-align:center;transition:transform .14s ease,background-color .16s ease;}
+        .adm-lab-btn:active{transform:scale(.97);background:#F1F5F9;}
       `;
       document.head.appendChild(st);
     }
@@ -7125,6 +7135,24 @@
           </div>
         </div>
         <div id="admParentsBody" style="font-size:13px;color:#64748B;padding:6px 2px;">부모님 근황을 불러오는 중이에요…</div>
+        <div class="adm-lab" id="admFeatureLab">
+          <div class="adm-lab-h"><span>🧪 신기능 바로 해보기</span><span style="font-family:inherit;font-size:11px;color:#64748B;">1128 관리자 전용</span></div>
+          <div class="adm-lab-main">
+            <span class="adm-lab-main-t">🏪 편의점 가기</span>
+            <select class="adm-lab-sel" id="admDirLv" aria-label="편의점 가기 단계">
+              <option value="1">1단계</option><option value="2">2단계</option><option value="3">3단계</option>
+              <option value="4">4단계</option><option value="5">5단계</option><option value="6">6단계</option>
+              <option value="7">7단계</option>
+            </select>
+            <button type="button" class="adm-lab-go" id="admPlayDirBtn">바로 하기 ▶</button>
+          </div>
+          <div class="adm-lab-grid">
+            <button type="button" class="adm-lab-btn" id="admPlayWhyBtn">💼 왜? 게임(함정)</button>
+            <button type="button" class="adm-lab-btn" id="admPlayWxBtn">🌤️ 날씨 브리핑</button>
+            <button type="button" class="adm-lab-btn" id="admPlayTreeBtn">🎄 거실 트리 꾸미기</button>
+            <button type="button" class="adm-lab-btn" id="admPlayIceBtn">❄️ 소식 얼음깨기</button>
+          </div>
+        </div>
       `;
       firstHero.insertAdjacentElement('afterend', card);
 
@@ -7250,6 +7278,26 @@
       });
       card.querySelector('#admParentsManageBtn').addEventListener('click', () => {
         renderAdminDashboard();
+      });
+
+      const dirLvSel = card.querySelector('#admDirLv');
+      if (dirLvSel && currentMember && Number.isFinite(currentMember.dirLevel)) {
+        dirLvSel.value = String(Math.min(7, Math.max(1, currentMember.dirLevel)));
+      }
+      card.querySelector('#admPlayDirBtn').addEventListener('click', () => {
+        const lv = Number(dirLvSel ? dirLvSel.value : 1) || 1;
+        setGameBackground('assets/bg_landscape_' + (Math.floor(Math.random() * 10) + 1) + '.jpg');
+        if (window.DIR) DIR.play({ lv, onDone: (score) => showPracticeResult('direction', score) });
+      });
+      card.querySelector('#admPlayWhyBtn').addEventListener('click', () => playPractice('why'));
+      card.querySelector('#admPlayWxBtn').addEventListener('click', () => {
+        if (window.WEATHER && WEATHER.showBriefModal) WEATHER.showBriefModal({ onShowVerse: () => showVerseCard(true) });
+      });
+      card.querySelector('#admPlayTreeBtn').addEventListener('click', () => {
+        if (window.PET && PET.openTreeDecorateModal) PET.openTreeDecorateModal();
+      });
+      card.querySelector('#admPlayIceBtn').addEventListener('click', () => {
+        if (window.NEWS && NEWS.openFeed) NEWS.openFeed('right');
       });
 
       renderDashboard();
