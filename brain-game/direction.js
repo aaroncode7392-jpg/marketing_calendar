@@ -221,89 +221,170 @@
       return sp;
     }
 
-    // 1) 하늘 & 구름 (카메라 회전에 맞춰 구름이 좌우로 자연스럽게 이동!)
+    // 1) 여름 여의도 하늘: 선명한 코발트 블루 + 여름 햇살 글로우 + 뭉게구름
     let g = ctx.createLinearGradient(0, 0, 0, cy + 4);
-    g.addColorStop(0, '#60A5FA'); g.addColorStop(1, '#E0F2FE');
+    g.addColorStop(0, '#1D74F5'); g.addColorStop(0.58, '#56B4FF'); g.addColorStop(1, '#D8F3FF');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, cy + 4);
+
+    // 여름 햇살
+    const sunX = W * 0.78 - cam.yaw * (W * 0.42), sunY = 30;
+    const sunG = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, 56);
+    sunG.addColorStop(0, 'rgba(255,253,230,.95)');
+    sunG.addColorStop(0.35, 'rgba(254,240,138,.45)');
+    sunG.addColorStop(1, 'rgba(254,240,138,0)');
+    ctx.fillStyle = sunG; ctx.fillRect(0, 0, W, cy + 4);
+
+    // 뭉게구름
     const cloudShift = -cam.yaw * (W * 0.55);
-    ctx.fillStyle = 'rgba(255,255,255,.9)';
     for (let k = -1; k <= 1; k++) {
-      [[W * .18, 34, 22], [W * .54, 46, 17], [W * .82, 26, 20]].forEach(([bx, by, r]) => {
+      [[W * .16, 36, 22], [W * .50, 44, 18], [W * .84, 28, 21]].forEach(([bx, by, r]) => {
         const x = bx + cloudShift + k * W;
-        if (x < -80 || x > W + 80) return;
+        if (x < -90 || x > W + 90) return;
+        ctx.fillStyle = 'rgba(255,255,255,.94)';
         ctx.beginPath();
-        ctx.arc(x, by, r, 0, 7); ctx.arc(x + r * .85, by + 3, r * .78, 0, 7); ctx.arc(x - r * .85, by + 4, r * .68, 0, 7);
+        ctx.arc(x, by, r, 0, 7); ctx.arc(x + r * .88, by + 4, r * .8, 0, 7); ctx.arc(x - r * .86, by + 5, r * .72, 0, 7);
         ctx.fill();
+        ctx.fillStyle = 'rgba(186,230,253,.35)';
+        ctx.beginPath(); ctx.ellipse(x, by + r * .48, r * 1.35, r * .35, 0, 0, 7); ctx.fill();
       });
     }
 
-    // 2) 바닥 기본 (인도 색) + 4거리(십자 아스팔트 도로)
+    // 여의도 원경 스카이라인 (63빌딩 황금빛 타워 + IFC/파크원 유리 마천루)
+    const skyShift = -cam.yaw * (W * 0.48);
+    for (let k = -1; k <= 1; k++) {
+      const ox = skyShift + k * W;
+      const towers = [
+        [24, 34, 22, '#93C5FD'], [52, 52, 24, '#7DD3FC'], [82, 42, 18, '#A5B4FC'],
+        [136, 62, 22, '#60A5FA'], [166, 78, 20, '#F59E0B', true], // 63빌딩 황금 실루엣!
+        [194, 48, 24, '#93C5FD'], [254, 58, 24, '#60A5FA'], [286, 44, 20, '#7DD3FC'], [316, 64, 24, '#818CF8'],
+      ];
+      towers.forEach(([tx, th, tw, col, is63]) => {
+        const rx = tx + ox;
+        if (rx + tw < -10 || rx > W + 10) return;
+        ctx.save();
+        ctx.globalAlpha = is63 ? 0.58 : 0.42;
+        if (is63) {
+          const tg = ctx.createLinearGradient(rx, cy - th, rx + tw, cy);
+          tg.addColorStop(0, '#FDE68A'); tg.addColorStop(0.5, '#F59E0B'); tg.addColorStop(1, '#B45309');
+          ctx.fillStyle = tg;
+          ctx.beginPath();
+          ctx.moveTo(rx + 3, cy - th); ctx.lineTo(rx + tw - 3, cy - th);
+          ctx.lineTo(rx + tw, cy + 2); ctx.lineTo(rx, cy + 2);
+          ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = col;
+          ctx.fillRect(rx, cy - th, tw, th + 2);
+          ctx.fillStyle = 'rgba(255,255,255,.35)';
+          ctx.fillRect(rx + 3, cy - th + 4, tw * 0.35, th - 6);
+        }
+        ctx.restore();
+      });
+    }
+
+    // 2) 바닥 기본 (여의도 밝은 보도블록) + 4거리(시원한 아스팔트 교차로)
     const gg = ctx.createLinearGradient(0, cy, 0, H);
-    gg.addColorStop(0, '#D6CEBF'); gg.addColorStop(1, '#C5BAA7');
+    gg.addColorStop(0, '#E7E2D5'); gg.addColorStop(1, '#D5CCB8');
     ctx.fillStyle = gg; ctx.fillRect(0, cy, W, H - cy);
 
     const IZ = 7.4, RW = 3.1; // 사거리 중심 z=7.4, 도로 반폭 3.1 (폭 6.2)
     // 남북 도로 (앞·뒤)
-    drawPoly3D([[-RW, 0, -22], [RW, 0, -22], [RW, 0, 44], [-RW, 0, 44]], '#64748B');
+    drawPoly3D([[-RW, 0, -22], [RW, 0, -22], [RW, 0, 44], [-RW, 0, 44]], '#526071');
     // 동서 도로 (왼쪽·오른쪽 갈림길!)
-    drawPoly3D([[-44, 0, IZ - RW], [44, 0, IZ - RW], [44, 0, IZ + RW], [-44, 0, IZ + RW]], '#64748B');
-    // 사거리 교차로 중앙 아스팔트 약간 밝게
-    drawPoly3D([[-RW, 0.005, IZ - RW], [RW, 0.005, IZ - RW], [RW, 0.005, IZ + RW], [-RW, 0.005, IZ + RW]], '#6E7E94');
+    drawPoly3D([[-44, 0, IZ - RW], [44, 0, IZ - RW], [44, 0, IZ + RW], [-44, 0, IZ + RW]], '#526071');
+    // 사거리 교차로 중앙 아스팔트 + 연석 테두리
+    drawPoly3D([[-RW, 0.005, IZ - RW], [RW, 0.005, IZ - RW], [RW, 0.005, IZ + RW], [-RW, 0.005, IZ + RW]], '#5D6C7F');
 
-    // 도로 가장자리 흰 실선 & 중앙 점선
+    // 도로 중앙 노란/흰 점선 (여의도 대로 느낌)
     for (let z = -12; z <= 36; z += 3.2) {
       if (z > IZ - RW - 1.4 && z < IZ + RW + 0.6) continue;
-      drawPoly3D([[-0.12, 0.01, z], [0.12, 0.01, z], [0.12, 0.01, z + 1.6], [-0.12, 0.01, z + 1.6]], 'rgba(255,255,255,.88)');
+      drawPoly3D([[-0.11, 0.01, z], [0.11, 0.01, z], [0.11, 0.01, z + 1.6], [-0.11, 0.01, z + 1.6]], '#FDE047');
     }
     for (let x = -34; x <= 34; x += 3.2) {
       if (x > -RW - 1.4 && x < RW + 0.6) continue;
-      drawPoly3D([[x, 0.01, IZ - 0.12], [x + 1.6, 0.01, IZ - 0.12], [x + 1.6, 0.01, IZ + 0.12], [x, 0.01, IZ + 0.12]], 'rgba(255,255,255,.88)');
+      drawPoly3D([[x, 0.01, IZ - 0.11], [x + 1.6, 0.01, IZ - 0.11], [x + 1.6, 0.01, IZ + 0.11], [x, 0.01, IZ + 0.11]], '#FDE047');
     }
     // 횡단보도 (4방향 사거리 표시!)
     for (let i = -2; i <= 2; i++) {
       const s = i * 1.05;
-      // 정면 횡단보도 & 가까운 횡단보도
-      drawPoly3D([[s - 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 1.45], [s - 0.3, 0.012, IZ + RW + 1.45]], 'rgba(255,255,255,.9)');
-      drawPoly3D([[s - 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 0.25], [s - 0.3, 0.012, IZ - RW - 0.25]], 'rgba(255,255,255,.82)');
-      // 왼쪽 & 오른쪽 갈림길 횡단보도
-      drawPoly3D([[-RW - 1.45, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s + 0.3], [-RW - 1.45, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.9)');
-      drawPoly3D([[RW + 0.25, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s + 0.3], [RW + 0.25, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.9)');
+      drawPoly3D([[s - 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 1.45], [s - 0.3, 0.012, IZ + RW + 1.45]], 'rgba(255,255,255,.94)');
+      drawPoly3D([[s - 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 0.25], [s - 0.3, 0.012, IZ - RW - 0.25]], 'rgba(255,255,255,.88)');
+      drawPoly3D([[-RW - 1.45, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s + 0.3], [-RW - 1.45, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.94)');
+      drawPoly3D([[RW + 0.25, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s + 0.3], [RW + 0.25, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.94)');
     }
 
-    // 3) 4거리 주변 3D 건물 목록 (가까운 4개 모퉁이 + 각 갈림길 안쪽 건물들)
-    const palette = ['#FDE68A', '#FED7AA', '#FECDD3', '#DDD6FE', '#BAE6FD', '#BBF7D0'];
-    const shopNames = ['빵집', '약국', '카페', '꽃집', '마트', '서점'];
+    // 3) 여의도 4거리 주변 모던 유리·파스텔 건물 목록
+    const palette = ['#F8FAFC', '#E0F2FE', '#FEF3C7', '#E2E8F0', '#DCFCE7', '#EDE9FE'];
+    const shopNames = ['여의도카페', '베이커리', '약국', '플라워', '서점', '문구'];
     const pickCol = () => palette[Math.floor(R() * palette.length)];
     const pickShop = () => shopNames[Math.floor(R() * shopNames.length)];
 
     const buildings = [
       // 가까운 왼쪽·오른쪽 모퉁이 (사거리 입구 양옆)
-      { x0: -10.5, x1: -4.4, z0: -3.5, z1: 3.1, h: 5.4, col: pickCol(), sign: pickShop(), signFace: 'E' },
-      { x0: 4.4, x1: 10.5, z0: -3.5, z1: 3.1, h: 5.2, col: pickCol(), sign: pickShop(), signFace: 'W' },
+      { x0: -11.2, x1: -4.9, z0: -3.5, z1: 2.9, h: 6.4, col: pickCol(), sign: pickShop(), signFace: 'E' },
+      { x0: 4.9, x1: 11.2, z0: -3.5, z1: 2.9, h: 6.2, col: pickCol(), sign: pickShop(), signFace: 'W' },
       // 사거리 건너편 왼쪽·오른쪽 모퉁이
-      { x0: -10.5, x1: -4.4, z0: 11.7, z1: 18.2, h: 6.0, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '편의점' : pickShop(), signFace: 'S' },
-      { x0: 4.4, x1: 10.5, z0: 11.7, z1: 18.2, h: 5.8, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '편의점' : pickShop(), signFace: 'S' },
-      // 정면 길 안쪽 (직진 방향)
-      { x0: -9.8, x1: -4.4, z0: 20.5, z1: 27.5, h: 6.4, col: pickCol() },
-      { x0: 4.4, x1: 9.8, z0: 20.5, z1: 27.5, h: 6.2, col: pickCol() },
-      // 정면 끝 (storeSide === 'up' 이면 정면 편의점!)
-      { x0: -3.6, x1: 3.6, z0: 29.0, z1: 34.5, h: 5.2, col: storeSide === 'up' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'up', sign: storeSide === 'up' ? '편의점' : '동네회관', signFace: 'S' },
+      { x0: -11.2, x1: -4.9, z0: 11.9, z1: 18.4, h: 6.8, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '24시 편의점' : pickShop(), signFace: 'S' },
+      { x0: 4.9, x1: 11.2, z0: 11.9, z1: 18.4, h: 6.6, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '24시 편의점' : pickShop(), signFace: 'S' },
+      // 정면 길 안쪽 (직진 방향 고층 빌딩)
+      { x0: -10.5, x1: -4.9, z0: 20.8, z1: 27.8, h: 8.6, col: pickCol() },
+      { x0: 4.9, x1: 10.5, z0: 20.8, z1: 27.8, h: 8.4, col: pickCol() },
+      // 정면 끝 (storeSide === 'up' 이면 정면 24시 편의점!)
+      { x0: -3.8, x1: 3.8, z0: 27.5, z1: 33.0, h: 5.4, col: storeSide === 'up' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'up', sign: storeSide === 'up' ? '24시 편의점' : '여의도공원', signFace: 'S' },
       // 왼쪽 갈림길 안쪽 건물들 (왼쪽으로 회전하면 정면에 펼쳐짐!)
-      { x0: -19.5, x1: -12.2, z0: 11.7, z1: 17.5, h: 5.6, col: pickCol(), sign: pickShop(), signFace: 'S' },
-      { x0: -19.5, x1: -12.2, z0: -2.2, z1: 3.1, h: 5.0, col: pickCol() },
-      { x0: -29.0, x1: -23.0, z0: 4.2, z1: 10.6, h: 5.4, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '편의점' : '공원입구', signFace: 'E' },
+      { x0: -20.2, x1: -12.8, z0: 11.9, z1: 17.8, h: 7.2, col: pickCol(), sign: pickShop(), signFace: 'S' },
+      { x0: -20.2, x1: -12.8, z0: -2.4, z1: 2.9, h: 6.4, col: pickCol() },
+      { x0: -28.5, x1: -22.5, z0: 4.2, z1: 10.6, h: 5.6, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '24시 편의점' : '여의도공원', signFace: 'E' },
       // 오른쪽 갈림길 안쪽 건물들 (오른쪽으로 회전하면 정면에 펼쳐짐!)
-      { x0: 12.2, x1: 19.5, z0: 11.7, z1: 17.5, h: 5.6, col: pickCol(), sign: pickShop(), signFace: 'S' },
-      { x0: 12.2, x1: 19.5, z0: -2.2, z1: 3.1, h: 5.0, col: pickCol() },
-      { x0: 23.0, x1: 29.0, z0: 4.2, z1: 10.6, h: 5.4, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '편의점' : '공원입구', signFace: 'W' },
+      { x0: 12.8, x1: 20.2, z0: 11.9, z1: 17.8, h: 7.2, col: pickCol(), sign: pickShop(), signFace: 'S' },
+      { x0: 12.8, x1: 20.2, z0: -2.4, z1: 2.9, h: 6.4, col: pickCol() },
+      { x0: 22.5, x1: 28.5, z0: 4.2, z1: 10.6, h: 5.6, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '24시 편의점' : '여의도공원', signFace: 'W' },
     ];
 
-    // 화가 알고리즘: 카메라에서 먼 건물부터 그리기
-    buildings.forEach((b) => {
-      const mx = (b.x0 + b.x1) * 0.5, mz = (b.z0 + b.z1) * 0.5;
-      b._dist = Math.hypot(mx - cam.x, mz - cam.z);
-    });
-    buildings.sort((a, b) => b._dist - a._dist);
+    // 여름 여의도 가로수(풍성한 초록 플라타너스 나무들) 위치
+    const trees = [
+      { x: -4.1, z: 3.4 }, { x: 4.1, z: 3.4 },
+      { x: -4.1, z: 11.4 }, { x: 4.1, z: 11.4 },
+      { x: -4.1, z: 19.6 }, { x: 4.1, z: 19.6 },
+      { x: -12.0, z: 11.4 }, { x: -12.0, z: 3.4 },
+      { x: 12.0, z: 11.4 }, { x: 12.0, z: 3.4 },
+    ];
+
+    // 화가 알고리즘: 건물 + 가로수를 함께 거리순 정렬해서 자연스럽게 겹치기
+    const items = [
+      ...buildings.map((b) => ({ kind: 'b', b, dist: Math.hypot((b.x0 + b.x1) * 0.5 - cam.x, (b.z0 + b.z1) * 0.5 - cam.z) })),
+      ...trees.map((tr) => ({ kind: 't', tr, dist: Math.hypot(tr.x - cam.x, tr.z - cam.z) })),
+    ];
+    items.sort((a, b) => b.dist - a.dist);
+
+    function drawTree3D(tr) {
+      const base = toCam(tr.x, 0, tr.z);
+      if (base.z < NEAR + 0.2) return;
+      const top = toCam(tr.x, 2.75, tr.z);
+      const [bx, by] = proj(base);
+      const [, ty] = proj(top);
+      const sc = fov / base.z;
+      const r = Math.max(5, sc * 1.05);
+      // 시원한 여름 나무 그늘
+      ctx.save();
+      ctx.fillStyle = 'rgba(15,23,42,.18)';
+      ctx.beginPath(); ctx.ellipse(bx + r * 0.25, by, r * 0.95, Math.max(2, r * 0.24), 0, 0, 7); ctx.fill();
+      // 나무 기둥
+      const tw = Math.max(2, sc * 0.22);
+      ctx.fillStyle = '#78350F';
+      ctx.fillRect(bx - tw * 0.5, ty + r * 0.45, tw, Math.max(2, by - (ty + r * 0.45)));
+      // 풍성한 여름 초록 수관 (3겹 명암)
+      ctx.fillStyle = '#15803D';
+      ctx.beginPath(); ctx.arc(bx, ty + r * 0.15, r, 0, 7); ctx.fill();
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.arc(bx - r * 0.42, ty + r * 0.08, r * 0.72, 0, 7);
+      ctx.arc(bx + r * 0.42, ty + r * 0.05, r * 0.74, 0, 7);
+      ctx.arc(bx, ty - r * 0.28, r * 0.76, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#86EFAC';
+      ctx.beginPath(); ctx.arc(bx + r * 0.18, ty - r * 0.34, r * 0.36, 0, 7); ctx.fill();
+      ctx.restore();
+    }
 
     function drawFaceText(pts3D, label, bg, fg) {
       const sp = drawPoly3D(pts3D, bg);
@@ -312,7 +393,7 @@
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
       const bw = maxX - minX, bh = maxY - minY;
       if (bw < 18 || bh < 8) return;
-      const fs = Math.max(9, Math.min(20, Math.min(bh * 0.68, bw / Math.max(2, label.length) * 0.9)));
+      const fs = Math.max(9, Math.min(20, Math.min(bh * 0.66, bw / Math.max(2, label.length) * 0.95)));
       ctx.save();
       ctx.fillStyle = fg || '#FFFFFF';
       ctx.font = `900 ${fs.toFixed(1)}px 'Jua', sans-serif`;
@@ -329,7 +410,7 @@
       else if (face === 'W') pts = [[x0, 0, z1], [x0, 0, z0], [x0, h, z0], [x0, h, z1]];
       else pts = [[x1, 0, z0], [x1, 0, z1], [x1, h, z1], [x1, h, z0]];
 
-      const sp = drawPoly3D(pts, b.col, 'rgba(15,23,42,.12)');
+      const sp = drawPoly3D(pts, b.col, 'rgba(15,23,42,.10)');
       if (!sp) return;
       if (shade > 0) drawPoly3D(pts, `rgba(15,23,42,${shade})`);
 
@@ -342,25 +423,44 @@
       };
 
       const showSign = b.sign && (b.signFace === face || b.isStore);
+      const doorOpen = cam.doorOpen || 0;
       if (b.isStore && showSign) {
-        // 초록 편의점 간판 + 밝은 유리창 + 문
-        drawPoly3D(subQuad(0.08, 0.92, 0.02, 0.48), '#FEF9C3', 'rgba(15,23,42,.12)');
-        drawPoly3D(subQuad(0.38, 0.62, 0.02, 0.42), '#93C5FD', 'rgba(15,23,42,.18)');
-        drawFaceText(subQuad(0.04, 0.96, 0.50, 0.72), '편의점', '#16A34A', '#FFFFFF');
-        drawPoly3D(subQuad(0.04, 0.96, 0.72, 0.77), '#F97316');
+        // 24시 편의점: 밝은 실내 빛 + 자동문(도착 시 양옆으로 슬라이드!) + 초록/주황 띠 간판
+        drawPoly3D(subQuad(0.06, 0.94, 0.02, 0.48), '#FEF9C3', 'rgba(15,23,42,.12)');
+        if (doorOpen > 0.05) {
+          // 열린 문 안쪽 따뜻한 황금빛 실내!
+          const gap = 0.14 * doorOpen;
+          drawPoly3D(subQuad(0.50 - gap, 0.50 + gap, 0.02, 0.44), '#FDE047');
+          drawPoly3D(subQuad(0.34 - gap * 0.6, 0.50 - gap, 0.02, 0.44), '#93C5FD', 'rgba(15,23,42,.2)');
+          drawPoly3D(subQuad(0.50 + gap, 0.66 + gap * 0.6, 0.02, 0.44), '#93C5FD', 'rgba(15,23,42,.2)');
+        } else {
+          drawPoly3D(subQuad(0.36, 0.64, 0.02, 0.44), '#93C5FD', 'rgba(15,23,42,.18)');
+        }
+        drawFaceText(subQuad(0.04, 0.96, 0.50, 0.72), '24시 편의점', '#16A34A', '#FFFFFF');
+        drawPoly3D(subQuad(0.04, 0.96, 0.72, 0.78), '#F97316');
       } else {
-        // 일반 동네 건물 창문 + 1층 간판
-        if (showSign) drawFaceText(subQuad(0.14, 0.86, 0.34, 0.50), b.sign, '#334155', '#FFFFFF');
-        for (let col = 0; col < 3; col++) {
-          const u0 = 0.12 + col * 0.28, u1 = u0 + 0.18;
-          drawPoly3D(subQuad(u0, u1, 0.62, 0.82), '#93C5FD');
-          if (!showSign) drawPoly3D(subQuad(u0, u1, 0.24, 0.44), '#BAE6FD');
+        // 여의도 모던 유리 커튼월 창문 + 세련된 상가 간판
+        if (showSign) drawFaceText(subQuad(0.14, 0.86, 0.30, 0.44), b.sign, '#1E293B', '#FFFFFF');
+        const rows = h > 7.5 ? 3 : 2;
+        for (let r = 0; r < rows; r++) {
+          const v0 = 0.52 + r * (0.42 / rows), v1 = v0 + (0.30 / rows);
+          for (let col = 0; col < 3; col++) {
+            const u0 = 0.10 + col * 0.29, u1 = u0 + 0.21;
+            drawPoly3D(subQuad(u0, u1, v0, v1), '#7DD3FC', 'rgba(255,255,255,.35)');
+          }
+        }
+        if (!showSign) {
+          for (let col = 0; col < 3; col++) {
+            const u0 = 0.10 + col * 0.29, u1 = u0 + 0.21;
+            drawPoly3D(subQuad(u0, u1, 0.14, 0.38), '#BAE6FD');
+          }
         }
       }
     }
 
-    buildings.forEach((b) => {
-      // 카메라 위치 기준으로 보이는 벽면만 렌더링 (back-face culling)
+    items.forEach((it) => {
+      if (it.kind === 't') { drawTree3D(it.tr); return; }
+      const b = it.b;
       if (cam.z < b.z0) drawBuildingFace(b, 'S', 0.0);
       if (cam.z > b.z1) drawBuildingFace(b, 'N', 0.08);
       if (cam.x < b.x0) drawBuildingFace(b, 'W', 0.12);
@@ -414,6 +514,15 @@
       .dr-bm-c.bad{background:#FEE2E2;border-color:#EF4444;color:#991B1B;border-style:dashed;}
       .dr-intro{margin-top:10px;background:#F0F9FF;border:3px solid #7DD3FC;border-radius:18px;padding:16px;text-align:left;font-size:19px;line-height:1.6;color:#0C4A6E;}
       .dr-intro b.l{color:#2563EB}.dr-intro b.r{color:#EA580C}
+      .dr-win{margin-top:10px;background:linear-gradient(180deg,#ECFDF5 0%,#FFFFFF 52%,#FFFBEB 100%);border:3px solid #22C55E;border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 12px 28px rgba(22,163,74,.18);animation:drPop2 .45s cubic-bezier(.22,1,.36,1) both;}
+      .dr-win-badge{display:inline-block;padding:5px 14px;border-radius:999px;background:#DCFCE7;color:#166534;font-family:'Jua';font-size:15px;margin-bottom:8px;}
+      .dr-win-treat{font-size:64px;line-height:1.1;margin:4px 0;animation:drBounce 1.1s ease-in-out infinite;}
+      @keyframes drBounce{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-8px) scale(1.08);}}
+      .dr-win-title{font-family:'Jua';font-size:24px;color:#14532D;margin:4px 0 6px;}
+      .dr-win-sub{font-size:17px;font-weight:700;color:#334155;line-height:1.5;word-break:keep-all;}
+      .dr-win-chips{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px;}
+      .dr-win-chip{padding:5px 11px;border-radius:999px;background:#FFF7ED;border:1.5px solid #FDBA74;color:#9A3412;font-family:'Jua';font-size:14px;}
+      .dr-win-chip.up{background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;}
     `;
     document.head.appendChild(st);
   }
@@ -600,11 +709,40 @@
       }
     }
 
+    function playStoreChime() {
+      if (typeof beep !== 'function') return;
+      // 편의점 입장 멜로디 "띠리링~ 딩동!"
+      [[659, 0], [784, 130], [1046, 260], [1318, 410]].forEach(([f, d]) => setTimeout(() => beep(f, 0.14), d));
+    }
+
+    function animateArrival() {
+      return new Promise((resolve) => {
+        const t0 = performance.now(), ms = 980;
+        playStoreChime();
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / ms);
+          const e = 1 - Math.pow(1 - p, 3);
+          const z = 20.5 * e;
+          const bob = Math.sin(p * Math.PI * 3) * 0.06 * (1 - p);
+          const doorOpen = Math.max(0, (p - 0.52) / 0.48);
+          drawScene(cv, 'up', sceneSeed, { x: 0, y: 1.75 + bob, z, yaw: 0, doorOpen });
+          if (p < 1) requestAnimationFrame(step);
+          else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
     async function rightAnswer() {
       streak++; setStreak();
       if (typeof beep === 'function') beep(880, 0.12);
       flash('👍');
-      if (streak >= STREAK_GOAL) { await wait(900); return finish(true); }
+      if (streak >= STREAK_GOAL) {
+        await wait(380);
+        await animateArrival();
+        flash('🎉');
+        return finish(true);
+      }
       await wait(950);
       if (asked >= MAX_Q) return finish(false);
       ask();
@@ -642,15 +780,43 @@
         }].slice(-LOG_CAP);
         if (typeof saveMember === 'function') saveMember();
       }
-      if (passed && typeof confetti === 'function') confetti(wrong ? 3 : 6);
+      if (passed && typeof confetti === 'function') confetti(wrong ? 8 : 14);
       const inCourse = typeof session !== 'undefined' && session && session.stages[session.idx] && session.stages[session.idx].type === 'direction';
-      const msg = passed
-        ? (wrong === 0 ? '🎉 한 번도 안 틀리고 연속으로 맞히셨어요! 편의점에 도착했어요!' : '🎉 연속으로 맞히셨어요! 편의점에 도착했어요! 틀린 것도 설명을 보고 바로 고치셨어요.')
-        : '오늘은 여기까지 열심히 하셨어요. 😊 연습할수록 점점 쉬워져요!';
-      body.innerHTML = `
-        <div class="dr-intro" style="text-align:center;">${msg}<br><small style="font-size:15px;color:#475569;">틀린 횟수 ${wrong}번 · 푼 문제 ${asked}개</small></div>
-        ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">오늘은 아직 끝나지 않았어요. 다음 게임으로 넘어가요!</div>' : ''}
-        <button class="btn btn-primary" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '연습 마치기'}</button>`;
+      const secTotal = Math.round((Date.now() - startedAt) / 1000);
+      const treats = [
+        ['🥛', '달콤한 바나나맛 우유'],
+        ['🧊', '시원한 아이스 커피'],
+        ['🍦', '부드러운 바닐라 아이스크림'],
+        ['🍙', '든든한 참치마요 삼각김밥'],
+        ['🍉', '시원한 여름 수박 주스'],
+        ['🥐', '고소한 생크림빵'],
+      ];
+      const [tIco, tName] = pickOne(treats);
+      const nextLv = Math.min(MAX_LV, L + 1);
+      if (passed) {
+        const subMsg = wrong === 0
+          ? `한 번도 안 틀리고 ${STREAK_GOAL}연속 성공! 오늘의 간식 <b>${eulReul(tName)}</b> 챙겼어요!`
+          : `포기하지 않고 ${STREAK_GOAL}연속 성공! 오늘의 간식 <b>${eulReul(tName)}</b> 챙겼어요!`;
+        body.innerHTML = `
+          <div class="dr-win">
+            <div class="dr-win-badge">🔔 띠링~ 어서 오세요! 24시 편의점 도착!</div>
+            <div class="dr-win-treat">${tIco}</div>
+            <div class="dr-win-title">🎉 편의점에 무사히 도착했어요!</div>
+            <div class="dr-win-sub">${subMsg}</div>
+            <div class="dr-win-chips">
+              <span class="dr-win-chip">⭐ ${STREAK_GOAL}연속 정답</span>
+              <span class="dr-win-chip">⏱️ ${secTotal}초 완료</span>
+              ${nextLv > L ? `<span class="dr-win-chip up">🚀 ${nextLv}단계 열림!</span>` : '<span class="dr-win-chip up">👑 최고 단계 완료!</span>'}
+            </div>
+          </div>
+          ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">오늘은 아직 끝나지 않았어요. 다음 게임으로 넘어가요!</div>' : ''}
+          <button class="btn btn-primary" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '간식 챙기고 나가기 🛍️'}</button>`;
+      } else {
+        body.innerHTML = `
+          <div class="dr-intro" style="text-align:center;">오늘은 여기까지 열심히 하셨어요. 😊 연습할수록 점점 쉬워져요!<br><small style="font-size:15px;color:#475569;">틀린 횟수 ${wrong}번 · 푼 문제 ${asked}개</small></div>
+          ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">오늘은 아직 끝나지 않았어요. 다음 게임으로 넘어가요!</div>' : ''}
+          <button class="btn btn-primary" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '연습 마치기'}</button>`;
+      }
       body.querySelector('#drDone').addEventListener('click', () => { if (onDone) onDone(score); });
     }
 
