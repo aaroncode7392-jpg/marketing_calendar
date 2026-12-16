@@ -11,7 +11,8 @@
 (function () {
   const MAX_LV = 7, LOG_CAP = 200;
   const STREAK_GOAL = 4, MAX_Q = 12;
-  const TIMER_SEC = [0, 0, 0, 8, 6, 5, 5, 3]; // 단계별 한 번 누를 때 제한 시간(초), 0 = 없음
+  const TIMER_SEC = [0, 0, 0, 7, 7, 5, 5, 3]; // 단계별 한 번 누를 때 제한 시간(초), 0 = 없음 (3단계 7초 → 5단계 5초 → 7단계 3초)
+  const RETRY_BONUS = 1.5;                    // 시간이 끝난 뒤 같은 문제를 다시 풀 때는 시간을 더 준다
   const MOM = '691105';
 
   const NAME = { up: '앞', down: '뒤', left: '왼쪽', right: '오른쪽' };
@@ -291,7 +292,7 @@
     injectStyle(); clear();
     const L = lv || level();
     const startedAt = Date.now();
-    let streak = 0, asked = 0, wrong = 0, timeouts = 0, q = null, stepIdx = 0, locked = true, timerId = null, gentleNext = false, finished = false;
+    let streak = 0, asked = 0, wrong = 0, timeouts = 0, q = null, stepIdx = 0, locked = true, timerId = null, gentleNext = false, finished = false, retried = false, sceneSeed = 3;
     const mistakes = {};
     const bump = k => { mistakes[k] = (mistakes[k] || 0) + 1; };
     const bar = typeof stageBar === 'function' && typeof session !== 'undefined' && session ? stageBar() : '';
@@ -342,7 +343,7 @@
         </div>
         <button class="btn btn-primary" type="button" id="drStart" style="margin-top:12px;font-size:22px;padding:16px;">시작하기 →</button>`;
       drawScene(cv, 'up', 3);
-      body.querySelector('#drStart').addEventListener('click', ask);
+      body.querySelector('#drStart').addEventListener('click', () => ask(false));
     }
 
     function padHtml() {
@@ -355,19 +356,28 @@
       </div>`;
     }
 
-    function ask() {
+    function ask(redo) {
       if (finished) return;
-      asked++;
-      const qL = gentleNext ? Math.max(1, L - 1) : L;
-      gentleNext = false;
-      q = makeQuestion(qL);
+      const isRedo = redo === true && Boolean(q);
+      let qL = L;
+      if (isRedo) {
+        qL = q.level || L;            // 시간이 끝난 문제: 같은 문제를 그대로 다시 보여 준다
+        retried = true;
+      } else {
+        asked++;
+        qL = gentleNext ? Math.max(1, L - 1) : L;
+        gentleNext = false;
+        q = makeQuestion(qL);
+        q.level = qL;
+        retried = false;
+      }
       api.current = q;
       stepIdx = 0; locked = false;
-      drawScene(cv, q.storeSide, Math.floor(Math.random() * 99999));
+      drawScene(cv, q.storeSide, isRedo ? sceneSeed : (sceneSeed = Math.floor(Math.random() * 99999)));
       cv.style.transition = 'none'; cv.style.transform = 'none'; cv.style.opacity = '1';
-      const sec = TIMER_SEC[qL] || 0;
+      const sec = (TIMER_SEC[qL] || 0) * (isRedo ? RETRY_BONUS : 1);
       body.innerHTML = `
-        <div class="dr-text"><small>${q.steps.length > 1 ? `차례대로 ${q.steps.length}번 눌러요` : '안내문을 읽고 눌러요'}</small>${esc(q.text)}</div>
+        <div class="dr-text"><small>${isRedo ? '🌷 같은 문제를 다시 보여 드려요. 천천히 읽어 봐요' : (q.steps.length > 1 ? `차례대로 ${q.steps.length}번 눌러요` : '안내문을 읽고 눌러요')}</small>${esc(q.text)}</div>
         <div class="dr-dots">${q.steps.map(() => '<span class="dr-dot"></span>').join('')}</div>
         ${sec ? '<div class="dr-timer"><i id="drTimerI"></i></div>' : ''}
         ${padHtml()}`;
@@ -385,8 +395,23 @@
       timerId = setInterval(() => {
         const left = 1 - (Date.now() - t0) / (sec * 1000);
         bar2.style.transform = `scaleX(${Math.max(0, left)})`;
-        if (left <= 0) { clearTimer(); if (!locked) { locked = true; timeouts++; bump('timeout'); wrongAnswer(null, 'timeout'); } }
+        if (left <= 0) { clearTimer(); if (!locked) { locked = true; timeouts++; bump('timeout'); timedOut(); } }
       }, 80);
+    }
+
+    // 시간이 끝났을 때: 틀린 것이 아니므로 연속 기록은 그대로 두고, 상냥하게 안내한 뒤 같은 문제를 다시 보여 준다
+    function timedOut() {
+      if (typeof beep === 'function') beep(330, 0.1);
+      body.innerHTML = `
+        <div class="dr-text" style="border-color:#7DD3FC;background:#F0F9FF;"><small>이 문제였어요</small>${esc(q.text)}</div>
+        <div class="dr-ex" style="border-color:#7DD3FC;background:#F0F9FF;">
+          <div class="dr-ex-open" style="color:#075985;">⏰ 괜찮아요, 천천히 다시 해봐요 😊</div>
+          <div class="dr-ex-line">시간이 조금 부족했어요. 틀린 게 아니에요! 지금까지 맞힌 것도 그대로 남아 있어요.</div>
+          <div class="dr-ex-line">같은 문제를 <b>다시 보여 드릴게요.</b> 이번엔 시간을 조금 더 드릴게요. 급하게 하지 않아도 돼요.</div>
+        </div>
+        <button class="btn btn-primary" type="button" id="drRetry" style="margin-top:10px;font-size:21px;padding:15px;">네, 천천히 다시 해볼게요 →</button>`;
+      speak('괜찮아요. 천천히 다시 해 봐요.');
+      body.querySelector('#drRetry').addEventListener('click', () => ask(true));
     }
 
     async function animate(dir, ms = 480) {
@@ -410,7 +435,7 @@
         body.querySelectorAll('.dr-dot')[stepIdx].classList.add('done');
         stepIdx++;
         if (stepIdx >= q.steps.length) return rightAnswer();
-        locked = false; startTimer(TIMER_SEC[L] || 0);
+        locked = false; startTimer((TIMER_SEC[q.level || L] || 0) * (retried ? RETRY_BONUS : 1));
       } else {
         bump(`${q.steps[stepIdx].seg.kind}`); bump(`${exp}>${dir}`);
         wrongAnswer(dir, 'wrong');
