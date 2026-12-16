@@ -243,7 +243,6 @@
       .dr-hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
       .dr-badge{background:#E0F2FE;color:#075985;font-family:'Jua';font-size:15px;padding:5px 12px;border-radius:999px;}
       .dr-streak{font-family:'Jua';font-size:16px;color:#B45309;background:#FEF3C7;padding:5px 12px;border-radius:999px;}
-      .dr-voice{border:0;border-radius:999px;background:#F1F5F9;font-size:15px;padding:6px 11px;cursor:pointer;font-family:'Jua';color:#334155;}
       .dr-view{position:relative;width:100%;aspect-ratio:360/250;border-radius:18px;overflow:hidden;background:#BFE3FF;box-shadow:0 6px 18px rgba(15,23,42,.18);}
       .dr-cv{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 44%;will-change:transform,opacity;}
       .dr-edge{position:absolute;top:0;bottom:0;width:22%;pointer-events:none;display:flex;align-items:center;font-family:'Jua';font-size:20px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);transition:opacity .3s ease;}
@@ -280,14 +279,6 @@
     document.head.appendChild(st);
   }
 
-  function speak(text) {
-    try {
-      if (localStorage.getItem('dirVoice') !== '1' || !('speechSynthesis' in window)) return;
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.85; speechSynthesis.speak(u);
-    } catch (e) { /* 음성이 없는 기기 */ }
-  }
-
   function play({ onDone, lv } = {}) {
     injectStyle(); clear();
     const L = lv || level();
@@ -304,7 +295,6 @@
           <div class="dr-hud">
             <span class="dr-badge">🏪 편의점 가기 · ${L}단계</span>
             <span class="dr-streak" id="drStreak">⭐ 0 / ${STREAK_GOAL}</span>
-            <button type="button" class="dr-voice" id="drVoice"></button>
           </div>
           <div class="dr-view" id="drView">
             <canvas class="dr-cv" id="drCv" width="360" height="250"></canvas>
@@ -317,10 +307,7 @@
       </div>`);
     app.appendChild(v);
     const cv = v.querySelector('#drCv'), body = v.querySelector('#drBody'), streakEl = v.querySelector('#drStreak');
-    const ovEl = v.querySelector('#drOv'), footEl = v.querySelector('#drFoot'), voiceBtn = v.querySelector('#drVoice');
-    const syncVoice = () => { voiceBtn.textContent = localStorage.getItem('dirVoice') === '1' ? '🔊 읽어주기 켬' : '🔇 읽어주기 끔'; };
-    syncVoice();
-    voiceBtn.addEventListener('click', () => { try { localStorage.setItem('dirVoice', localStorage.getItem('dirVoice') === '1' ? '0' : '1'); } catch (e) { } syncVoice(); if (q && !locked) speak(q.text); });
+    const ovEl = v.querySelector('#drOv'), footEl = v.querySelector('#drFoot');
 
     const clearTimer = () => { if (timerId) { clearInterval(timerId); timerId = null; } };
     const keyHandler = e => {
@@ -382,7 +369,6 @@
         ${sec ? '<div class="dr-timer"><i id="drTimerI"></i></div>' : ''}
         ${padHtml()}`;
       body.querySelectorAll('.dr-k').forEach(b => b.addEventListener('click', () => onPress(b.dataset.d)));
-      speak(q.text);
       startTimer(sec);
     }
 
@@ -410,7 +396,6 @@
           <div class="dr-ex-line">같은 문제를 <b>다시 보여 드릴게요.</b> 이번엔 시간을 조금 더 드릴게요. 급하게 하지 않아도 돼요.</div>
         </div>
         <button class="btn btn-primary" type="button" id="drRetry" style="margin-top:10px;font-size:21px;padding:15px;">네, 천천히 다시 해볼게요 →</button>`;
-      speak('괜찮아요. 천천히 다시 해 봐요.');
       body.querySelector('#drRetry').addEventListener('click', () => ask(true));
     }
 
@@ -461,7 +446,6 @@
         <div class="dr-ex">${explainHtml(q, idx, pressed, reason)}</div>
         <button class="btn btn-ghost" type="button" id="drReplay" style="margin-top:10px;font-size:19px;padding:13px;">👀 정답은 이렇게 걸어가요 (다시 보기)</button>
         <button class="btn btn-primary" type="button" id="drNext" style="margin-top:8px;font-size:21px;padding:15px;">알겠어요, 다시 해볼게요 →</button>`;
-      speak('괜찮아요. 천천히 같이 알아봐요. 정답은 ' + NAME[exp] + '이에요.');
       body.querySelector('#drReplay').addEventListener('click', async e => {
         const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
         flash(ARROW[exp]); await animate(exp, 700); b.disabled = false;
@@ -478,7 +462,7 @@
       document.removeEventListener('keydown', keyHandler);
       const score = passed ? Math.max(60, 100 - wrong * 8) : 50;
       if (currentMember) {
-        currentMember.dirLevel = passed && wrong <= 1 ? Math.min(MAX_LV, L + 1) : wrong >= 5 ? Math.max(1, L - 1) : L;
+        currentMember.dirLevel = passed ? Math.min(MAX_LV, L + 1) : L;
         currentMember.dirLog = [...(currentMember.dirLog || []), {
           ts: new Date().toISOString(), lv: L, q: asked, wrong, timeout: timeouts, passed, score, m: mistakes,
           sec: Math.round((Date.now() - startedAt) / 1000),
