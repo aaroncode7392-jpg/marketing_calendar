@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v12';
+const CACHE_VERSION = 'v13';
 const SHELL_CACHE = `brain-game-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `brain-game-data-${CACHE_VERSION}`;
 const ASSET_CACHE = `brain-game-assets-${CACHE_VERSION}`;
@@ -22,6 +22,7 @@ const CORE_PRECACHE = [
   './clean.js',
   './why.js',
   './train.js',
+  './direction.js',
   './news.js',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

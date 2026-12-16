@@ -4248,7 +4248,9 @@
     function buildStages() {
       const lv = d => domainLevel(d);
       const lv2 = d => Math.min(MAX_DOMAIN_LEVEL, domainLevel(d) + 1);
-      const wp = (window.TRAIN && TRAIN.pickStageMeta) ? TRAIN.pickStageMeta() : { type: 'why', label: '💼 원인 알아 오기', domain: 'reason' };
+      // 엄마 계정은 격일로 '순서 익히기' 자리가 '편의점 가기(방향 연습)'로 바뀐다 (그날은 왜/순서익히기 교대 순번이 넘어가지 않는다)
+      const dirMeta = (window.DIR && DIR.stageMetaForToday) ? DIR.stageMetaForToday() : null;
+      const wp = dirMeta || ((window.TRAIN && TRAIN.pickStageMeta) ? TRAIN.pickStageMeta() : { type: 'why', label: '💼 원인 알아 오기', domain: 'reason' });
       return [
         { type: 'speed', label: '⚡ 순간 포착', domain: 'speed', lv: lv2('speed') },
         { type: wp.type, label: wp.label, domain: 'reason', guide: wp.guide, mode: wp.mode },
@@ -4525,6 +4527,7 @@
       else if (stage.type === 'why') { if (window.WHY) WHY.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
       else if (stage.type === 'train') { if (window.TRAIN) TRAIN.play({ onDone, mode: stage.mode }); else if (window.WHY) WHY.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
       else if (stage.type === 'clean') { if (window.CLEAN) CLEAN.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'object', onDone }); }
+      else if (stage.type === 'direction') { if (window.DIR) DIR.play({ onDone }); else if (window.TRAIN) TRAIN.play({ onDone, mode: 'learn' }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
     }
     function stageBar() {
       if (!session) return '';
@@ -7325,6 +7328,7 @@
           <button class="btn btn-ghost practice-btn" data-type="typing" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">✍️<br>명언쓰기</button>
           <button class="btn btn-ghost practice-btn" data-type="clean" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">🧹 청소 심부름 (말씀 외워서 순서대로)</button>
           <button class="btn btn-ghost practice-btn" data-type="why" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">💼 왜라고 질문하기 ("왜?"라고 끝까지 물어보기)</button>
+          ${currentMember && (currentMember.birthdate === '691105' || currentMember.birthdate === '941128') ? '<button class="btn btn-ghost practice-btn" data-type="direction" style="margin:0;font-size:14px;padding:13px 4px;line-height:1.5;grid-column:1/-1;border-color:#16A34A;color:#166534;font-weight:800;">🏪 편의점 가기 (왼쪽·오른쪽 방향 연습)</button>' : ''}
           <button class="btn btn-ghost practice-btn" data-type="train-learn" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">👩‍🍳 선배에게 일 배우기 (레시피·응대 순서 외워서 하기)</button>
           <button class="btn btn-ghost practice-btn" data-type="train-teach" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">👩‍🏫 후배에게 교육 시키기 (배운 순서 알려주고 검토받기)</button>
         </div>
@@ -7414,6 +7418,7 @@
       else if (type === 'why' && window.WHY) WHY.play({ onDone });
       else if (type === 'train' && window.TRAIN) TRAIN.play({ onDone });
       else if (type === 'train-learn' && window.TRAIN) TRAIN.play({ onDone, mode: 'learn' });
+      else if (type === 'direction' && window.DIR) DIR.play({ onDone });
       else if (type === 'train-teach' && window.TRAIN) TRAIN.play({ onDone, mode: 'teach' });
     }
     function showPracticeResult(type, score) {
@@ -7907,6 +7912,7 @@
       if (window.GLASS) GLASS.injectAdminPanel(v, member);
       if (window.CLEAN) CLEAN.injectAdminPanel(v, member);
       if (window.WHY) WHY.injectAdminPanel(v, member);
+      if (window.DIR) DIR.injectAdminPanel(v, member);
       if (window.TRAIN) TRAIN.injectAdminPanel(v, member);
       v.querySelector('#back').addEventListener('click', renderAdminDashboard);
       v.querySelector('#back2').addEventListener('click', renderAdminDashboard);
@@ -7981,6 +7987,7 @@
   <script src="clean.js?v=7"></script>
   <script src="why.js?v=12"></script>
   <script src="train.js?v=2"></script>
+  <script src="direction.js?v=1"></script>
   <script src="news.js?v=15"></script>
   <script src="pwa.js?v=2"></script>
 </body>
