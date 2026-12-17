@@ -626,7 +626,7 @@
   ];
 
   const rnd = n => Math.floor(Math.random() * n);
-  const shuffleArr = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const shuffleArr = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1);[b[i], b[j]] = [b[j], b[i]]; } return b; };
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
@@ -634,7 +634,8 @@
     const p = task.place || '';
     if (/병원|내과|안과|치과|약국|안경원/.test(p)) return 'assets/why/bg_clinic.jpg';
     if (/한식당|국밥|국수|분식|백반|고깃집|경양식|양식/.test(p)) return 'assets/why/bg_restaurant.jpg';
-    if (/카페|찻집|빵집|피자|샌드위치/.test(p)) return 'assets/why/bg_cafe_bakery.jpg';
+    if (/카페|찻집|빵집|피자/.test(p)) return 'assets/why/bg_cafe_bakery.jpg';
+    if (/샌드위치/.test(p)) return 'assets/why/bg_market_shop.jpg';
     if (/명품|라운지|호텔/.test(p)) return 'assets/why/bg_boutique.jpg';
     return 'assets/why/bg_office.jpg';
   }
@@ -675,7 +676,7 @@
     }
     if (m) {
       if (m.workplaceStageDay !== today) {
-        const nextType = m.workplaceStageType === 'why' ? 'train' : 'why';
+        const nextType = m.workplaceStageType === 'train' ? 'context' : 'train';
         m.workplaceStageDay = today;
         m.workplaceStageType = nextType;
         if (typeof saveMember === 'function') saveMember();
@@ -689,9 +690,9 @@
         };
       }
       return {
-        type: 'why',
-        label: '💼 왜라고 질문하기',
-        guide: '후배에게 "왜?"라고 물어서 진짜 원인을 알아 와요',
+        type: 'context',
+        label: '💬 무슨 뜻일까?',
+        guide: '짧은 대화를 읽고 무슨 뜻인지 내 말로 직접 적어 봐요',
       };
     }
     return {
@@ -816,8 +817,7 @@
       .tr-step-ico{font-size:26px;flex:0 0 32px;text-align:center;}
       .tr-progress-box{margin:10px 0 6px;background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:16px;padding:10px 12px;text-align:left;}
       .tr-progress-hd{font-family:'Jua';font-size:16px;color:#475569;margin-bottom:6px;}
-      .tr-progress-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;margin-bottom:5px;font-size:17px;font-weight:700;color:#1E293B;line-height:1.4;word-break:keep-all;}
-      .tr-progress-row span:first-child{white-space:nowrap;flex-shrink:0;}
+      .tr-progress-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;margin-bottom:5px;font-size:17px;font-weight:700;color:#1E293B;}
       .tr-progress-row:last-child{margin-bottom:0;}
       .tr-progress-row.ok{background:#ECFDF5;border-color:#6EE7B7;color:#065F46;}
       .tr-progress-row.bad{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B;}
@@ -886,8 +886,8 @@
             <div class="wy-ctx-strip" id="trCtxStrip">
               <b>📌 오늘의 과제: [${esc(task.place)}] ${esc(task.title)}</b>
               ${mode === 'learn'
-                ? `${srFace} ${esc(srName)}이 알려주신 4단계 순서를 기억해서 맞을 때까지 직접 해 보세요!`
-                : `어제 ${srFace} ${esc(srName)}께 배운 [${esc(task.title)}] 순서를 ${jrFace} ${esc(jrName)}에게 그대로 가르쳐 주세요!`}
+          ? `${srFace} ${esc(srName)}이 알려주신 4단계 순서를 기억해서 맞을 때까지 직접 해 보세요!`
+          : `어제 ${srFace} ${esc(srName)}께 배운 [${esc(task.title)}] 순서를 ${jrFace} ${esc(jrName)}에게 그대로 가르쳐 주세요!`}
             </div>
             <div class="wy-help-bar">
               <button type="button" class="wy-help-btn explain" id="trExplainBtn">📖 상황 자세히 알려주기</button>
@@ -968,10 +968,10 @@
         const nowHtml = phase === 'study'
           ? `화면 아래에 적힌 <b>1번부터 ${task.steps.length}번까지의 순서</b>를 눈으로 천천히 읽고 외우신 뒤, 파란 시작 버튼을 눌러 주세요.`
           : phase === 'do'
-          ? `방금 선배님께 배운 순서 중 <b>${stepIdx + 1}번째로 해야 할 일</b>을 보기에서 골라 눌러 주세요. 틀리면 선배님께 혼나고 다시 배울 수 있어요!`
-          : phase === 'teach'
-          ? `후배 <b>${esc(jrName)}</b>에게 <b>${stepIdx + 1}번째로 해야 할 일</b>을 골라 알려주세요. 기억이 안 나면 [💡 선배님께 다시 여쭤보기]를 누르셔도 돼요.`
-          : `모든 과정을 잘 마치셨어요! 아래 버튼을 눌러 다음으로 넘어가세요.`;
+            ? `방금 선배님께 배운 순서 중 <b>${stepIdx + 1}번째로 해야 할 일</b>을 보기에서 골라 눌러 주세요. 틀리면 선배님께 혼나고 다시 배울 수 있어요!`
+            : phase === 'teach'
+              ? `후배 <b>${esc(jrName)}</b>에게 <b>${stepIdx + 1}번째로 해야 할 일</b>을 골라 알려주세요. 기억이 안 나면 [💡 선배님께 다시 여쭤보기]를 누르셔도 돼요.`
+              : `모든 과정을 잘 마치셨어요! 아래 버튼을 눌러 다음으로 넘어가세요.`;
         detailEl.innerHTML = `
           <div class="wy-detail-head">
             <span class="wy-detail-title">📖 이번 상황 쉽게 이해하기</span>
@@ -1227,7 +1227,6 @@
         phase = 'review';
         renderDetail();
         area.innerHTML = '';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         locEl.textContent = `🔎 ${srName}의 검토 시간`;
         say('sr', `어디 보자, ${jrName}가 어제 제가 알려준 [${task.title}] 순서를 제대로 배웠는지 하나씩 검토해 볼게요!`);
 

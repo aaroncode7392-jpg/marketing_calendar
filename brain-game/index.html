@@ -4250,7 +4250,7 @@
       const lv2 = d => Math.min(MAX_DOMAIN_LEVEL, domainLevel(d) + 1);
       // 엄마 계정은 격일로 '순서 익히기' 자리가 '편의점 가기(방향 연습)'로 바뀐다 (그날은 왜/순서익히기 교대 순번이 넘어가지 않는다)
       const dirMeta = (window.DIR && DIR.stageMetaForToday) ? DIR.stageMetaForToday() : null;
-      const wp = dirMeta || ((window.TRAIN && TRAIN.pickStageMeta) ? TRAIN.pickStageMeta() : { type: 'why', label: '💼 원인 알아 오기', domain: 'reason' });
+      const wp = dirMeta || ((window.TRAIN && TRAIN.pickStageMeta) ? TRAIN.pickStageMeta() : { type: 'context', label: '💬 무슨 뜻일까?', domain: 'reason' });
       return [
         { type: 'speed', label: '⚡ 순간 포착', domain: 'speed', lv: lv2('speed') },
         { type: wp.type, label: wp.label, domain: 'reason', guide: wp.guide, mode: wp.mode },
@@ -4291,6 +4291,8 @@
     const STAGE_GUIDE = {
       speed: '잠깐 보인 그림의 자리를 기억해서 눌러요',
       why: '후배에게 "왜?"라고 물어서 원인을 알아 와요',
+      context: '짧은 대화를 읽고 무슨 뜻인지 내 말로 직접 적어 봐요',
+      direction: '길 위에 서서 안내문을 읽고 알맞은 방향으로 편의점까지 걸어가요',
       train: '선배에게 배운 순서를 기억해 맞을 때까지 해 보고, 다음 날 후배에게 가르쳐 줘요',
       memory: '같은 그림 카드 두 장을 찾아요',
       math: '계산 문제를 풀어요',
@@ -4528,6 +4530,7 @@
       else if (stage.type === 'train') { if (window.TRAIN) TRAIN.play({ onDone, mode: stage.mode }); else if (window.WHY) WHY.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
       else if (stage.type === 'clean') { if (window.CLEAN) CLEAN.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'object', onDone }); }
       else if (stage.type === 'direction') { if (window.DIR) DIR.play({ onDone }); else if (window.TRAIN) TRAIN.play({ onDone, mode: 'learn' }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
+      else if (stage.type === 'context') { if (window.CTX) CTX.play({ onDone }); else if (window.WHY) WHY.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
     }
     function stageBar() {
       if (!session) return '';
@@ -7146,6 +7149,13 @@
             </select>
             <button type="button" class="adm-lab-go" id="admPlayDirBtn">바로 하기 ▶</button>
           </div>
+          <div class="adm-lab-main" style="background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border-color:#C4B5FD;">
+            <span class="adm-lab-main-t" style="color:#5B21B6;">💬 무슨 뜻일까?</span>
+            <select class="adm-lab-sel" id="admCtxLv" aria-label="무슨 뜻일까 단계" style="border-color:#C4B5FD;">
+              <option value="1">1단계</option><option value="2">2단계</option><option value="3">3단계</option><option value="4">4단계</option>
+            </select>
+            <button type="button" class="adm-lab-go" id="admPlayCtxBtn" style="background:#6366F1;box-shadow:0 2px 0 #4338CA;">바로 하기 ▶</button>
+          </div>
           <div class="adm-lab-grid">
             <button type="button" class="adm-lab-btn" id="admPlayWhyBtn">💼 왜? 게임(함정)</button>
             <button type="button" class="adm-lab-btn" id="admPlayWxBtn">🌤️ 날씨 브리핑</button>
@@ -7289,6 +7299,15 @@
         setGameBackground('assets/bg_landscape_' + (Math.floor(Math.random() * 10) + 1) + '.jpg');
         if (window.DIR) DIR.play({ lv, onDone: (score) => showPracticeResult('direction', score) });
       });
+      const ctxLvSel = card.querySelector('#admCtxLv');
+      if (ctxLvSel && currentMember && Number.isFinite(currentMember.ctxLevel)) {
+        ctxLvSel.value = String(Math.min(4, Math.max(1, currentMember.ctxLevel)));
+      }
+      card.querySelector('#admPlayCtxBtn').addEventListener('click', () => {
+        const lv = Number(ctxLvSel ? ctxLvSel.value : 1) || 1;
+        setGameBackground('assets/bg_landscape_' + (Math.floor(Math.random() * 10) + 1) + '.jpg');
+        if (window.CTX) CTX.play({ lv, onDone: (score) => showPracticeResult('context', score) });
+      });
       card.querySelector('#admPlayWhyBtn').addEventListener('click', () => playPractice('why'));
       card.querySelector('#admPlayWxBtn').addEventListener('click', () => {
         if (window.WEATHER && WEATHER.showBriefModal) WEATHER.showBriefModal({ onShowVerse: () => showVerseCard(true) });
@@ -7375,6 +7394,7 @@
           <button class="btn btn-ghost practice-btn" data-type="mathhard" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">🧮<br>심화계산</button>
           <button class="btn btn-ghost practice-btn" data-type="typing" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">✍️<br>명언쓰기</button>
           <button class="btn btn-ghost practice-btn" data-type="clean" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">🧹 청소 심부름 (말씀 외워서 순서대로)</button>
+          <button class="btn btn-ghost practice-btn" data-type="context" style="margin:0;font-size:14px;padding:13px 4px;line-height:1.5;grid-column:1/-1;border-color:#7C3AED;color:#5B21B6;font-weight:800;">💬 무슨 뜻일까? (대화 문맥 주관식 연습)</button>
           <button class="btn btn-ghost practice-btn" data-type="why" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">💼 왜라고 질문하기 ("왜?"라고 끝까지 물어보기)</button>
           ${currentMember && (currentMember.birthdate === '691105' || currentMember.birthdate === '941128') ? '<button class="btn btn-ghost practice-btn" data-type="direction" style="margin:0;font-size:14px;padding:13px 4px;line-height:1.5;grid-column:1/-1;border-color:#16A34A;color:#166534;font-weight:800;">🏪 편의점 가기 (왼쪽·오른쪽 방향 연습)</button>' : ''}
           <button class="btn btn-ghost practice-btn" data-type="train-learn" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">👩‍🍳 선배에게 일 배우기 (레시피·응대 순서 외워서 하기)</button>
@@ -7467,6 +7487,7 @@
       else if (type === 'train' && window.TRAIN) TRAIN.play({ onDone });
       else if (type === 'train-learn' && window.TRAIN) TRAIN.play({ onDone, mode: 'learn' });
       else if (type === 'direction' && window.DIR) DIR.play({ onDone });
+      else if (type === 'context' && window.CTX) CTX.play({ onDone });
       else if (type === 'train-teach' && window.TRAIN) TRAIN.play({ onDone, mode: 'teach' });
     }
     function showPracticeResult(type, score) {
@@ -7961,6 +7982,7 @@
       if (window.CLEAN) CLEAN.injectAdminPanel(v, member);
       if (window.WHY) WHY.injectAdminPanel(v, member);
       if (window.DIR) DIR.injectAdminPanel(v, member);
+      if (window.CTX) CTX.injectAdminPanel(v, member);
       if (window.TRAIN) TRAIN.injectAdminPanel(v, member);
       v.querySelector('#back').addEventListener('click', renderAdminDashboard);
       v.querySelector('#back2').addEventListener('click', renderAdminDashboard);
@@ -8034,8 +8056,9 @@
   <script src="video.js?v=4"></script>
   <script src="clean.js?v=7"></script>
   <script src="why.js?v=12"></script>
-  <script src="train.js?v=2"></script>
+  <script src="train.js?v=3"></script>
   <script src="direction.js?v=7"></script>
+  <script src="context.js?v=1"></script>
   <script src="news.js?v=15"></script>
   <script src="pwa.js?v=2"></script>
 </body>
