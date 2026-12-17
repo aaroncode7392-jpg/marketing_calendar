@@ -645,7 +645,7 @@
         </div>
         <div class="cx-form" id="cxForm">
           <div class="cx-inp-row">
-            <input type="text" class="cx-inp" id="cxInp" placeholder="${esc(item.placeholder || '짧게 적어 보세요')}" autocomplete="off">
+            <input type="text" class="cx-inp" id="cxInp" placeholder="핵심 단어 1~2개로 적어 보세요" autocomplete="off">
             ${SpeechRec ? '<button type="button" class="cx-mic" id="cxMic" title="말로 입력하기">🎤</button>' : ''}
           </div>
           <div class="cx-actions">
