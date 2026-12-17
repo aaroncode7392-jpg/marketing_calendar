@@ -13,7 +13,7 @@
   const STREAK_GOAL = 4, MAX_Q = 12;
   const TIMER_SEC = [0, 0, 0, 7, 7, 5, 5, 3]; // 단계별 한 번 누를 때 제한 시간(초), 0 = 없음 (3단계 7초 → 5단계 5초 → 7단계 3초)
   const RETRY_BONUS = 1.5;                    // 시간이 끝난 뒤 같은 문제를 다시 풀 때는 시간을 더 준다
-  const MOM = '691105';
+  const MOM = '691105', ADMIN = '941128';
 
   const NAME = { up: '앞', down: '뒤', left: '왼쪽', right: '오른쪽' };
   const GO = { up: '앞으로', down: '뒤로', left: '왼쪽으로', right: '오른쪽으로' };
@@ -173,307 +173,49 @@
     return `<div class="dr-ex-open">${open}</div>${bodyMapHtml(exp, pressed)}${lines.map(l => `<div class="dr-ex-line">${l}</div>`).join('')}<div class="dr-ex-close">방향 뜻이 조금 더 또렷해지셨죠? 다음 문제도 같이 해봐요! 💪</div>`;
   }
 
-  // ---------------- 1인칭 3D 사거리(4-way intersection) 렌더러 ----------------
-  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // ---------------- 카메라 움직임 (한 번 누를 때 걷는 한 걸음) ----------------
+  // 앞: 부드럽게 출발해 부드럽게 멈춤 · 뒤: 제자리에서 빠르게 휙 180° 돌고 곧바로 걸어 나감 · 좌/우: 도는 동안 갈림길로 들어감
+  const EYE_Y = 1.75;
+  const MOVE_MS = { up: 900, down: 720, left: 950, right: 950 };
+  const clamp01 = t => Math.min(1, Math.max(0, t));
+  const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const smooth = t => t * t * (3 - 2 * t);
+  function camPose(dir, p) {
+    const t = clamp01(p);
+    let x = 0, z = 0, yaw = 0, steps = 4, dip = 0;
+    if (dir === 'up') {
+      z = 5.6 * easeInOut(t); steps = 5;
+    } else if (dir === 'down') {
+      yaw = Math.PI * easeInOut(clamp01(t / 0.42));          // 앞쪽 42% 동안 빠르게 뒤돌기
+      z = -6.4 * smooth(clamp01((t - 0.25) / 0.75));         // 거의 다 돌았을 때부터 바로 걷기 시작(출발이 툭 튀지 않게 부드럽게)
+      steps = 3; dip = 0.05 * Math.sin(Math.PI * clamp01(t / 0.42)); // 몸을 돌릴 때 시선이 살짝 낮아짐
+    } else {
+      const s = dir === 'left' ? -1 : 1;
+      yaw = s * (Math.PI / 2) * easeInOut(clamp01(t / 0.55));
+      z = 6.4 * easeInOut(clamp01(t / 0.70));
+      x = s * 7.0 * easeInOut(clamp01((t - 0.35) / 0.65));
+    }
+    const bob = Math.sin(t * Math.PI * 2 * steps) * 0.05 * Math.sin(Math.PI * t); // 걸음마다 시선이 위아래로 살짝
+    return { x, z, yaw, y: EYE_Y + bob - dip };
+  }
+
+  // ---------------- 장면 그리기 ----------------
+  // 진짜 3D(direction_3d.js)가 준비돼 있으면 3D로, 아니면(불러오는 중·느린 폰) 캔버스 그림(direction_scene.js)으로 그린다
+  let lastSceneArgs = null, modeBadge = null;
   function drawScene(cv, storeSide, seed, camOpt) {
-    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, R = mulberry(seed || 7);
-    const cam = Object.assign({ x: 0, y: 1.75, z: 0, yaw: 0 }, camOpt || {});
-    const fov = W * 0.72, cx = W * 0.5, cy = H * 0.45;
-    const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
-    const NEAR = 0.45;
-
-    function toCam(wx, wy, wz) {
-      const dx = wx - cam.x, dy = wy - cam.y, dz = wz - cam.z;
-      return {
-        x: dx * cosY - dz * sinY,
-        y: dy,
-        z: dx * sinY + dz * cosY,
-      };
-    }
-    function clipPoly(pts) {
-      const out = [];
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i], b = pts[(i + 1) % pts.length];
-        const aIn = a.z >= NEAR, bIn = b.z >= NEAR;
-        if (aIn && bIn) out.push(b);
-        else if (aIn && !bIn) {
-          const t = (NEAR - a.z) / (b.z - a.z);
-          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR });
-        } else if (!aIn && bIn) {
-          const t = (NEAR - a.z) / (b.z - a.z);
-          out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: NEAR });
-          out.push(b);
-        }
-      }
-      return out;
-    }
-    function proj(p) { return [cx + (p.x / p.z) * fov, cy - (p.y / p.z) * fov]; }
-    function drawPoly3D(worldPts, fill, stroke) {
-      const cp = clipPoly(worldPts.map(([x, y, z]) => toCam(x, y, z)));
-      if (cp.length < 3) return null;
-      const sp = cp.map(proj);
-      ctx.beginPath();
-      ctx.moveTo(sp[0][0], sp[0][1]);
-      for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
-      ctx.closePath();
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
-      return sp;
-    }
-
-    // 1) 여름 여의도 하늘: 선명한 코발트 블루 + 여름 햇살 글로우 + 뭉게구름
-    let g = ctx.createLinearGradient(0, 0, 0, cy + 4);
-    g.addColorStop(0, '#1D74F5'); g.addColorStop(0.58, '#56B4FF'); g.addColorStop(1, '#D8F3FF');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, cy + 4);
-
-    // 여름 햇살
-    const sunX = W * 0.78 - cam.yaw * (W * 0.42), sunY = 30;
-    const sunG = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, 56);
-    sunG.addColorStop(0, 'rgba(255,253,230,.95)');
-    sunG.addColorStop(0.35, 'rgba(254,240,138,.45)');
-    sunG.addColorStop(1, 'rgba(254,240,138,0)');
-    ctx.fillStyle = sunG; ctx.fillRect(0, 0, W, cy + 4);
-
-    // 뭉게구름 (360° 전방위 회전 대응)
-    const cloudShift = -cam.yaw * (W * 0.55);
-    for (let k = -2; k <= 2; k++) {
-      [[W * .16, 36, 22], [W * .50, 44, 18], [W * .84, 28, 21]].forEach(([bx, by, r]) => {
-        const x = bx + cloudShift + k * W;
-        if (x < -90 || x > W + 90) return;
-        ctx.fillStyle = 'rgba(255,255,255,.94)';
-        ctx.beginPath();
-        ctx.arc(x, by, r, 0, 7); ctx.arc(x + r * .88, by + 4, r * .8, 0, 7); ctx.arc(x - r * .86, by + 5, r * .72, 0, 7);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(186,230,253,.35)';
-        ctx.beginPath(); ctx.ellipse(x, by + r * .48, r * 1.35, r * .35, 0, 0, 7); ctx.fill();
-      });
-    }
-
-    // 여의도 원경 스카이라인 (63빌딩 황금빛 타워 + IFC/파크원 유리 마천루, 360° 회전 대응)
-    const skyShift = -cam.yaw * (W * 0.48);
-    for (let k = -2; k <= 2; k++) {
-      const ox = skyShift + k * W;
-      const towers = [
-        [24, 34, 22, '#93C5FD'], [52, 52, 24, '#7DD3FC'], [82, 42, 18, '#A5B4FC'],
-        [136, 62, 22, '#60A5FA'], [166, 78, 20, '#F59E0B', true], // 63빌딩 황금 실루엣!
-        [194, 48, 24, '#93C5FD'], [254, 58, 24, '#60A5FA'], [286, 44, 20, '#7DD3FC'], [316, 64, 24, '#818CF8'],
-      ];
-      towers.forEach(([tx, th, tw, col, is63]) => {
-        const rx = tx + ox;
-        if (rx + tw < -10 || rx > W + 10) return;
-        ctx.save();
-        ctx.globalAlpha = is63 ? 0.58 : 0.42;
-        if (is63) {
-          const tg = ctx.createLinearGradient(rx, cy - th, rx + tw, cy);
-          tg.addColorStop(0, '#FDE68A'); tg.addColorStop(0.5, '#F59E0B'); tg.addColorStop(1, '#B45309');
-          ctx.fillStyle = tg;
-          ctx.beginPath();
-          ctx.moveTo(rx + 3, cy - th); ctx.lineTo(rx + tw - 3, cy - th);
-          ctx.lineTo(rx + tw, cy + 2); ctx.lineTo(rx, cy + 2);
-          ctx.closePath(); ctx.fill();
-        } else {
-          ctx.fillStyle = col;
-          ctx.fillRect(rx, cy - th, tw, th + 2);
-          ctx.fillStyle = 'rgba(255,255,255,.35)';
-          ctx.fillRect(rx + 3, cy - th + 4, tw * 0.35, th - 6);
-        }
-        ctx.restore();
-      });
-    }
-
-    // 2) 바닥 기본 (여의도 밝은 보도블록) + 4거리(시원한 아스팔트 교차로)
-    const gg = ctx.createLinearGradient(0, cy, 0, H);
-    gg.addColorStop(0, '#E7E2D5'); gg.addColorStop(1, '#D5CCB8');
-    ctx.fillStyle = gg; ctx.fillRect(0, cy, W, H - cy);
-
-    const IZ = 7.4, RW = 3.1; // 사거리 중심 z=7.4, 도로 반폭 3.1 (폭 6.2)
-    // 남북 도로 (앞·뒤 전체 길게 연결)
-    drawPoly3D([[-RW, 0, -40], [RW, 0, -40], [RW, 0, 44], [-RW, 0, 44]], '#526071');
-    // 동서 도로 (왼쪽·오른쪽 갈림길!)
-    drawPoly3D([[-44, 0, IZ - RW], [44, 0, IZ - RW], [44, 0, IZ + RW], [-44, 0, IZ + RW]], '#526071');
-    // 사거리 교차로 중앙 아스팔트 + 연석 테두리
-    drawPoly3D([[-RW, 0.005, IZ - RW], [RW, 0.005, IZ - RW], [RW, 0.005, IZ + RW], [-RW, 0.005, IZ + RW]], '#5D6C7F');
-
-    // 도로 중앙 노란 점선 (앞·뒤·좌·우 모두 이어짐)
-    for (let z = -34; z <= 36; z += 3.2) {
-      if (z > IZ - RW - 1.4 && z < IZ + RW + 0.6) continue;
-      drawPoly3D([[-0.11, 0.01, z], [0.11, 0.01, z], [0.11, 0.01, z + 1.6], [-0.11, 0.01, z + 1.6]], '#FDE047');
-    }
-    for (let x = -34; x <= 34; x += 3.2) {
-      if (x > -RW - 1.4 && x < RW + 0.6) continue;
-      drawPoly3D([[x, 0.01, IZ - 0.11], [x + 1.6, 0.01, IZ - 0.11], [x + 1.6, 0.01, IZ + 0.11], [x, 0.01, IZ + 0.11]], '#FDE047');
-    }
-    // 횡단보도 (4방향 사거리 표시!)
-    for (let i = -2; i <= 2; i++) {
-      const s = i * 1.05;
-      drawPoly3D([[s - 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 0.25], [s + 0.3, 0.012, IZ + RW + 1.45], [s - 0.3, 0.012, IZ + RW + 1.45]], 'rgba(255,255,255,.94)');
-      drawPoly3D([[s - 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 1.45], [s + 0.3, 0.012, IZ - RW - 0.25], [s - 0.3, 0.012, IZ - RW - 0.25]], 'rgba(255,255,255,.88)');
-      drawPoly3D([[-RW - 1.45, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s - 0.3], [-RW - 0.25, 0.012, IZ + s + 0.3], [-RW - 1.45, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.94)');
-      drawPoly3D([[RW + 0.25, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s - 0.3], [RW + 1.45, 0.012, IZ + s + 0.3], [RW + 0.25, 0.012, IZ + s + 0.3]], 'rgba(255,255,255,.94)');
-    }
-
-    // 3) 여의도 4거리 주변 모던 유리·파스텔 건물 목록
-    const palette = ['#F8FAFC', '#E0F2FE', '#FEF3C7', '#E2E8F0', '#DCFCE7', '#EDE9FE'];
-    const shopNames = ['여의도카페', '베이커리', '약국', '플라워', '서점', '문구'];
-    const pickCol = () => palette[Math.floor(R() * palette.length)];
-    const pickShop = () => shopNames[Math.floor(R() * shopNames.length)];
-
-    const buildings = [
-      // 가까운 왼쪽·오른쪽 모퉁이 (사거리 입구 양옆)
-      { x0: -11.2, x1: -4.9, z0: -3.5, z1: 2.9, h: 6.4, col: pickCol(), sign: pickShop(), signFace: 'E' },
-      { x0: 4.9, x1: 11.2, z0: -3.5, z1: 2.9, h: 6.2, col: pickCol(), sign: pickShop(), signFace: 'W' },
-      // 사거리 건너편 왼쪽·오른쪽 모퉁이
-      { x0: -11.2, x1: -4.9, z0: 11.9, z1: 18.4, h: 6.8, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '24시 편의점' : pickShop(), signFace: 'S' },
-      { x0: 4.9, x1: 11.2, z0: 11.9, z1: 18.4, h: 6.6, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '24시 편의점' : pickShop(), signFace: 'S' },
-      // 정면 길 안쪽 (직진 방향 고층 빌딩)
-      { x0: -10.5, x1: -4.9, z0: 20.8, z1: 27.8, h: 8.6, col: pickCol() },
-      { x0: 4.9, x1: 10.5, z0: 20.8, z1: 27.8, h: 8.4, col: pickCol() },
-      // 정면 끝 (storeSide === 'up' 이면 정면 24시 편의점!)
-      { x0: -3.8, x1: 3.8, z0: 27.5, z1: 33.0, h: 5.4, col: storeSide === 'up' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'up', sign: storeSide === 'up' ? '24시 편의점' : '여의도공원', signFace: 'S' },
-      // 왼쪽 갈림길 안쪽 건물들 (왼쪽으로 회전하면 정면에 펼쳐짐!)
-      { x0: -20.2, x1: -12.8, z0: 11.9, z1: 17.8, h: 7.2, col: pickCol(), sign: pickShop(), signFace: 'S' },
-      { x0: -20.2, x1: -12.8, z0: -2.4, z1: 2.9, h: 6.4, col: pickCol() },
-      { x0: -28.5, x1: -22.5, z0: 4.2, z1: 10.6, h: 5.6, col: storeSide === 'left' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'left', sign: storeSide === 'left' ? '24시 편의점' : '여의도공원', signFace: 'E' },
-      // 오른쪽 갈림길 안쪽 건물들 (오른쪽으로 회전하면 정면에 펼쳐짐!)
-      { x0: 12.8, x1: 20.2, z0: 11.9, z1: 17.8, h: 7.2, col: pickCol(), sign: pickShop(), signFace: 'S' },
-      { x0: 12.8, x1: 20.2, z0: -2.4, z1: 2.9, h: 6.4, col: pickCol() },
-      { x0: 22.5, x1: 28.5, z0: 4.2, z1: 10.6, h: 5.6, col: storeSide === 'right' ? '#FFFFFF' : pickCol(), isStore: storeSide === 'right', sign: storeSide === 'right' ? '24시 편의점' : '여의도공원', signFace: 'W' },
-      // 뒤쪽(남쪽) 여의도 거리 건물들 (뒤로 180° 돌아서면 눈앞에 펼쳐짐!)
-      { x0: -11.2, x1: -4.9, z0: -13.0, z1: -6.2, h: 6.8, col: pickCol(), sign: pickShop(), signFace: 'E' },
-      { x0: 4.9, x1: 11.2, z0: -13.0, z1: -6.2, h: 6.6, col: pickCol(), sign: pickShop(), signFace: 'W' },
-      { x0: -10.6, x1: -4.9, z0: -22.5, z1: -15.5, h: 8.0, col: pickCol() },
-      { x0: 4.9, x1: 10.6, z0: -22.5, z1: -15.5, h: 7.8, col: pickCol() },
-      { x0: -4.2, x1: 4.2, z0: -30.5, z1: -25.0, h: 5.8, col: '#F0F9FF', sign: '여의도역', signFace: 'N' },
-    ];
-
-    // 여름 여의도 가로수(풍성한 초록 플라타너스 나무들 — 앞·뒤·좌·우 사방 배치)
-    const trees = [
-      { x: -4.1, z: 3.4 }, { x: 4.1, z: 3.4 },
-      { x: -4.1, z: 11.4 }, { x: 4.1, z: 11.4 },
-      { x: -4.1, z: 19.6 }, { x: 4.1, z: 19.6 },
-      { x: -12.0, z: 11.4 }, { x: -12.0, z: 3.4 },
-      { x: 12.0, z: 11.4 }, { x: 12.0, z: 3.4 },
-      { x: -4.1, z: -5.2 }, { x: 4.1, z: -5.2 },
-      { x: -4.1, z: -14.2 }, { x: 4.1, z: -14.2 },
-    ];
-
-    // 화가 알고리즘: 건물 + 가로수를 함께 거리순 정렬해서 자연스럽게 겹치기
-    const items = [
-      ...buildings.map((b) => ({ kind: 'b', b, dist: Math.hypot((b.x0 + b.x1) * 0.5 - cam.x, (b.z0 + b.z1) * 0.5 - cam.z) })),
-      ...trees.map((tr) => ({ kind: 't', tr, dist: Math.hypot(tr.x - cam.x, tr.z - cam.z) })),
-    ];
-    items.sort((a, b) => b.dist - a.dist);
-
-    function drawTree3D(tr) {
-      const base = toCam(tr.x, 0, tr.z);
-      if (base.z < NEAR + 0.2) return;
-      const top = toCam(tr.x, 2.75, tr.z);
-      const [bx, by] = proj(base);
-      const [, ty] = proj(top);
-      const sc = fov / base.z;
-      const r = Math.max(5, sc * 1.05);
-      // 시원한 여름 나무 그늘
-      ctx.save();
-      ctx.fillStyle = 'rgba(15,23,42,.18)';
-      ctx.beginPath(); ctx.ellipse(bx + r * 0.25, by, r * 0.95, Math.max(2, r * 0.24), 0, 0, 7); ctx.fill();
-      // 나무 기둥
-      const tw = Math.max(2, sc * 0.22);
-      ctx.fillStyle = '#78350F';
-      ctx.fillRect(bx - tw * 0.5, ty + r * 0.45, tw, Math.max(2, by - (ty + r * 0.45)));
-      // 풍성한 여름 초록 수관 (3겹 명암)
-      ctx.fillStyle = '#15803D';
-      ctx.beginPath(); ctx.arc(bx, ty + r * 0.15, r, 0, 7); ctx.fill();
-      ctx.fillStyle = '#22C55E';
-      ctx.beginPath();
-      ctx.arc(bx - r * 0.42, ty + r * 0.08, r * 0.72, 0, 7);
-      ctx.arc(bx + r * 0.42, ty + r * 0.05, r * 0.74, 0, 7);
-      ctx.arc(bx, ty - r * 0.28, r * 0.76, 0, 7);
-      ctx.fill();
-      ctx.fillStyle = '#86EFAC';
-      ctx.beginPath(); ctx.arc(bx + r * 0.18, ty - r * 0.34, r * 0.36, 0, 7); ctx.fill();
-      ctx.restore();
-    }
-
-    function drawFaceText(pts3D, label, bg, fg) {
-      const sp = drawPoly3D(pts3D, bg);
-      if (!sp || sp.length < 4) return;
-      const xs = sp.map(p => p[0]), ys = sp.map(p => p[1]);
-      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-      const bw = maxX - minX, bh = maxY - minY;
-      if (bw < 18 || bh < 8) return;
-      const fs = Math.max(9, Math.min(20, Math.min(bh * 0.66, bw / Math.max(2, label.length) * 0.95)));
-      ctx.save();
-      ctx.fillStyle = fg || '#FFFFFF';
-      ctx.font = `900 ${fs.toFixed(1)}px 'Jua', sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(label, (minX + maxX) * 0.5, (minY + maxY) * 0.5);
-      ctx.restore();
-    }
-
-    function drawBuildingFace(b, face, shade) {
-      const { x0, x1, z0, z1, h } = b;
-      let pts;
-      if (face === 'S') pts = [[x0, 0, z0], [x1, 0, z0], [x1, h, z0], [x0, h, z0]];
-      else if (face === 'N') pts = [[x1, 0, z1], [x0, 0, z1], [x0, h, z1], [x1, h, z1]];
-      else if (face === 'W') pts = [[x0, 0, z1], [x0, 0, z0], [x0, h, z0], [x0, h, z1]];
-      else pts = [[x1, 0, z0], [x1, 0, z1], [x1, h, z1], [x1, h, z0]];
-
-      const sp = drawPoly3D(pts, b.col, 'rgba(15,23,42,.10)');
-      if (!sp) return;
-      if (shade > 0) drawPoly3D(pts, `rgba(15,23,42,${shade})`);
-
-      const lerp3 = (pA, pB, u) => [pA[0] + (pB[0] - pA[0]) * u, pA[1] + (pB[1] - pA[1]) * u, pA[2] + (pB[2] - pA[2]) * u];
-      const subQuad = (u0, u1, v0, v1) => {
-        const b0 = lerp3(pts[0], pts[1], u0), b1 = lerp3(pts[0], pts[1], u1);
-        const t0 = [b0[0], h * v0, b0[2]], t1 = [b1[0], h * v0, b1[2]];
-        const t2 = [b1[0], h * v1, b1[2]], t3 = [b0[0], h * v1, b0[2]];
-        return [t0, t1, t2, t3];
-      };
-
-      const showSign = b.sign && (b.signFace === face || b.isStore);
-      const doorOpen = cam.doorOpen || 0;
-      if (b.isStore && showSign) {
-        // 24시 편의점: 밝은 실내 빛 + 자동문(도착 시 양옆으로 슬라이드!) + 초록/주황 띠 간판
-        drawPoly3D(subQuad(0.06, 0.94, 0.02, 0.48), '#FEF9C3', 'rgba(15,23,42,.12)');
-        if (doorOpen > 0.05) {
-          // 열린 문 안쪽 따뜻한 황금빛 실내!
-          const gap = 0.14 * doorOpen;
-          drawPoly3D(subQuad(0.50 - gap, 0.50 + gap, 0.02, 0.44), '#FDE047');
-          drawPoly3D(subQuad(0.34 - gap * 0.6, 0.50 - gap, 0.02, 0.44), '#93C5FD', 'rgba(15,23,42,.2)');
-          drawPoly3D(subQuad(0.50 + gap, 0.66 + gap * 0.6, 0.02, 0.44), '#93C5FD', 'rgba(15,23,42,.2)');
-        } else {
-          drawPoly3D(subQuad(0.36, 0.64, 0.02, 0.44), '#93C5FD', 'rgba(15,23,42,.18)');
-        }
-        drawFaceText(subQuad(0.04, 0.96, 0.50, 0.72), '24시 편의점', '#16A34A', '#FFFFFF');
-        drawPoly3D(subQuad(0.04, 0.96, 0.72, 0.78), '#F97316');
-      } else {
-        // 여의도 모던 유리 커튼월 창문 + 세련된 상가 간판
-        if (showSign) drawFaceText(subQuad(0.14, 0.86, 0.30, 0.44), b.sign, '#1E293B', '#FFFFFF');
-        const rows = h > 7.5 ? 3 : 2;
-        for (let r = 0; r < rows; r++) {
-          const v0 = 0.52 + r * (0.42 / rows), v1 = v0 + (0.30 / rows);
-          for (let col = 0; col < 3; col++) {
-            const u0 = 0.10 + col * 0.29, u1 = u0 + 0.21;
-            drawPoly3D(subQuad(u0, u1, v0, v1), '#7DD3FC', 'rgba(255,255,255,.35)');
-          }
-        }
-        if (!showSign) {
-          for (let col = 0; col < 3; col++) {
-            const u0 = 0.10 + col * 0.29, u1 = u0 + 0.21;
-            drawPoly3D(subQuad(u0, u1, 0.14, 0.38), '#BAE6FD');
-          }
-        }
-      }
-    }
-
-    items.forEach((it) => {
-      if (it.kind === 't') { drawTree3D(it.tr); return; }
-      const b = it.b;
-      if (cam.z < b.z0) drawBuildingFace(b, 'S', 0.0);
-      if (cam.z > b.z1) drawBuildingFace(b, 'N', 0.08);
-      if (cam.x < b.x0) drawBuildingFace(b, 'W', 0.12);
-      if (cam.x > b.x1) drawBuildingFace(b, 'E', 0.12);
-    });
+    lastSceneArgs = [cv, storeSide, seed, camOpt];
+    const used3d = Boolean(window.DIR_3D && DIR_3D.isReady(cv) && DIR_3D.render(storeSide, seed, camOpt));
+    if (!used3d) window.DIR_SCENE.drawScene(cv, storeSide, seed, camOpt);
+    if (modeBadge) modeBadge.textContent = used3d ? '3D' : (String((window.DIR_3D && DIR_3D.lastError) || '').startsWith('slow') ? '그림 화면 (느려서)' : '그림 화면');
+  }
+  const redrawLastScene = () => { if (lastSceneArgs) drawScene(...lastSceneArgs); };
+  // 화면에 실제로 보이는 장면 캔버스들 (흐리게 했다 돌아오는 효과를 둘 다에 준다)
+  function sceneSurfaces(cv) {
+    const gl = window.DIR_3D && DIR_3D.isReady(cv) ? DIR_3D.canvas() : null;
+    return gl ? [cv, gl] : [cv];
+  }
+  function setSurfaceStyle(cv, transition, opacity) {
+    sceneSurfaces(cv).forEach(el => { el.style.transition = transition; el.style.opacity = opacity; });
   }
 
   // ---------------- 화면 ----------------
@@ -485,13 +227,14 @@
       .dr-hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
       .dr-badge{background:#E0F2FE;color:#075985;font-family:'Jua';font-size:15px;padding:5px 12px;border-radius:999px;}
       .dr-streak{font-family:'Jua';font-size:16px;color:#B45309;background:#FEF3C7;padding:5px 12px;border-radius:999px;}
-      .dr-view{position:relative;width:100%;aspect-ratio:360/250;border-radius:18px;overflow:hidden;background:#BFE3FF;box-shadow:0 6px 18px rgba(15,23,42,.18);}
-      .dr-cv{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 44%;will-change:transform,opacity;}
+      .dr-view{position:relative;width:min(100%,calc(42vh * 360 / 440));margin:0 auto;aspect-ratio:360/440;border-radius:18px;overflow:hidden;background:#BFE3FF;box-shadow:0 6px 18px rgba(15,23,42,.18);}
+      .dr-cv{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 40%;will-change:transform,opacity;}
       .dr-edge{position:absolute;top:0;bottom:0;width:22%;pointer-events:none;display:flex;align-items:center;font-family:'Jua';font-size:20px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);transition:opacity .3s ease;}
       .dr-edge.l{left:0;background:linear-gradient(90deg,rgba(37,99,235,.62),rgba(37,99,235,0));padding-left:10px;}
       .dr-edge.r{right:0;justify-content:flex-end;background:linear-gradient(270deg,rgba(234,88,12,.62),rgba(234,88,12,0));padding-right:10px;}
       .dr-edge.off{opacity:.0;}
-      .dr-foot{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:22px;opacity:0;pointer-events:none;}
+      .dr-foot{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:22px;opacity:0;pointer-events:none;}
+      .dr-mode{position:absolute;left:8px;top:8px;z-index:2;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.55);color:#fff;font-size:12px;font-weight:700;pointer-events:none;}
       .dr-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;pointer-events:none;opacity:0;}
       .dr-ov.show{animation:drPop .9s ease both;}
       @keyframes drPop{0%{opacity:0;transform:scale(.6);}25%{opacity:1;transform:scale(1.1);}100%{opacity:0;transform:scale(1);}}
@@ -503,7 +246,7 @@
       .dr-timer{height:9px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin:8px 4px 0;}
       .dr-timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22C55E,#F59E0B,#EF4444);transform-origin:left center;}
       .dr-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px auto 4px;max-width:340px;}
-      .dr-k{height:84px;border:0;border-radius:20px;font-size:44px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .12s ease,box-shadow .12s ease;display:flex;align-items:center;justify-content:center;line-height:1;}
+      .dr-k{height:68px;border:0;border-radius:20px;font-size:44px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .12s ease,box-shadow .12s ease;display:flex;align-items:center;justify-content:center;line-height:1;}
       .dr-k:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
       .dr-k.up{background:#16A34A;grid-column:2;grid-row:1;} .dr-k.left{background:#2563EB;grid-column:1;grid-row:2;}
       .dr-k.right{background:#EA580C;grid-column:3;grid-row:2;} .dr-k.down{background:#7C3AED;grid-column:2;grid-row:3;}
@@ -553,7 +296,7 @@
             <span class="dr-streak" id="drStreak">⭐ 0 / ${STREAK_GOAL}</span>
           </div>
           <div class="dr-view" id="drView">
-            <canvas class="dr-cv" id="drCv" width="360" height="250"></canvas>
+            <canvas class="dr-cv" id="drCv" width="360" height="440"></canvas>
             <div class="dr-edge l${hideEdgeLabels ? ' off' : ''}"></div><div class="dr-edge r${hideEdgeLabels ? ' off' : ''}"></div>
             <div class="dr-foot" id="drFoot">👣</div>
             <div class="dr-ov" id="drOv"></div>
@@ -564,6 +307,17 @@
     app.appendChild(v);
     const cv = v.querySelector('#drCv'), body = v.querySelector('#drBody'), streakEl = v.querySelector('#drStreak');
     const ovEl = v.querySelector('#drOv'), footEl = v.querySelector('#drFoot');
+    // 선명하게: 폰 화면 밀도(최대 2배)에 맞춰 캔버스 해상도를 올린다
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(360 * dpr); cv.height = Math.round(440 * dpr); cv.__dpr = dpr;
+    // 관리자(941128)에게만 지금 3D로 그리는지, 그림 화면으로 그리는지 작게 보여 준다
+    modeBadge = null;
+    if (currentMember && currentMember.birthdate === ADMIN) {
+      modeBadge = document.createElement('div');
+      modeBadge.className = 'dr-mode';
+      v.querySelector('#drView').appendChild(modeBadge);
+    }
+    if (window.DIR_3D) DIR_3D.attach(v.querySelector('#drView'), cv, redrawLastScene);
 
     const clearTimer = () => { if (timerId) { clearInterval(timerId); timerId = null; } };
     const keyHandler = e => {
@@ -617,7 +371,7 @@
       api.current = q;
       stepIdx = 0; locked = false;
       drawScene(cv, q.storeSide, isRedo ? sceneSeed : (sceneSeed = Math.floor(Math.random() * 99999)));
-      cv.style.transition = 'none'; cv.style.transform = 'none'; cv.style.opacity = '1';
+      cv.style.transform = 'none'; setSurfaceStyle(cv, 'none', '1');
       const sec = (TIMER_SEC[qL] || 0) * (isRedo ? RETRY_BONUS : 1);
       body.innerHTML = `
         <div class="dr-text"><small>${isRedo ? '🌷 같은 문제를 다시 보여 드려요. 천천히 읽어 봐요' : (q.steps.length > 1 ? `차례대로 ${q.steps.length}번 눌러요` : '안내문을 읽고 눌러요')}</small>${esc(q.text)}</div>
@@ -655,52 +409,24 @@
       body.querySelector('#drRetry').addEventListener('click', () => ask(true));
     }
 
-    function animate(dir, ms = 680) {
+    function animate(dir) {
       return new Promise((resolve) => {
-        const dur = dir === 'down' ? Math.max(ms, 860) : ms;
+        const dur = MOVE_MS[dir] || 850;
         const t0 = performance.now();
         const side = (q && q.storeSide) || 'up';
         footEl.style.transition = 'none'; footEl.style.opacity = '1';
         const stepFrame = (now) => {
-          const p = Math.min(1, (now - t0) / dur);
-          const e = 1 - Math.pow(1 - p, 3); // cubic ease-out
-          const bob = Math.sin(p * Math.PI * 2) * 0.08;
-          let x = 0, z = 0, yaw = 0;
-          if (dir === 'up') {
-            z = 5.4 * e;
-          } else if (dir === 'down') {
-            // 몸을 뒤로 180° 완전히 돌아서 뒤쪽 여의도 거리를 바라보며 걸어감!
-            const turnP = Math.min(1, p / 0.65);
-            const te = turnP < 0.5 ? 2 * turnP * turnP : 1 - Math.pow(-2 * turnP + 2, 2) / 2;
-            yaw = Math.PI * te;
-            const walkP = Math.max(0, (p - 0.50) / 0.50);
-            const we = 1 - Math.pow(1 - walkP, 3);
-            z = -6.2 * we;
-          } else if (dir === 'left') {
-            // 사거리 중심으로 살짝 들어가면서 왼쪽(-90°)으로 시선 회전 + 좌회전 진입!
-            const turn = Math.min(1, p / 0.72);
-            const te = 1 - Math.pow(1 - turn, 3);
-            yaw = -(Math.PI * 0.5) * te;
-            z = 6.2 * Math.sin(e * Math.PI * 0.5);
-            x = -3.8 * Math.max(0, (p - 0.25) / 0.75);
-          } else if (dir === 'right') {
-            // 사거리 중심으로 살짝 들어가면서 오른쪽(+90°)으로 시선 회전 + 우회전 진입!
-            const turn = Math.min(1, p / 0.72);
-            const te = 1 - Math.pow(1 - turn, 3);
-            yaw = (Math.PI * 0.5) * te;
-            z = 6.2 * Math.sin(e * Math.PI * 0.5);
-            x = 3.8 * Math.max(0, (p - 0.25) / 0.75);
-          }
-          drawScene(cv, side, sceneSeed, { x, y: 1.75 + bob, z, yaw });
-          if (p < 1) {
-            requestAnimationFrame(stepFrame);
-          } else {
-            footEl.style.transition = 'opacity .25s ease'; footEl.style.opacity = '0';
-            setTimeout(() => {
-              drawScene(cv, side, sceneSeed, { x: 0, y: 1.75, z: 0, yaw: 0 });
-              resolve();
-            }, 120);
-          }
+          const p = clamp01((now - t0) / dur);
+          drawScene(cv, side, sceneSeed, camPose(dir, p));
+          if (p < 1) { requestAnimationFrame(stepFrame); return; }
+          footEl.style.transition = 'opacity .25s ease'; footEl.style.opacity = '0';
+          // 걸음이 끝나면 화면을 아주 잠깐 흐리게 했다가 처음 자리로 돌아온다(장면이 툭 바뀌는 느낌을 줄임)
+          setSurfaceStyle(cv, 'opacity .1s ease', '0.35');
+          setTimeout(() => {
+            drawScene(cv, side, sceneSeed, { x: 0, y: EYE_Y, z: 0, yaw: 0 });
+            setSurfaceStyle(cv, 'opacity .1s ease', '1');
+            setTimeout(resolve, 90);
+          }, 100);
         };
         requestAnimationFrame(stepFrame);
       });
@@ -774,7 +500,7 @@
         <button class="btn btn-primary" type="button" id="drNext" style="margin-top:8px;font-size:21px;padding:15px;">알겠어요, 다시 해볼게요 →</button>`;
       body.querySelector('#drReplay').addEventListener('click', async e => {
         const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
-        flash(ARROW[exp]); await animate(exp, 700); b.disabled = false;
+        flash(ARROW[exp]); await animate(exp); b.disabled = false;
       });
       body.querySelector('#drNext').addEventListener('click', () => {
         if (asked >= MAX_Q) return finish(false);
@@ -824,12 +550,12 @@
               ${nextLv > L ? `<span class="dr-win-chip up">🚀 ${nextLv}단계 열림!</span>` : '<span class="dr-win-chip up">👑 최고 단계 완료!</span>'}
             </div>
           </div>
-          ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">오늘은 아직 끝나지 않았어요. 다음 게임으로 넘어가요!</div>' : ''}
+          ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">아직 게임이 남았어요. 다음 게임으로 넘어가요!</div>' : ''}
           <button class="btn btn-primary" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '간식 챙기고 나가기 🛍️'}</button>`;
       } else {
         body.innerHTML = `
-          <div class="dr-intro" style="text-align:center;">오늘은 여기까지 열심히 하셨어요. 😊 연습할수록 점점 쉬워져요!<br><small style="font-size:15px;color:#475569;">틀린 횟수 ${wrong}번 · 푼 문제 ${asked}개</small></div>
-          ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">오늘은 아직 끝나지 않았어요. 다음 게임으로 넘어가요!</div>' : ''}
+          <div class="dr-intro" style="text-align:center;">천천히 잘 해 보셨어요. 😊 연습할수록 점점 쉬워져요!<br><small style="font-size:15px;color:#475569;">틀린 횟수 ${wrong}번 · 푼 문제 ${asked}개</small></div>
+          ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">아직 게임이 남았어요. 다음 게임으로 넘어가요!</div>' : ''}
           <button class="btn btn-primary" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '연습 마치기'}</button>`;
       }
       body.querySelector('#drDone').addEventListener('click', () => { if (onDone) onDone(score); });
@@ -860,6 +586,6 @@
     if (anchor) anchor.parentNode.insertBefore(panel, anchor); else detailView.appendChild(panel);
   }
 
-  const api = { play, stageMetaForToday, injectAdminPanel, makeQuestion, explainHtml, MAX_LV, drawScene, current: null };
+  const api = { play, stageMetaForToday, injectAdminPanel, makeQuestion, explainHtml, MAX_LV, drawScene, camPose, current: null };
   window.DIR = api;
 })();
