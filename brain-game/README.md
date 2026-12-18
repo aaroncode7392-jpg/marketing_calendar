@@ -2,10 +2,15 @@
 
 ## 1. 폴더 구성
 ```
-index.html          ← 게임 본체 (이 파일 하나로 전체 작동)
-assets/cards/        ← 기본으로 넣어둘 캐릭터 카드 이미지 폴더
+index.html          ← 게임 본체 (로그인·오늘의 코스·관리자 화면)
+*.js                ← 게임별 모듈 (context.js, direction.js, train.js, clean.js, glass.js, pet.js 등)
+vendor/             ← 외부 라이브러리 (three.module.min.js: 편의점 가기 3D)
+sw.js               ← 오프라인·캐시 (JS를 바꾸면 CACHE_VERSION을 올린다)
+assets/              ← 그림·아이콘·소식 데이터, assets/cards/ 기본 카드
 README.md           ← 이 안내문
 ```
+
+> 지금은 저장소 `main` 브랜치에 푸시하면 GitHub Pages로 바로 배포됩니다(`https://marhacker-marketing-calendar.kr/brain-game/`). 아래 2번은 처음 만들 때의 안내입니다.
 
 ## 2. GitHub Pages로 배포하기
 
@@ -44,6 +49,8 @@ const DEFAULT_CARDS = [
 
 ## 5. 데이터가 초기화되지 않는지 궁금하실 때
 
+> 지금 회원 기록은 Firebase Firestore(`members/{생년월일 6자리}`)에 저장되고, Firestore를 못 쓸 때만 아래 localStorage 방식으로 저장됩니다.
+
 이 배포 방식은 회원 정보·카드 수집 현황을 브라우저의 localStorage에 저장합니다. index.html이나 assets 폴더 내용을 나중에 업데이트해도, 주소(URL)가 그대로면 기존에 모은 데이터는 사라지지 않습니다. 저장 키 이름(`bg:member:`, `bg:cards:index` 등)을 코드에서 바꾸지 않는 한 안전합니다.
 
 ## 6. 최근 추가된 핵심 인지 훈련 게임
@@ -58,3 +65,5 @@ const DEFAULT_CARDS = [
 
 ### 🏪 편의점 가기 (`direction.js`, 엄마 전용 격일 코스)
 - 왼쪽·오른쪽·반대편 개념이 헷갈리는 어르신을 위한 **1인칭 여름 여의도 3D 사거리 방향 연습**입니다. 엄마 코스에서 격일로 나오며, 틀렸을 때 화살표 위치가 아니라 내 몸 기준 방향의 뜻을 그림과 함께 설명합니다.
+- 장면은 진짜 3D(`direction_3d.js`, Three.js)로 그리고, 폰이 WebGL을 못 쓰거나 느리면 자동으로 2D 그림(`direction_scene.js`)으로 바뀝니다. 거리 배치는 `direction_scene.js`의 `layout()` 하나를 두 화면이 같이 씁니다.
+- 관리자(1128) 홈의 `🧪 신기능 바로 해보기`에서 단계를 골라 바로 시험할 수 있고, 장면 왼쪽 위에 `3D` / `그림 화면` 표시가 뜹니다.
