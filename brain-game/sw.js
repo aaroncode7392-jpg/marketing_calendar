@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v23';
+const CACHE_VERSION = 'v24';
 const SHELL_CACHE = `brain-game-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `brain-game-data-${CACHE_VERSION}`;
 const ASSET_CACHE = `brain-game-assets-${CACHE_VERSION}`;
@@ -10,6 +10,7 @@ const CORE_PRECACHE = [
   './index.html',
   './manifest.webmanifest',
   './pwa.js',
+  './theme.css',
   './benchmark.js',
   './coop.js',
   './recall.js',
@@ -24,6 +25,8 @@ const CORE_PRECACHE = [
   './train.js',
   './direction_scene.js',
   './direction_3d.js',
+  './direction_props.js',
+  './direction_opposite.js',
   './direction.js',
   './context.js',
   './news.js',

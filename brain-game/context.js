@@ -595,7 +595,7 @@
         <div class="panel cx-panel">
           <div class="cx-hud">
             <span class="cx-badge">💬 무슨 뜻일까? · ${L}단계</span>
-            <span class="cx-prog" id="cxProg">1 / ${list.length}</span>
+            <span class="cx-prog" id="cxProg">${list.length}문제 중 첫 번째</span>
           </div>
           <div id="cxBody"></div>
         </div>
@@ -635,7 +635,7 @@
       api.current = item;
       triesHere = 0;
       let hintShown = false;
-      progEl.textContent = `${idx + 1} / ${list.length}`;
+      progEl.textContent = idx ? `${list.length}문제 중 ${idx}개 했어요` : `${list.length}문제 중 첫 번째`;
 
       body.innerHTML = `
         <div class="cx-card">

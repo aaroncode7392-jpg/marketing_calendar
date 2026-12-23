@@ -65,5 +65,7 @@ const DEFAULT_CARDS = [
 
 ### 🏪 편의점 가기 (`direction.js`, 엄마 전용 격일 코스)
 - 왼쪽·오른쪽·반대편 개념이 헷갈리는 어르신을 위한 **1인칭 여름 여의도 3D 사거리 방향 연습**입니다. 엄마 코스에서 격일로 나오며, 틀렸을 때 화살표 위치가 아니라 내 몸 기준 방향의 뜻을 그림과 함께 설명합니다.
-- 장면은 진짜 3D(`direction_3d.js`, Three.js)로 그리고, 폰이 WebGL을 못 쓰거나 느리면 자동으로 2D 그림(`direction_scene.js`)으로 바뀝니다. 거리 배치는 `direction_scene.js`의 `layout()` 하나를 두 화면이 같이 씁니다.
+- 장면은 진짜 3D(`direction_3d.js`, Three.js)로 그리고, 폰이 WebGL을 못 쓰거나 느리면 자동으로 2D 그림(`direction_scene.js`)으로 바뀝니다. 거리 배치는 `direction_scene.js`의 `layout()` 하나를 두 화면이 같이 씁니다. 나무·사람·자동차 같은 소품은 `direction_props.js`에 있습니다.
+- 3단계 앞에는 시간 제한 없이 "반대편"만 익히는 짧은 연습(`direction_opposite.js`)이 하루 한 번 먼저 나옵니다.
+- 버튼·카드·진행 줄 등 앱 전체 겉모습은 `theme.css`에서 다듬습니다.
 - 관리자(1128) 홈의 `🧪 신기능 바로 해보기`에서 단계를 골라 바로 시험할 수 있고, 장면 왼쪽 위에 `3D` / `그림 화면` 표시가 뜹니다.

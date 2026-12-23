@@ -2887,6 +2887,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="theme.css?v=1">
 </head>
 
 <body>
@@ -4535,7 +4536,7 @@
     function stageBar() {
       if (!session) return '';
       const { idx, stages } = session; const s = stages[idx];
-      return `<div class="stage-bar ${s.type}-bar"><span>${s.label}</span><span>${idx === 0 ? `${stages.length}개 중 첫 번째` : `${stages.length}개 중 ${idx}개 끝냈어요`}</span></div>`;
+      return `<div class="stage-bar ${s.type}-bar"><span>${s.label}</span><span>${idx === 0 ? `${stages.length}개 중 첫 번째` : `${stages.length}개 중 ${idx}개 끝냈어요`}</span><span class="stage-track" aria-hidden="true">${stages.map((_, i) => `<i class="${i < idx ? 'done' : (i === idx ? 'now' : '')}"></i>`).join('')}</span></div>`;
     }
 
     // ==========================================================
@@ -8058,9 +8059,11 @@
   <script src="why.js?v=12"></script>
   <script src="train.js?v=3"></script>
   <script src="direction_scene.js?v=2"></script>
-  <script src="direction_3d.js?v=1"></script>
-  <script src="direction.js?v=10"></script>
-  <script src="context.js?v=2"></script>
+  <script src="direction_props.js?v=1"></script>
+  <script src="direction_3d.js?v=2"></script>
+  <script src="direction_opposite.js?v=1"></script>
+  <script src="direction.js?v=11"></script>
+  <script src="context.js?v=3"></script>
   <script src="news.js?v=15"></script>
   <script src="pwa.js?v=2"></script>
 </body>

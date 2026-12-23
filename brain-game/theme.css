@@ -1,0 +1,212 @@
+/* ==========================================================
+   🎨 앱 전체 겉모습 다듬기 (index.html 기본 스타일 다음에 적용)
+   - 글은 낱말 중간에서 줄이 끊기지 않게, 버튼 글씨는 크고 또렷하게
+   - 버튼은 '눌리는 물건'처럼 두께가 보이게, 흰 카드는 배경에서 분명히 떠 보이게
+   - 위치·순서·이름은 바꾸지 않는다 (부모님이 익숙한 자리 그대로)
+   ========================================================== */
+:root {
+  --lift-1: 0 1px 2px rgba(74, 52, 30, .10), 0 4px 10px rgba(74, 52, 30, .08);
+  --lift-2: 0 1px 2px rgba(74, 52, 30, .10), 0 10px 26px rgba(74, 52, 30, .14);
+  --go: #12836F;
+  --go-top: #1A9A84;
+}
+
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- 카드 ---- */
+.hero,
+.panel {
+  border: 1.5px solid #EBDCC2;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 100%);
+  box-shadow: inset 0 1px 0 #FFF, var(--lift-2);
+}
+
+/* ---- 버튼 ---- */
+.btn {
+  border-radius: 22px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -6px 0 rgba(0, 0, 0, .2), 0 8px 18px rgba(74, 52, 30, .2);  /* 두께는 버튼 색을 어둡게 해서 만든다: 어떤 색 버튼에도 어울림 */
+  transition: transform .1s ease, box-shadow .1s ease;
+  touch-action: manipulation;
+}
+
+.btn:active {
+  transform: translateY(3px) scale(.99);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, .18), inset 0 -2px 0 rgba(0, 0, 0, .16), 0 2px 6px rgba(74, 52, 30, .16);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--go-top) 0%, var(--go) 100%);
+  text-shadow: 0 1px 1px rgba(0, 40, 32, .35);
+}
+
+.btn-speed { background: linear-gradient(180deg, #E9683F, #D0522D); }
+.btn-memory { background: linear-gradient(180deg, #1A9A84, #12836F); }
+.btn-seq { background: linear-gradient(180deg, #C9861C, #AD6F10); }
+.btn-math { background: linear-gradient(180deg, #9562AF, #7D4D96); }
+
+.btn-ghost {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFAF0 100%);
+  color: #2F251F;
+  border: 1.5px solid #E6D3B1;
+  box-shadow: inset 0 1px 0 #FFF, 0 4px 0 #DCC8A6, 0 8px 14px rgba(74, 52, 30, .08);
+}
+
+.btn-ghost:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 #FFF, 0 1px 0 #DCC8A6;
+}
+
+.btn:focus-visible,
+.iconbtn:focus-visible,
+.cell:focus-visible,
+.footer-link:focus-visible {
+  outline: 4px solid #1D4ED8;
+  outline-offset: 3px;
+}
+
+.iconbtn {
+  border: 1.5px solid #E6D3B1;
+  background: linear-gradient(180deg, #FFF, #FFFAF0);
+  box-shadow: inset 0 1px 0 #FFF, 0 3px 0 #DCC8A6, var(--lift-1);
+}
+
+.iconbtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #DCC8A6;
+}
+
+/* 홈: '게임별로 연습하기' 글씨가 13px로 작아서 크게 (버튼에 직접 적힌 크기를 덮는다) */
+.practice-btn {
+  font-size: 17px !important;
+  line-height: 1.4 !important;
+  padding: 14px 8px !important;
+  border-radius: 18px;
+}
+
+/* ---- 코스 진행 줄 ---- */
+.stage-bar {
+  border-radius: 20px;
+  padding: 12px 18px 13px;
+  font-size: 19px;
+  background: linear-gradient(135deg, #64748B, #475569);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 16px rgba(74, 52, 30, .18);
+}
+
+.stage-bar.speed-bar { background: linear-gradient(135deg, #D05A36, #B04220); }
+.stage-bar.memory-bar { background: linear-gradient(135deg, #1A8A77, #116656); }
+.stage-bar.seq-bar { background: linear-gradient(135deg, #A96E12, #875608); }
+.stage-bar.math-bar { background: linear-gradient(135deg, #9A6BB2, #76468E); }
+.stage-bar.mathhard-bar { background: linear-gradient(135deg, #7E61B6, #5B3B8E); }
+.stage-bar.typing-bar { background: linear-gradient(135deg, #C45384, #A03460); }
+.stage-bar.clean-bar { background: linear-gradient(135deg, #278494, #145F6D); }
+.stage-bar.why-bar { background: linear-gradient(135deg, #4F7FBE, #2F5C9E); }
+div.stage-bar.train-bar { background: linear-gradient(135deg, #BC5A0E, #994305); }
+.stage-bar.direction-bar { background: linear-gradient(135deg, #2F7FD1, #1B5AA6); }
+.stage-bar.context-bar { background: linear-gradient(135deg, #7C55D6, #5B34B0); }
+
+.stage-track {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.stage-track i {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .28);
+}
+
+.stage-track i.done { background: #FFFFFF; }
+.stage-track i.now { background: #FDE047; }
+
+/* ---- 게임 판 ---- */
+.cell {
+  border: 2px solid #E6D3B1;
+  background: linear-gradient(180deg, #FFFFFF, #FFF9EC);
+  box-shadow: inset 0 2px 0 #FFF, 0 4px 0 #E3D0AC, 0 8px 14px rgba(74, 52, 30, .08);
+}
+
+.mback { border: 2px solid #E6D3B1; }
+
+.mfront {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .20) 0 24%, transparent 25%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .09) 0 7px, transparent 7px 14px),
+    linear-gradient(150deg, #24A38D, #0E6E5E);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .45), 0 4px 0 #0A5C4E, 0 8px 14px rgba(10, 60, 50, .2);
+}
+
+.guide-dog { border-color: #FFF; box-shadow: 0 0 0 1.5px #E6D3B1, var(--lift-1); }
+.game-guide { border: 2px solid #E6D3B1; box-shadow: var(--lift-1); }
+.game-guide::before { border-color: transparent #E6D3B1 transparent transparent; }
+
+/* ==========================================================
+   ✨ 움직임: 짧고 부드럽게. 같은 곡선(--silk)을 써서 앱 전체가 한결같이 느껴지게
+   폰 설정에서 '동작 줄이기'를 켜면 모두 꺼진다 (index.html 맨 끝 규칙 + 아래)
+   ========================================================== */
+:root { --silk: cubic-bezier(.22, 1, .36, 1); }
+
+.fade { animation: thEnter .5s var(--silk) both; }
+
+@keyframes thEnter {
+  from { opacity: 0; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 홈: 카드가 위에서부터 차례로 올라온다 (모두 0.3초 안에 시작) */
+.fade > .hero,
+.fade > .btn { animation: thRise .55s var(--silk) backwards; }
+.fade > :nth-child(3) { animation-delay: .04s; }
+.fade > :nth-child(4) { animation-delay: .09s; }
+.fade > :nth-child(5) { animation-delay: .14s; }
+.fade > :nth-child(6) { animation-delay: .19s; }
+.fade > :nth-child(n + 7) { animation-delay: .24s; }
+
+@keyframes thRise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 시작하기: 빛이 가끔 스쳐 지나가 다음에 누를 곳을 알려 준다 */
+#startBtn {
+  position: relative;
+  overflow: hidden;
+}
+
+#startBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .42) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: thSheen 5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes thSheen {
+  0% { transform: translateX(-100%); }
+  28%, 100% { transform: translateX(100%); }
+}
+
+.stage-track i.done { animation: thFill .5s var(--silk) both; transform-origin: left; }
+.stage-track i.now { animation: thGlow 1.8s ease-in-out infinite; }
+
+@keyframes thFill { from { transform: scaleX(.2); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes thGlow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
