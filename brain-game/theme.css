@@ -7,8 +7,8 @@
 :root {
   --lift-1: 0 1px 2px rgba(74, 52, 30, .10), 0 4px 10px rgba(74, 52, 30, .08);
   --lift-2: 0 1px 2px rgba(74, 52, 30, .10), 0 10px 26px rgba(74, 52, 30, .14);
-  --go: #12836F;
-  --go-top: #1A9A84;
+  --go: #0D6B5A;
+  --go-top: #13826E;
 }
 
 body {
@@ -92,14 +92,6 @@ body {
 .iconbtn:active {
   transform: translateY(3px);
   box-shadow: 0 0 0 #DCC8A6;
-}
-
-/* 홈: '게임별로 연습하기' 글씨가 13px로 작아서 크게 (버튼에 직접 적힌 크기를 덮는다) */
-.practice-btn {
-  font-size: 17px !important;
-  line-height: 1.4 !important;
-  padding: 14px 8px !important;
-  border-radius: 18px;
 }
 
 /* ---- 코스 진행 줄 ---- */
@@ -190,10 +182,7 @@ div.stage-bar.train-bar { background: linear-gradient(135deg, #BC5A0E, #994305);
 }
 
 /* 시작하기: 빛이 가끔 스쳐 지나가 다음에 누를 곳을 알려 준다 */
-#startBtn {
-  position: relative;
-  overflow: hidden;
-}
+#startBtn { overflow: hidden; }
 
 #startBtn::after {
   content: '';

@@ -49,6 +49,8 @@
     return wrap;
   }
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // 받침이 있으면 '으로', 없거나 ㄹ이면 '로'
+  const withRo = ch => { const j = (ch.charCodeAt(0) - 0xAC00) % 28; return `‘${ch}’${j > 0 && j !== 8 ? '으로' : '로'}`; };
   const ageText = age => (age === 1 ? '어제' : `${age}일 전에`);
 
   function start(target) {
@@ -60,14 +62,14 @@
 
     const draw = () => {
       const v = render(`
-        <div class="topbar"><div class="brand" style="font-size:22px;">📝 말씀 떠올리기</div><button class="iconbtn" id="rcExit">✕</button></div>
-        <div class="panel" style="text-align:center;padding:24px 18px;">
-          <div style="font-size:15px;color:var(--ink-soft);">${ageText(target.age)} 본 말씀이에요</div>
-          <div style="font-family:'Jua';font-size:22px;margin:12px 0 4px;line-height:1.6;white-space:pre-line;">“${esc(head(verse))}</div>
-          <div style="font-size:16px;color:var(--ink-soft);margin-bottom:14px;">이어지는 말씀은 무엇일까요?</div>
-          <div id="rcHint" style="font-size:15px;color:var(--ok);min-height:0;overflow:hidden;opacity:0;transform:translateY(-4px);transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),margin .28s ease;"></div>
-          <div id="rcOpts" style="display:flex;flex-direction:column;gap:10px;">
-            ${options.map((o, i) => `<button class="choice" data-i="${i}" style="font-size:17px;line-height:1.5;padding:14px 12px;text-align:left;font-family:inherit;transition:opacity .28s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),max-height .32s cubic-bezier(.22,1,.36,1);max-height:160px;overflow:hidden;">${esc(o.text)}</button>`).join('')}
+        <div class="topbar"><div class="brand">${ICON.game('recall', 42)}<span>말씀 떠올리기</span></div><button class="iconbtn" id="rcExit" aria-label="홈으로">${ICON('close', 24)}</button></div>
+        <div class="panel rc-panel">
+          <div class="rc-k">${ageText(target.age)} 본 말씀이에요</div>
+          <div class="rc-q">${esc(head(verse))} …</div>
+          <div class="rc-ask">이어지는 말씀은 무엇일까요?</div>
+          <div id="rcHint" class="rc-hint"></div>
+          <div id="rcOpts" class="rc-opts">
+            ${options.map((o, i) => `<button class="choice" data-i="${i}">${esc(o.text)}</button>`).join('')}
           </div>
         </div>`);
       v.querySelector('#rcExit').addEventListener('click', () => renderHome());
@@ -81,23 +83,11 @@
       gone.add(i);
       if (typeof beep === 'function') beep(330, 0.1);
       const btn = v && v.querySelector(`[data-i="${i}"]`);
-      if (btn) {
-        btn.disabled = true;
-        btn.style.opacity = '0';
-        btn.style.transform = 'scale(.95)';
-        btn.style.maxHeight = '0px';
-        btn.style.paddingTop = '0px';
-        btn.style.paddingBottom = '0px';
-        btn.style.borderWidth = '0px';
-        btn.style.margin = '0px';
-      }
-      const first = tail(verse).trim().charAt(0);
+      if (btn) { btn.disabled = true; btn.classList.add('gone'); }
       const hintEl = v && v.querySelector('#rcHint');
       if (hintEl) {
-        hintEl.textContent = `괜찮아요, 다시 생각해봐요. 힌트: 이어지는 말씀은 '${first}'(으)로 시작해요`;
-        hintEl.style.marginBottom = '10px';
-        hintEl.style.opacity = '1';
-        hintEl.style.transform = 'translateY(0)';
+        hintEl.textContent = `괜찮아요. 이어지는 말씀은 ${withRo(tail(verse).trim().charAt(0))} 시작해요`;
+        hintEl.classList.add('on');
       }
     };
 
@@ -107,12 +97,11 @@
       currentMember.recallLog = [...(currentMember.recallLog || []), { ts: new Date().toISOString(), d: ymd(new Date()), ref: verse.ref, age: target.age, tries }].slice(-LOG_CAP);
       if (typeof saveMember === 'function') saveMember();
       const v = render(`
-        <div class="panel" style="text-align:center;padding:28px 20px;">
-          <div style="font-size:56px;">🎉</div>
-          <div style="font-family:'Jua';font-size:24px;margin:8px 0;">${tries === 1 ? '한 번에 기억하셨어요!' : '맞혔어요! 잘 떠올리셨어요'}</div>
-          <div style="font-size:19px;line-height:1.8;white-space:pre-line;margin:14px 0 4px;">“${esc(verse.content)}”</div>
-          <div style="font-size:15px;color:var(--ink-soft);">${esc(verse.ref)} (새번역)</div>
-          <button class="btn btn-primary" id="rcOk" style="margin-top:20px;font-size:21px;padding:16px;">마음에 새기기 🙏</button>
+        <div class="panel rc-panel">
+          ${ICON.game(['sparkle', '#C98312'], 72)}
+          <div class="rc-title">${tries === 1 ? '한 번에 기억하셨어요!' : '맞았어요! 잘 떠올리셨어요'}</div>
+          <div class="verse-quote-wrap"><div class="verse-text">${esc(verse.content)}</div><span class="verse-ref">${esc(verse.ref)} <small>새번역</small></span></div>
+          <button class="btn orange ic" id="rcOk">${ICON('heart', 25)}<span>마음에 새기기</span></button>
         </div>`);
       v.querySelector('#rcOk').addEventListener('click', () => renderHome());
     };
@@ -125,12 +114,11 @@
     const anchor = homeView.querySelector('#startBtn');
     if (!target || !anchor) return;
     const card = document.createElement('div');
-    card.className = 'hero';
-    card.style.cssText = 'padding:16px 20px;border-color:#F2D9A6;background:#FFFBF0;';
+    card.className = 'hero hm-note';
     card.innerHTML = `
-      <div style="font-family:'Jua';font-size:20px;">📝 ${ageText(target.age)} 본 말씀 떠올리기</div>
-      <div style="font-size:15px;color:var(--ink-soft);margin:4px 0 10px;line-height:1.5;">틀려도 괜찮아요. 1분이면 돼요.</div>
-      <button class="btn" id="rcStart" style="margin:0;background:#D9952A;font-size:20px;padding:14px;">떠올려 보기</button>`;
+      ${ICON.game('recall', 48)}
+      <div><b>${ageText(target.age)} 본 말씀 떠올리기</b>틀려도 괜찮아요. 1분이면 돼요.</div>
+      <button class="btn gold" id="rcStart">떠올려 보기</button>`;
     anchor.parentNode.insertBefore(card, anchor);
     card.querySelector('#rcStart').addEventListener('click', () => start(target));
   }

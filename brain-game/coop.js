@@ -292,24 +292,23 @@
     const anchor = homeView.querySelector('#myCardsBtn');
     if (!anchor) return;
     const label = p => CALL[p.partner] || fmtBd(p.partner) + '님';
-    const mk = (id, css, html, onClick) => {
+    const mk = (id, cls, icon, title, note, onClick) => {
       const b = document.createElement('button');
-      b.className = 'btn'; b.id = id; b.style.cssText = css; b.innerHTML = html;
+      b.className = `btn ic ${cls}`; b.id = id;
+      b.innerHTML = `${icon}<span>${title}<small>${note}</small></span>`;
       anchor.parentNode.insertBefore(b, anchor);
       b.addEventListener('click', onClick);
     };
-    const main = 'font-size:22px;padding:18px;margin-top:12px;background:#E86A92;color:#FFF;box-shadow:0 6px 0 #B84A6E;';
-    const sub = 'font-size:16px;padding:12px;margin-top:8px;background:#FFF;color:#C2456E;border:2px solid #F3B7CB;box-shadow:none;';
-    const bd = currentMember.birthdate;
-    if (bd === HOST) {
-      mk('coopOpen', main, `👫 둘이 함께 맞히기 <span style="font-size:15px;opacity:.9;">(짝꿍 고르기)</span>`, start);
+    const main = `<span class="ic-w">${ICON('people', 30)}</span>`;
+    if (currentMember.birthdate === HOST) {
+      mk('coopOpen', 'pink hm-go2', main, '둘이 함께 맞히기', '짝꿍을 골라요', start);
       return;
     }
     // 부모님은 기존처럼 서로 바로 연결, 아들과 하는 것은 보조 버튼
     const primary = pairs.find(p => p.partner !== HOST) || pairs[0];
-    mk('coopOpen', main, `👫 둘이 함께 맞히기 <span style="font-size:15px;opacity:.9;">(${label(primary)}와)</span>`, () => open(primary));
+    mk('coopOpen', 'pink hm-go2', main, '둘이 함께 맞히기', `${label(primary)}와 함께해요`, () => open(primary));
     const withHost = pairs.find(p => p.partner === HOST);
-    if (withHost) mk('coopOpenHost', sub, `👨‍👩‍👦 ${label(withHost)}과 하기 <span style="font-size:13px;opacity:.8;">(${withHost.role === 'describer' ? '내가 설명' : '내가 맞히기'})</span>`, () => open(withHost));
+    if (withHost) mk('coopOpenHost', 'btn-ghost hm-go3', ICON.game(['family', '#C2406A'], 44), `${label(withHost)}과 하기`, withHost.role === 'describer' ? '내가 설명해요' : '내가 맞혀요', () => open(withHost));
   }
   function injectAdminPanel(detailView, member) {
     const log = (member.coopLog || []).slice().reverse();

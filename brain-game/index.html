@@ -1347,87 +1347,6 @@
       overflow: auto;
     }
 
-    /* verse card modal (6-hour popup) */
-    .verse-modal {
-      background: linear-gradient(180deg, #FFFDF8 0%, #FAF3E6 100%);
-      border: 2px solid #EADBCA;
-      border-radius: 28px;
-      max-width: 440px;
-      width: 100%;
-      padding: 28px 22px 24px;
-      box-shadow: 0 14px 40px rgba(100, 70, 40, 0.22);
-      text-align: center;
-      position: relative;
-    }
-
-    .verse-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #FFF0D0;
-      border: 1.5px solid #E8C488;
-      color: #9B5E14;
-      border-radius: 999px;
-      padding: 6px 16px;
-      font-family: 'Jua';
-      font-size: 15px;
-      margin-bottom: 14px;
-    }
-
-    .verse-quote-wrap {
-      position: relative;
-      padding: 6px 12px 14px;
-    }
-
-    .verse-quote-mark {
-      font-family: 'Jua';
-      font-size: 32px;
-      color: #D8BF9E;
-      line-height: 1;
-      user-select: none;
-    }
-
-    .verse-text {
-      font-size: 18px;
-      line-height: 1.8;
-      color: #3A2E28;
-      word-break: keep-all;
-      text-wrap: balance;
-      white-space: pre-line;
-      font-weight: 400;
-      margin: 4px 0 10px;
-    }
-
-    .verse-ref {
-      font-family: 'Jua';
-      font-size: 15px;
-      color: #EE7B5B;
-      display: inline-block;
-      background: #FFF;
-      padding: 6px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #F5DECB;
-    }
-
-    .verse-btn {
-      margin-top: 20px;
-      width: 100%;
-      font-size: 20px;
-      padding: 15px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #EE7B5B, #E8633F);
-      color: #fff;
-      border: none;
-      box-shadow: 0 5px 0 #C95535;
-      cursor: pointer;
-      font-family: 'Jua';
-    }
-
-    .verse-btn:active {
-      transform: translateY(3px);
-      box-shadow: none;
-    }
-
     .topbar-btns {
       display: flex;
       align-items: center;
@@ -1451,17 +1370,6 @@
       animation: zoomFadeIn 0.35s ease both;
     }
 
-    /* transition */
-    .trans-next {
-      background: var(--paper);
-      border: 2px solid var(--line);
-      border-radius: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
-      padding: 16px 20px;
-      margin-top: 14px;
-      text-align: left;
-    }
-
     /* progress dots */
     .stage-bar {
       flex-wrap: wrap;
@@ -1474,88 +1382,6 @@
 
     .stage-bar.clean-bar {
       background: linear-gradient(135deg, #55BFA9, #2FA28E);
-    }
-
-    .course-status {
-      font-family: 'Jua';
-      font-size: 22px;
-      line-height: 1.45;
-      color: var(--ink);
-      margin: 10px 0 4px;
-      word-break: keep-all;
-    }
-
-    .course-next-title {
-      font-size: 17px;
-      color: var(--ink-soft);
-      margin-bottom: 4px;
-    }
-
-    .course-next-name {
-      font-family: 'Jua';
-      font-size: 28px;
-      line-height: 1.3;
-    }
-
-    .course-next-guide {
-      font-size: 18px;
-      line-height: 1.5;
-      color: var(--ink);
-      margin-top: 4px;
-      word-break: keep-all;
-    }
-
-    .course-status b {
-      color: #D9480F;
-    }
-
-    .course-go {
-      font-family: 'Jua';
-      font-size: 18px;
-      line-height: 1.5;
-      color: #D9480F;
-      margin-top: 10px;
-      word-break: keep-all;
-    }
-
-    .course-list {
-      list-style: none;
-      margin: 16px 0 0;
-      padding: 0;
-      text-align: left;
-    }
-
-    .course-list-title {
-      font-family: 'Jua';
-      font-size: 18px;
-      color: var(--ink-soft);
-      margin-bottom: 4px;
-    }
-
-    .course-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      font-family: 'Jua';
-      font-size: 18px;
-      line-height: 1.3;
-      padding: 6px 10px;
-      border-radius: 10px;
-      color: var(--ink);
-    }
-
-    .course-row.done {
-      color: var(--ink-soft);
-    }
-
-    .course-row.now {
-      background: #FFF3D6;
-      font-size: 20px;
-    }
-
-    .course-mark {
-      flex: 0 0 28px;
-      text-align: center;
     }
 
     .prog {
@@ -1660,12 +1486,6 @@
       box-shadow: none;
     }
 
-    .npkey-clear,
-    .npkey-back {
-      font-size: 13px;
-      color: var(--ink-soft);
-    }
-
     .np-footer {
       text-align: center;
       margin-top: 26px;
@@ -1679,43 +1499,6 @@
       cursor: pointer;
       padding: 8px;
       text-decoration: underline;
-    }
-
-    .pwa-install-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin: 0 auto 10px;
-    }
-
-    .pwa-install-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #E9F7F4;
-      color: #24786A;
-      border: 1.5px solid #9CD8CD;
-      border-radius: 999px;
-      padding: 9px 15px;
-      font-family: 'Jua', sans-serif;
-      font-size: 15px;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(63, 167, 150, 0.14);
-    }
-
-    .pwa-install-btn:active {
-      transform: translateY(1px);
-    }
-
-    .pwa-dismiss-btn {
-      background: none;
-      border: none;
-      color: var(--ink-soft);
-      font-size: 15px;
-      cursor: pointer;
-      padding: 6px 8px;
-      border-radius: 999px;
     }
 
     /* splash circular loading overlay */
@@ -2471,9 +2254,10 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="parts.css?v=1">
   <link rel="stylesheet" href="reward.css?v=1">
-  <script src="icons.js?v=1"></script>
+  <script src="icons.js?v=2"></script>
 </head>
 
 <body>
@@ -2663,7 +2447,7 @@
 
     /**
      * 현재 시간(24H)을 기준으로 6시간 주기 슬롯 정보 및 구절을 계산
-     * @returns {{slotKey: string, slotIndex: number, slotMeta: {name: string, icon: string, sub: string}, verse: Object}}
+     * @returns {{slotKey: string, slotIndex: number, slotMeta: {name: string, sky: string}, verse: Object}}
      */
     function getVerseSlotInfo() {
       const now = new Date();
@@ -2675,10 +2459,10 @@
 
       // 시간대별 테마 및 인사말
       const slotMeta = [
-        { name: '새벽의 묵상', icon: '✨', sub: '고요한 새벽을 밝히는 말씀' },
-        { name: '아침의 말씀', icon: '☀️', sub: '활기찬 하루를 여는 말씀' },
-        { name: '오후의 쉼', icon: '🌿', sub: '지친 마음에 힘을 주는 말씀' },
-        { name: '평안한 밤', icon: '🌙', sub: '하루를 감사로 맺는 말씀' }
+        { name: '새벽의 묵상', sky: 'moon' },
+        { name: '아침의 말씀', sky: 'sun' },
+        { name: '오후의 쉼', sky: 'sunCloud' },
+        { name: '평안한 밤', sky: 'moon' }
       ][slotIndex];
 
       // 하루 4슬롯 고유 키 (예: verse_shown_2026-08-27_slot_1)
@@ -2706,18 +2490,13 @@
       const ov = el(`
     <div class="overlay" style="z-index:90;">
       <div class="verse-modal fade">
-        <div class="verse-badge">${info.slotMeta.icon} ${info.slotMeta.name}</div>
-        <div style="font-size:13px;color:var(--ink-soft);margin-top:-8px;margin-bottom:12px;">${info.slotMeta.sub}</div>
+        <div class="verse-badge">${ICON.sky(info.slotMeta.sky, 27)}<span>${info.slotMeta.name}</span></div>
         <div class="verse-quote-wrap">
-          <div class="verse-quote-mark" style="text-align:left;">“</div>
           <div class="verse-text">${v.content}</div>
-          <div class="verse-quote-mark" style="text-align:right;">”</div>
+          <span class="verse-ref">${v.ref} <small>새번역</small></span>
         </div>
-        <div>
-          <span class="verse-ref">${v.ref} <span style="font-size:12px;color:var(--ink-soft);font-weight:normal;">(새번역)</span></span>
-        </div>
-        <button class="verse-btn" id="closeVerseBtn">마음에 새기기 🙏</button>
-        ${window.WEATHER && typeof WEATHER.showBriefModal === 'function' ? `<button type="button" id="verseToWxBtn" style="margin-top:10px;border:0;background:transparent;color:var(--ink-soft);font-family:'Jua',sans-serif;font-size:14px;cursor:pointer;padding:4px 10px;text-decoration:underline;text-underline-offset:3px;">🌤️ 오늘의 날씨도 보기</button>` : ''}
+        <button class="btn orange ic verse-ok" id="closeVerseBtn">${ICON('heart', 25)}<span>마음에 새기기</span></button>
+        ${window.WEATHER && typeof WEATHER.showBriefModal === 'function' ? `<button type="button" class="alt-btn" id="verseToWxBtn">${ICON.sky('sunCloud', 30)}<span>오늘의 날씨도 보기</span></button>` : ''}
       </div>
     </div>
   `);
@@ -3322,39 +3101,41 @@
     }
     function seqStart(L) { return Math.min(4, 2 + Math.floor((L - 1) / 3)); }
     function seqFlashMs(L) { return Math.max(480, 780 - L * 30); }
-    function scoreColor(s) { return s >= 80 ? 'var(--ok)' : s >= 60 ? '#E0A33B' : 'var(--warn)'; }
+    function scoreColor(s) { return s >= 80 ? 'var(--ok)' : s >= 60 ? 'var(--seq)' : 'var(--warn)'; }
 
     // ==========================================================
     // NUMPAD COMPONENT
     // ==========================================================
+    // 숫자판: 로그인 · 빠른 셈 · 심화 계산이 같이 쓴다
+    function numpadHtml() {
+      const key = n => `<button type="button" class="npkey" data-k="${n}">${n}</button>`;
+      return `<div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}
+        <button type="button" class="npkey word" data-k="clear">모두<br>지우기</button>${key(0)}
+        <button type="button" class="npkey word" data-k="back">하나<br>지우기</button></div>`;
+    }
     function renderNumpadScreen({ title, subtitle, length, mask = false, errorMsg = '', onSubmit, footerHtml = '', afterRender, earlySubmit = null }) {
       clear();
       let digits = '';
 
+      // 몇 자리를 누르는지 보이게 빈칸을 먼저 그려 둔다 (생일은 4칸, 더 누르면 6칸)
       function digitsHtml() {
-        let html = '';
-        for (let i = 0; i < digits.length; i++) {
-          const justTyped = i === digits.length - 1;
-          html += `<span class="np-digit${justTyped ? ' just-typed' : ''}">${mask ? '●' : digits[i]}</span>`;
-        }
-        return html;
+        const slots = earlySubmit && digits.length <= 4 ? 4 : length;
+        return Array.from({ length: slots }, (_, i) => {
+          const d = digits[i];
+          return `<span class="np-digit${d === undefined ? ' empty' : ''}${i === digits.length - 1 ? ' just-typed' : ''}">${d === undefined ? '' : mask ? '●' : d}</span>`;
+        }).join('');
       }
 
       const v = el(`
-    <div class="fade" style="display:flex;flex-direction:column;justify-content:center;min-height:78vh;">
-      <div style="text-align:center;">
-        ${appMark(68)}
-        <div style="font-family:'Jua';font-size:24px;margin-top:12px;">${title}</div>
-        <div style="font-size:15px;color:var(--ink-soft);margin-top:4px;">${subtitle}</div>
-        ${errorMsg ? `<div style="color:var(--warn);font-family:'Jua';font-size:15px;margin-top:10px;">${errorMsg}</div>` : ''}
+    <div class="fade lg-pad">
+      <div class="lg-head">
+        ${appMark(64)}
+        <div class="lg-title">${title}</div>
+        <div class="lg-sub">${subtitle}</div>
+        ${loginError(errorMsg)}
       </div>
-      <div class="npdigits" id="npdigits">${digitsHtml()}</div>
-      <div class="numpad">
-        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="npkey" data-k="${n}">${n}</button>`).join('')}
-        <button class="npkey npkey-clear" data-k="clear">지우기</button>
-        <button class="npkey" data-k="0">0</button>
-        <button class="npkey npkey-back" data-k="back">⌫</button>
-      </div>
+      <div class="npdigits slots" id="npdigits">${digitsHtml()}</div>
+      ${numpadHtml()}
       <div class="np-footer">${footerHtml}</div>
     </div>`);
       app.appendChild(v);
@@ -3382,6 +3163,8 @@
       });
       if (afterRender) afterRender(v);
     }
+
+    const loginError = msg => (msg ? `<div class="lg-err" role="alert">${ICON('warn', 24)}<span>${msg}</span></div>` : '');
 
     // ---------- 메인(스플래시) 화면 ----------
     const splashMediaCache = {};
@@ -3466,7 +3249,7 @@
       </div>
 
       <div class="splash-loader-wrap" id="splashLoader" role="status" aria-live="polite">
-        <div class="splash-loader-title">게임 접속중</div>
+        <div class="splash-loader-title">잠시만 기다려 주세요</div>
         <div class="splash-ring-box">
           <svg class="splash-ring-svg" viewBox="0 0 174 174" aria-hidden="true">
             <defs>
@@ -3485,14 +3268,14 @@
             <div class="splash-ring-pct" id="splashPctText">0%</div>
           </div>
         </div>
-        <div class="splash-loader-sub" id="splashSubText">배경을 불러오고 있어요...</div>
+        <div class="splash-loader-sub" id="splashSubText">화면을 준비하고 있어요</div>
       </div>
 
       <div class="splash-ready-stage" id="splashReadyStage">
-        <button class="btn" id="goStart" style="background:#3FA796;font-size:22px;padding:16px;max-width:340px;box-shadow:0 6px 0 rgba(0,0,0,.25);margin-bottom:26px;">✨ [매일 머리 좋아지기]</button>
-        <div style="font-family:'Jua';font-size:32px;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.55);margin-bottom:8px;">오늘의 두뇌 운동</div>
-        <div style="font-size:16px;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.5);margin-bottom:12px;">두뇌 운동으로 치매 요괴를 물리쳐요!</div>
-        <button class="footer-link" id="splashAdmin" style="margin-top:10px;color:rgba(255,255,255,.82);">관리자 페이지</button>
+        <button class="btn btn-primary ic sp-go" id="goStart">${ICON('sparkle', 30)}<span>매일 머리 좋아지기</span></button>
+        <div class="sp-title">오늘의 두뇌 운동</div>
+        <div class="sp-sub">두뇌 운동으로 치매 요괴를 물리쳐요!</div>
+        <button class="footer-link" id="splashAdmin">관리자 페이지</button>
       </div>
     </div>`);
 
@@ -3558,7 +3341,7 @@
           ? '준비 완료!'
           : shown >= 75
             ? '거의 다 준비됐어요!'
-            : '배경을 불러오고 있어요...';
+            : '화면을 준비하고 있어요';
 
         if (mediaReady && displayPct >= 99.6) {
           ringFillEl.style.strokeDashoffset = '0';
@@ -3598,12 +3381,12 @@
     function showShortcutPopup(shortKey, onOk) {
       const ov = el(`
     <div class="overlay" style="z-index:90;">
-      <div class="modal fade" style="text-align:center;padding:28px 20px;max-width:380px;">
-        <div style="font-size:46px;">👍</div>
-        <div style="font-family:'Jua';font-size:27px;line-height:1.4;margin:8px 0 6px;">앞으로는 <span style="color:#D9480F;">생일만</span><br>누르면 돼요!</div>
-        <div style="font-size:19px;line-height:1.6;color:var(--ink);">달과 날짜, 숫자 4개만 누르세요.</div>
-        <div style="font-family:'Jua';font-size:46px;letter-spacing:8px;margin:8px 0 14px;color:#3FA796;">${shortKey}</div>
-        <button class="btn" id="scOk" style="background:#3FA796;font-size:24px;padding:18px;">알겠어요</button>
+      <div class="modal fade lg-tip">
+        ${ICON.game(['thumb', '#12806C'], 66)}
+        <h2>앞으로는 <em>생일만</em><br>누르면 돼요!</h2>
+        <p>달과 날짜, 숫자 4개만 누르세요.</p>
+        <div class="npdigits slots">${[...shortKey].map(d => `<span class="np-digit">${d}</span>`).join('')}</div>
+        <button class="btn btn-primary" id="scOk">알겠어요</button>
       </div>
     </div>`);
       document.body.appendChild(ov);
@@ -3618,7 +3401,7 @@
     function renderBirthdayLoginScreen(errorMsg) {
       renderNumpadScreen({
         title: '생일을 입력하세요',
-        subtitle: '예) 7월 8일생 → 0708 (달 2자리 + 날짜 2자리)<br><span style="font-size:13px;">안 열리면 생년월일 6자리로 눌러 주세요. 예) 941128</span>',
+        subtitle: '7월 8일이면 <b>0708</b>을 누르세요<small>안 열리면 태어난 해까지 6자리로 눌러 주세요<br>1950년 7월 8일이면 500708</small>',
         length: 6, mask: false, errorMsg,
         earlySubmit: d => LOGIN_SHORTCUTS[d] || null,
         onSubmit: loginFromKeypad,
@@ -3738,9 +3521,9 @@
       <div class="fade login-xmas-fg">
         <div class="login-xmas-header">
           ${appMark(72)}
-          <div style="font-family:'Jua';font-size:28px;margin-top:12px;color:var(--ink);">누가 하시나요?</div>
-          <div style="font-size:16px;color:#5D4E42;margin-top:4px;font-weight:600;">본인 얼굴을 누르면 바로 시작돼요</div>
-          ${errorMsg ? `<div style="color:var(--warn);font-family:'Jua';font-size:15px;margin-top:10px;">${errorMsg}</div>` : ''}
+          <div class="lg-title">누가 하시나요?</div>
+          <div class="lg-sub">본인 얼굴을 누르면 바로 시작돼요</div>
+          ${loginError(errorMsg)}
         </div>
         <div class="login-avatar-grid">
           <button type="button" class="login-avatar-btn is-dad" id="loginDadBtn" data-bd="610708" aria-label="아빠 로그인">
@@ -3868,15 +3651,15 @@
       const lv2 = d => Math.min(MAX_DOMAIN_LEVEL, domainLevel(d) + 1);
       // 엄마 계정은 격일로 '순서 익히기' 자리가 '편의점 가기(방향 연습)'로 바뀐다 (그날은 왜/순서익히기 교대 순번이 넘어가지 않는다)
       const dirMeta = (window.DIR && DIR.stageMetaForToday) ? DIR.stageMetaForToday() : null;
-      const wp = dirMeta || ((window.TRAIN && TRAIN.pickStageMeta) ? TRAIN.pickStageMeta() : { type: 'context', label: '💬 무슨 뜻일까?', domain: 'reason' });
+      const wp = dirMeta || ((window.TRAIN && TRAIN.pickStageMeta) ? TRAIN.pickStageMeta() : { type: 'context', label: '무슨 뜻일까?', domain: 'reason' });
       return [
-        { type: 'speed', label: '⚡ 순간 포착', domain: 'speed', lv: lv2('speed') },
+        { type: 'speed', label: '순간 포착', domain: 'speed', lv: lv2('speed') },
         { type: wp.type, label: wp.label, domain: 'reason', guide: wp.guide, mode: wp.mode },
-        { type: 'memory', label: '🃏 짝 맞추기', domain: 'memory', lv: lv2('memory') },
-        { type: 'math', label: '🔢 빠른 셈', domain: 'math', lv: lv2('math') },
-        { type: 'clean', label: '🧹 청소 심부름', domain: 'reason' },
-        { type: 'mathhard', label: '🧮 심화 계산', domain: 'math', lv: lv2('math') },
-        { type: 'typing', label: '✍️ 명언 따라쓰기', domain: 'typing', lv: lv2('math') },
+        { type: 'memory', label: '짝 맞추기', domain: 'memory', lv: lv2('memory') },
+        { type: 'math', label: '빠른 셈', domain: 'math', lv: lv2('math') },
+        { type: 'clean', label: '청소 심부름', domain: 'reason' },
+        { type: 'mathhard', label: '심화 계산', domain: 'math', lv: lv2('math') },
+        { type: 'typing', label: '명언 따라쓰기', domain: 'typing', lv: lv2('math') },
       ];
     }
     function startSession() {
@@ -3905,235 +3688,7 @@
       if (session.idx >= session.stages.length) showFinalResult();
       else showTransition(stage, score100, false);
     }
-    // 어르신이 지금 어디까지 했고 다음에 무엇을 하는지 바로 아시도록 쉬운 말로 풀어 쓴다
-    const STAGE_GUIDE = {
-      speed: '잠깐 보인 그림의 자리를 기억해서 눌러요',
-      why: '후배에게 "왜?"라고 물어서 원인을 알아 와요',
-      context: '짧은 대화를 읽고 무슨 뜻인지 내 말로 직접 적어 봐요',
-      direction: '길 위에 서서 안내문을 읽고 알맞은 방향으로 편의점까지 걸어가요',
-      train: '선배에게 배운 순서를 기억해 맞을 때까지 해 보고, 다음 날 후배에게 가르쳐 줘요',
-      memory: '같은 그림 카드 두 장을 찾아요',
-      math: '계산 문제를 풀어요',
-      clean: '선생님 말씀을 외워서 순서대로 청소해요',
-      mathhard: '조금 더 어려운 계산 문제를 풀어요',
-      typing: '좋은 글귀를 보고 써요',
-    };
-    function courseStatusText(idx, total) {
-      if (idx === 0) return `오늘 할 게임은 모두 ${total}개예요.`;
-      if (idx === total - 1) return `${total}개 중 ${idx}개 끝냈어요.<br><b>아직 마지막 게임 1개가 남았어요!</b>`;
-      return `${total}개 중 ${idx}개 끝냈어요.<br><b>아직 게임이 ${total - idx}개 남았어요!</b>`;
-    }
-    function courseNextHtml(next, idx) {
-      return `<div class="trans-next">
-    <div class="course-next-title">${idx === 0 ? '첫 번째 게임은 이거예요' : '다음 게임은 이거예요'}</div>
-    <div class="course-next-name">${next.label}</div>
-    <div class="course-next-guide">${next.guide || STAGE_GUIDE[next.type] || ''}</div>
-    <div class="course-go">${idx === 0 ? '아래 버튼을 누르면 시작해요.' : '오늘은 아직 끝나지 않았어요.<br>아래 버튼을 눌러 다음 게임으로 넘어가요.'}</div>
-  </div>`;
-    }
-    function courseListHtml(stages, idx) {
-      const rows = stages.map((s, i) => {
-        const state = i < idx ? 'done' : i === idx ? 'now' : '';
-        const mark = i < idx ? '✅' : i === idx ? '👉' : `${i + 1}.`;
-        return `<li class="course-row ${state}"><span class="course-mark">${mark}</span><span>${s.label}${i < idx ? ' (끝)' : ''}</span></li>`;
-      }).join('');
-      return `<div class="course-list"><div class="course-list-title">오늘 할 게임 순서</div><ul style="list-style:none;margin:0;padding:0;">${rows}</ul></div>`;
-    }
-    function showTransition(prevStage, prevScore, isFirst) {
-      clear();
-      const { idx, stages } = session;
-      const next = stages[idx];
-      const total = stages.length;
-
-      // 691105 유저 전용 로직
-      if (currentMember?.birthdate === '691105') {
-        const isWater = idx >= 5;
-        const progress = isWater ? (idx - 5) / (total - 5) : idx / 5;
-        const overlayColor = isWater ? 'rgba(50, 150, 255, 0.7)' : 'transparent';
-        const bowlHeight = progress * 40; // max 40px height for the fill
-
-        let pelletsHtml = '';
-        if (!isWater && idx > 0) {
-          // Seeded random so it looks consistent during a session if needed, but Math.random is fine since it's re-rendered.
-          const count = idx * 10;
-          for (let i = 0; i < count; i++) {
-            const px = 20 + Math.random() * 80; // keep within bowl center
-            const py = Math.random() * (bowlHeight - 10);
-            pelletsHtml += `<div style="position:absolute; left:${px}px; bottom:${py}px; font-size:18px; line-height:1;">🧆</div>`;
-          }
-        }
-
-        const v = el(`
-      <div class="fade" style="text-align:center; padding-top: 12px; padding-bottom: 24px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;">
-        <div id="malaText" style="font-family:'Jua'; font-size:28px; color:var(--ink); margin-bottom: 8px;">
-          ${isFirst ? '문제를 풀고 두뇌를 키워봐요!' : '잘하셨어요! 👏'}
-        </div>
-        <div class="course-status">${courseStatusText(idx, total)}</div>
-
-        <div style="height:190px; width:100%;">
-        <div style="position:relative; width: 300px; height: 300px; margin: 0 auto; transform: scale(.63); transform-origin: top center;">
-          <img id="malaImg" src="assets/mala_frames/idle_0.png" style="width: 100%; height: 100%; object-fit: contain; transition: transform 0.5s ease-in-out;">
-          <div id="bowlOverlay" style="position:absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 140px; height: ${bowlHeight}px; background: ${overlayColor}; border-radius: 50% 50% 10px 10px; transition: height 1s; opacity: ${isWater ? '0.9' : '1'}; pointer-events: none; mix-blend-mode: ${isWater ? 'multiply' : 'normal'}; overflow: hidden;">
-             ${pelletsHtml}
-          </div>
-        </div>
-        </div>
-
-        <div style="width:100%;">${courseNextHtml(next, idx)}</div>
-        <button class="btn" id="malaNextBtn" style="background: #FF7A00; color: white; border: none; box-shadow: 0 4px 12px rgba(255,122,0,0.4); border-radius: 12px; cursor: pointer; margin-top:14px; font-size:24px; padding:15px 20px;">
-          ${isFirst ? '첫 번째 게임 시작하기 →' : '다음 게임 하러 가기 →'}
-        </button>
-        <div class="panel" style="width:100%; margin-top:14px; padding:12px;">${courseListHtml(stages, idx)}</div>
-      </div>`);
-        app.appendChild(v);
-        if (window.GLASS) GLASS.injectSessionTip(v, idx, total, isFirst);
-
-        const btn = v.querySelector('#malaNextBtn');
-        const malaImg = v.querySelector('#malaImg');
-
-        // 강아지 AI 상태 머신 로직
-        let puppyStateTimer = null;
-        let puppyAnimTimer = null;
-        let currentPuppyX = 0;
-
-        const frames = {
-          IDLE: ['assets/mala_frames/idle_0.png', 'assets/mala_frames/idle_1.png', 'assets/mala_frames/idle_2.png', 'assets/mala_frames/idle_3.png'],
-          WALK: ['assets/mala_frames/walk_0.png', 'assets/mala_frames/walk_1.png', 'assets/mala_frames/walk_2.png', 'assets/mala_frames/walk_3.png', 'assets/mala_frames/walk_4.png', 'assets/mala_frames/walk_5.png'],
-          SNIFF: ['assets/mala_frames/sniff_0.png', 'assets/mala_frames/sniff_1.png', 'assets/mala_frames/sniff_2.png', 'assets/mala_frames/sniff_3.png', 'assets/mala_frames/sniff_4.png']
-        };
-
-        let currentState = 'IDLE';
-        let frameIdx = 0;
-        let dir = 1;
-
-        function startPuppyAnim() {
-          puppyAnimTimer = setInterval(() => {
-            if (!malaImg || !document.body.contains(malaImg)) {
-              clearInterval(puppyAnimTimer);
-              if (puppyStateTimer) clearInterval(puppyStateTimer);
-              return;
-            }
-            frameIdx = (frameIdx + 1) % frames[currentState].length;
-            malaImg.src = frames[currentState][frameIdx];
-          }, 150);
-        }
-
-        function startPuppyAI() {
-          puppyStateTimer = setInterval(() => {
-            if (!malaImg || !document.body.contains(malaImg)) return;
-            const r = Math.random();
-            if (r < 0.4) {
-              currentState = 'WALK';
-              dir = Math.random() < 0.5 ? -1 : 1;
-              // 300px 그림 상자가 폭 375~390px 폰 화면 밖으로 나가 얼굴이 잘리지 않도록 이동 폭 제한
-              currentPuppyX = dir * (15 + Math.random() * 25);
-              malaImg.style.transform = `translateX(${currentPuppyX}px) scaleX(${dir})`;
-              malaImg.classList.remove('puppy-bounce');
-            } else if (r < 0.6) {
-              currentState = 'SNIFF';
-              currentPuppyX = 0;
-              malaImg.style.transform = `translateX(0px) scaleX(1)`;
-            } else {
-              currentState = 'IDLE';
-              dir = Math.random() < 0.5 ? 1 : -1;
-              malaImg.style.transform = `translateX(${currentPuppyX}px) scaleX(${dir})`;
-            }
-            frameIdx = 0;
-          }, 2000);
-        }
-
-        // 특수 클리어 이벤트(5단계, 10단계)가 아니면 AI 시작
-        if (!(idx === 5 && !isFirst) && idx !== 10) {
-          startPuppyAnim();
-          startPuppyAI();
-        }
-
-        // 특수 이벤트 처리: 5스테이지 클리어(밥 다먹음), 10스테이지 클리어(물 다마심)
-        if (idx === 5 && !isFirst) {
-          if (btn) btn.style.display = 'none'; // 자동 진행이므로 숨김
-          const goText = v.querySelector('.course-go');
-          if (goText) goText.innerHTML = '오늘은 아직 끝나지 않았어요.<br>잠시 뒤에 다음 게임이 시작돼요.';
-          const bowl = v.querySelector('#bowlOverlay');
-
-          currentState = 'SNIFF';
-          frameIdx = 0;
-          startPuppyAnim();
-
-          setTimeout(() => {
-            clearInterval(puppyAnimTimer);
-            malaImg.src = frames['IDLE'][0];
-            bowl.style.height = '0px'; // 밥 다 먹음
-            v.querySelector('#malaText').textContent = "물도 마시고 싶어요";
-            v.querySelector('#malaText').style.animation = 'textPop 0.5s';
-            beep(700, 0.2);
-
-            setTimeout(() => {
-              runGame(next, onGameDone);
-            }, 2000);
-          }, 3000);
-        } else if (idx === 10) {
-          const bowl = v.querySelector('#bowlOverlay');
-
-          currentState = 'SNIFF';
-          frameIdx = 0;
-          startPuppyAnim();
-
-          setTimeout(() => {
-            clearInterval(puppyAnimTimer);
-            malaImg.src = frames['IDLE'][0];
-            bowl.style.height = '0px'; // 물 다 마심
-            v.querySelector('#malaText').textContent = "고마워요!";
-            v.querySelector('#malaText').style.animation = 'textPop 0.5s';
-            beep(880, 0.3);
-
-            setTimeout(() => {
-              showFinalResult();
-            }, 2500);
-          }, 3000);
-        } else {
-          if (btn) {
-            btn.addEventListener('click', () => {
-              beep(660);
-              runGame(next, onGameDone);
-            });
-          }
-        }
-        return;
-      }
-
-      // 일반 유저 로직
-      const prevHtml = isFirst ? `
-    <div style="font-family:'Jua';font-size:28px;margin-bottom:6px;">준비됐나요? 😊</div>
-    <div class="course-status">${courseStatusText(idx, total)}</div>
-    <div style="font-size:18px;color:var(--ink-soft);line-height:1.6;">아래 순서대로 끝까지 하나씩 해 봐요.</div>`:
-        prevStage.domain === 'seq' ? `
-    <div style="font-family:'Jua';font-size:21px;color:var(--ink-soft);margin-bottom:6px;">${prevStage.label} 끝!</div>
-     <div style="font-family:'Jua';font-size:40px;color:var(--ok);line-height:1.1;">통과! 🎉</div>
-     <div class="course-status">${courseStatusText(idx, total)}</div>` :
-          `<div style="font-family:'Jua';font-size:21px;color:var(--ink-soft);margin-bottom:6px;">${prevStage.label} 끝!</div>
-     <div style="font-family:'Jua';font-size:56px;color:${scoreColor(prevScore)};line-height:1.1;">${prevScore}점</div>
-     <div class="course-status">${courseStatusText(idx, total)}</div>`;
-      const colorMap = { speed: '#E8633F', memory: '#1E8E7B', seq: '#D9952A', math: '#8A5BA2', mathhard: '#6B4A9E', typing: '#D45C89', why: '#3F6FB5', train: '#D35400', clean: '#2FA28E' };
-      const v = el(`
-    <div class="fade">
-      <div class="panel" style="text-align:center;padding:26px 20px;">
-        ${prevHtml}
-        ${courseNextHtml(next, idx)}
-        <button class="btn" id="goNext" style="background:${colorMap[next.type]};margin-top:16px;font-size:23px;padding:19px;">
-          ${isFirst ? '첫 번째 게임 시작하기 →' : '다음 게임 하러 가기 →'}
-        </button>
-        ${courseListHtml(stages, idx)}
-      </div>
-    </div>`);
-      app.appendChild(v);
-      if (window.GLASS) GLASS.injectSessionTip(v, idx, total, isFirst);
-      let clicked = false;
-      v.querySelector('#goNext').addEventListener('click', () => {
-        if (clicked) return;
-        clicked = true;
-        runGame(next, onGameDone);
-      });
-    }
+    // 게임 사이 안내 화면(showTransition) · 맨 위 줄(stageBar) · 연습 결과(showPracticeResult)는 course.js
     function runGame(stage, onDone) {
       if (currentMember?.birthdate === '691105') document.getElementById('app').classList.add('is-691105');
       else document.getElementById('app').classList.remove('is-691105');
@@ -4150,12 +3705,6 @@
       else if (stage.type === 'direction') { if (window.DIR) DIR.play({ onDone }); else if (window.TRAIN) TRAIN.play({ onDone, mode: 'learn' }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
       else if (stage.type === 'context') { if (window.CTX) CTX.play({ onDone }); else if (window.WHY) WHY.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
     }
-    function stageBar() {
-      if (!session) return '';
-      const { idx, stages } = session; const s = stages[idx];
-      return `<div class="stage-bar ${s.type}-bar"><span>${s.label}</span><span>${idx === 0 ? `${stages.length}개 중 첫 번째` : `${stages.length}개 중 ${idx}개 끝냈어요`}</span><span class="stage-track" aria-hidden="true">${stages.map((_, i) => `<i class="${i < idx ? 'done' : (i === idx ? 'now' : '')}"></i>`).join('')}</span></div>`;
-    }
-
     // ==========================================================
     // GAME 1: 순간 포착
     // ==========================================================
@@ -4513,10 +4062,10 @@
     function showRetryNotice(onClose) {
       const ov = el(`
     <div class="overlay" style="z-index:70;">
-      <div class="modal fade" style="text-align:center;background:linear-gradient(180deg,#FFFBF0,#FFF2D8);border:2px solid #F2D9A6;">
-        <div style="font-size:46px;margin-bottom:6px;">🌟</div>
-        <div style="font-family:'Jua';font-size:24px;color:var(--ink);margin-bottom:8px;line-height:1.4;">틀리셨으니 천천히<br>다시 한번 봐보세요!</div>
-        <div style="font-size:16px;color:var(--ink-soft);line-height:1.6;">순서를 잘 확인해보세요 😊</div>
+      <div class="modal fade lg-tip">
+        ${ICON.game(['eye', '#A96E12'], 66)}
+        <h2>괜찮아요!<br>순서를 다시 보여 드릴게요</h2>
+        <p style="margin:0;">천천히 잘 보세요.</p>
       </div>
     </div>`);
       document.body.appendChild(ov);
@@ -4648,6 +4197,7 @@
     // GAME 4: 빠른 셈
     // ==========================================================
     // 빠른셈 자기 기록: 시작 단계가 같은 판끼리만 비교 (단계마다 문제 크기가 달라서)
+    const secText = n => (n < 60 ? `${n}초` : `${Math.floor(n / 60)}분${n % 60 ? ` ${n % 60}초` : ''}`);
     function showMathRecord(startLv, sec, onClose) {
       if (!currentMember) { onClose(); return; }
       const prev = (currentMember.mathTimeLog || []).filter(r => r.lv === startLv);
@@ -4658,23 +4208,24 @@
       let headline, detail = '';
       if (best === null) {
         headline = '이 단계 첫 기록이에요!';
-        detail = '다음엔 이 기록을 깨봐요 💪';
+        detail = '다음에는 조금 더 빨리 해 봐요.';
       } else if (sec < best) {
-        headline = '🏆 최고 기록 경신!';
-        detail = `이전 최고 기록 ${best}초보다 ${best - sec}초 빨라졌어요`;
+        headline = '가장 빠른 기록이에요!';
+        detail = `가장 빨랐던 ${secText(best)}보다<br>${secText(best - sec)} 빨라졌어요.`;
         confetti(4);
       } else {
-        headline = `최고 기록 ${best}초까지 ${sec - best}초 남았어요`;
-        detail = sec < last ? `지난번(${last}초)보다 ${last - sec}초 빨라졌어요 👍` : '천천히 하셔도 괜찮아요, 다음엔 조금 더 빨리 해봐요 😊';
+        headline = sec < last ? `지난번보다 ${secText(last - sec)} 빨라졌어요!` : '천천히 하셔도 괜찮아요';
+        detail = sec === best ? '가장 빨랐던 기록과 같아요.' : `가장 빨랐던 기록은 ${secText(best)}${best >= 60 && best % 60 === 0 ? '이에요' : '예요'}.`;
       }
       const ov = el(`
     <div class="overlay" style="z-index:90;">
-      <div class="modal fade" style="text-align:center;padding:28px 22px;">
-        <div style="font-size:16px;color:var(--ink-soft);">⏱ 오늘 푼 시간</div>
-        <div style="font-family:'Jua';font-size:56px;color:var(--math);line-height:1.2;">${sec}초</div>
-        <div style="font-family:'Jua';font-size:22px;margin-top:6px;">${headline}</div>
-        <div style="font-size:16px;color:var(--ink-soft);margin-top:6px;line-height:1.5;">${detail}</div>
-        <button class="btn btn-primary" id="mathRecOk" style="margin-top:18px;font-size:20px;padding:14px;">확인</button>
+      <div class="modal fade lg-tip mr">
+        ${ICON.game(['timer', '#8A5AA4'], 62)}
+        <div class="mr-k">문제를 푼 시간</div>
+        <div class="mr-n">${secText(sec)}</div>
+        <h2>${headline}</h2>
+        <p>${detail}</p>
+        <button class="btn btn-primary" id="mathRecOk">확인</button>
       </div>
     </div>`);
       document.body.appendChild(ov);
@@ -5951,6 +5502,11 @@
     // ==========================================================
     // HOME SCREEN
     // ==========================================================
+    const tinted = (name, color, size = 22) => ICON(name, size).replace('style="', `style="color:${color};`);
+    // 난이도 1~10을 별 다섯 개로 보여 준다
+    const levelStars = lv => [1, 2, 3, 4, 5].map(i => `<span class="${i <= Math.ceil(lv / 2) ? '' : 'off'}">${ICON('star', 21)}</span>`).join('');
+    const practiceTile = (type, name) => `<button class="btn btn-ghost practice-btn hm-tile" data-type="${type}">${ICON.game(type, 48)}${name}</button>`;
+    const practiceRow = (type, name, desc) => `<button class="btn btn-ghost practice-btn hm-row" data-type="${type}">${ICON.game(type, 48)}<span>${name}<small>${desc}</small></span>${ICON('next', 22)}</button>`;
     async function renderHome(isNew = false) {
       session = null; clear();
       if (window.PET && PET.setPlayingState) PET.setPlayingState(false);
@@ -5958,13 +5514,12 @@
       const owned = CARDS.kinds(currentMember);
       const hour = new Date().getHours();
       const greet = isNew ? '환영합니다! 첫 방문이시네요' : (hour < 11 ? '좋은 아침이에요' : hour < 17 ? '좋은 오후예요' : '편안한 저녁이에요');
+      const doneToday = Boolean(window.GLASS && GLASS.todayDone && GLASS.todayDone());
       const compactStatsHtml = `
-    <div class="hero-compact-stats" id="homeCompactStats">
-      <span>🔥 ${currentMember.streak || 0}일째</span>
-      <span class="stat-div">|</span>
-      <span>🏆 최고 ${currentMember.bestTotal || 0}점</span>
-      <span class="stat-div">|</span>
-      <span class="stat-card-link" id="compactCardsBtn">🎴 카드 ${owned}/${cardIndex.length}종 ›</span>
+    <div class="hm-stats" id="homeCompactStats">
+      <div class="hm-stat"><small>꾸준히</small><b>${tinted('flame', '#D9521F')}${currentMember.streak || 0}일째</b></div>
+      <div class="hm-stat"><small>최고 점수</small><b>${tinted('trophy', '#B4770A')}${currentMember.bestTotal || 0}점</b></div>
+      <button class="hm-stat" id="compactCardsBtn"><small>모은 카드</small><b>${tinted('card', '#2C5FB8')}${owned}장${ICON('next', 15)}</b></button>
     </div>`;
 
       const lastDigit = parseInt(currentMember.birthdate.slice(-1)) || 0;
@@ -5986,49 +5541,44 @@
       <div class="topbar">
         <div class="brand">${appMark(38)}<span>오늘의 두뇌 운동</span></div>
         <div class="topbar-btns">
-          <button class="iconbtn" id="verseBtn" title="오늘의 말씀">📖</button>
-          <button class="iconbtn" id="infoBtn" title="도움말">ℹ️</button>
+          <button class="iconbtn" id="verseBtn" title="오늘의 말씀" aria-label="오늘의 말씀">${tinted('bible', '#8A5A17', 27)}</button>
+          <button class="iconbtn" id="infoBtn" title="도움말" aria-label="도움말">${tinted('question', '#2C5FB8', 27)}</button>
         </div>
       </div>
-      <div class="hero" style="padding:14px 16px;">
+      <div class="hero hm-card">
         ${compactStatsHtml}
-        <p class="hello" style="font-size:21px;margin:0 0 2px;">${greet} 😊</p>
-        <p class="sub" id="homeStageSub" style="font-size:14.5px;margin:0;">오늘 할 두뇌 게임은 모두 ${buildStages().length}개예요.</p>
+        <p class="hello">${hour < 17 ? ICON.sky('sun', 32) : ICON.sky('moon', 32)}<span>${greet}</span></p>
+        <p class="sub" id="homeStageSub">오늘 할 두뇌 게임은 모두 ${buildStages().length}개예요.</p>
       </div>
-      <div class="hero" style="padding:16px 20px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-          <div>
-            <div id="homeLvStars" style="font-family:'Jua';font-size:20px;">난이도 ${'⭐'.repeat(Math.min(5, Math.ceil(curLevel() / 2)))}</div>
-            <div style="font-size:14px;color:var(--ink-soft);margin-top:2px;">숫자가 클수록 어려워요</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <button class="iconbtn" id="lvDown" style="font-family:'Jua';font-size:28px;">−</button>
-            <div id="homeLvVal" style="font-family:'Jua';font-size:36px;min-width:54px;text-align:center;">${curLevel()}<span style="font-size:18px;color:var(--ink-soft)">단계</span></div>
-            <button class="iconbtn" id="lvUp" style="font-family:'Jua';font-size:26px;">＋</button>
-          </div>
+      <div class="hero hm-level">
+        <div class="hm-level-t">난이도</div>
+        <div class="hm-step">
+          <button class="iconbtn" id="lvDown" aria-label="난이도 낮추기">${ICON('minus', 25)}</button>
+          <div class="hm-lv" id="homeLvVal">${curLevel()}<span>단계</span></div>
+          <button class="iconbtn" id="lvUp" aria-label="난이도 높이기">${ICON('plus', 25)}</button>
+        </div>
+        <div class="hm-level-d"><span class="hm-stars" id="homeLvStars">${levelStars(curLevel())}</span><span>숫자가 클수록 어려워요</span></div>
+      </div>
+      ${doneToday ? `<div class="hm-done">${ICON.game(['medal', '#C98312'], 50)}<div><b>오늘 운동을 모두 마치셨어요!</b>참 잘하셨어요.</div></div>` : ''}
+      <button class="btn btn-primary ic hm-go${doneToday ? ' again' : ''}" id="startBtn"><span class="play">${ICON('play', 28)}</span><span>시작하기<small>${doneToday ? '한 번 더 하셔도 좋아요' : `오늘 할 게임 ${buildStages().length}개`}</small></span></button>
+      <button class="btn blue ic hm-go2" id="decomposeBtn"><span class="ic-w">${ICON('puzzle', 29)}</span><span>특별 훈련!<br>숫자 계산하기</span></button>
+      <div class="hero hm-box">
+        <div class="hm-h">${ICON('target', 26)}게임별로 연습하기</div>
+        <div class="hm-grid">
+          ${practiceTile('speed', '순간포착')}${practiceTile('seq', '순서기억')}${practiceTile('math', '빠른셈')}
+          ${practiceTile('memory', '짝맞추기')}${practiceTile('mathhard', '심화계산')}${practiceTile('typing', '명언쓰기')}
+        </div>
+        <div class="hm-rows">
+          ${practiceRow('clean', '청소 심부름', '말씀을 외워 순서대로 해요')}
+          ${practiceRow('context', '무슨 뜻일까?', '대화를 읽고 속뜻을 적어요')}
+          ${practiceRow('why', '왜라고 질문하기', '“왜?”라고 끝까지 물어봐요')}
+          ${currentMember && (currentMember.birthdate === '691105' || currentMember.birthdate === '941128') ? practiceRow('direction', '편의점 가기', '왼쪽·오른쪽 방향을 찾아가요') : ''}
+          ${practiceRow('train-learn', '선배에게 일 배우기', '일하는 순서를 외워서 해요')}
+          ${practiceRow('train-teach', '후배에게 교육 시키기', '배운 순서를 알려 줘요')}
         </div>
       </div>
-      <button class="btn btn-primary" id="startBtn" style="font-size:27px;padding:23px;margin-top:0;">시작하기</button>
-      <button class="btn" id="decomposeBtn" style="font-size:24px;padding:18px;margin-top:12px;background:#5B8DEF;color:#FFF;border:2px solid #2e54a3;box-shadow:0 6px 0 #2e54a3;">🧩 특별 훈련! 숫자 계산하기</button>
-      <div class="hero" style="padding:16px 20px;margin-top:16px;">
-        <div style="font-family:'Jua';font-size:17px;margin-bottom:10px;">🎯 게임별로 연습하기</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-          <button class="btn btn-ghost practice-btn" data-type="speed" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">⚡<br>순간포착</button>
-          <button class="btn btn-ghost practice-btn" data-type="seq" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">🎵<br>순서기억</button>
-          <button class="btn btn-ghost practice-btn" data-type="math" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">🔢<br>빠른셈</button>
-          <button class="btn btn-ghost practice-btn" data-type="memory" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">🃏<br>짝맞추기</button>
-          <button class="btn btn-ghost practice-btn" data-type="mathhard" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">🧮<br>심화계산</button>
-          <button class="btn btn-ghost practice-btn" data-type="typing" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;">✍️<br>명언쓰기</button>
-          <button class="btn btn-ghost practice-btn" data-type="clean" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">🧹 청소 심부름 (말씀 외워서 순서대로)</button>
-          <button class="btn btn-ghost practice-btn" data-type="context" style="margin:0;font-size:14px;padding:13px 4px;line-height:1.5;grid-column:1/-1;border-color:#7C3AED;color:#5B21B6;font-weight:800;">💬 무슨 뜻일까? (대화 문맥 주관식 연습)</button>
-          <button class="btn btn-ghost practice-btn" data-type="why" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">💼 왜라고 질문하기 ("왜?"라고 끝까지 물어보기)</button>
-          ${currentMember && (currentMember.birthdate === '691105' || currentMember.birthdate === '941128') ? '<button class="btn btn-ghost practice-btn" data-type="direction" style="margin:0;font-size:14px;padding:13px 4px;line-height:1.5;grid-column:1/-1;border-color:#16A34A;color:#166534;font-weight:800;">🏪 편의점 가기 (왼쪽·오른쪽 방향 연습)</button>' : ''}
-          <button class="btn btn-ghost practice-btn" data-type="train-learn" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">👩‍🍳 선배에게 일 배우기 (레시피·응대 순서 외워서 하기)</button>
-          <button class="btn btn-ghost practice-btn" data-type="train-teach" style="margin:0;font-size:13px;padding:12px 4px;line-height:1.5;grid-column:1/-1;">👩‍🏫 후배에게 교육 시키기 (배운 순서 알려주고 검토받기)</button>
-        </div>
-      </div>
-      <button class="btn btn-ghost" id="myCardsBtn" style="font-size:18px;">📚 라이브러리</button>
-      <div style="text-align:center;margin-top:18px;display:flex;justify-content:center;gap:16px;">
+      <button class="btn btn-ghost ic hm-go2" id="myCardsBtn">${ICON.game('library', 46)}<span>라이브러리</span></button>
+      <div class="hm-foot">
         <button class="footer-link" id="switchUser">다른 생년월일로 로그인</button>
         <button class="footer-link" id="toAdmin">관리자 페이지</button>
       </div>
@@ -6041,13 +5591,11 @@
         const lv = curLevel();
         const starsEl = v.querySelector('#homeLvStars');
         const valEl = v.querySelector('#homeLvVal');
-        const subEl = v.querySelector('#homeStageSub');
-        if (starsEl) starsEl.textContent = `난이도 ${'⭐'.repeat(Math.min(5, Math.ceil(lv / 2)))}`;
+        if (starsEl) starsEl.innerHTML = levelStars(lv);
         if (valEl) {
-          valEl.innerHTML = `${lv}<span style="font-size:18px;color:var(--ink-soft)">단계</span>`;
+          valEl.innerHTML = `${lv}<span>단계</span>`;
           juiceTap(valEl);
         }
-        if (subEl) subEl.textContent = `오늘 할 두뇌 게임은 모두 ${buildStages().length}개예요.`;
       };
       v.querySelector('#lvDown').addEventListener('click', () => syncLevelUI(curLevel() - 1));
       v.querySelector('#lvUp').addEventListener('click', () => syncLevelUI(curLevel() + 1));
@@ -6116,37 +5664,15 @@
       else if (type === 'context' && window.CTX) CTX.play({ onDone });
       else if (type === 'train-teach' && window.TRAIN) TRAIN.play({ onDone, mode: 'teach' });
     }
-    function showPracticeResult(type, score) {
-      if (window.PET && PET.setPlayingState) PET.setPlayingState(false);
-      const labels = { speed: '⚡ 순간 포착', seq: '🎵 순서 기억', math: '🔢 빠른 셈', memory: '🃏 짝 맞추기', mathhard: '🧮 심화 계산', typing: '✍️ 명언 따라쓰기', clean: '🧹 청소 심부름', why: '💼 왜라고 질문하기', train: '👩‍🍳 선배·후배 교육', 'train-learn': '👩‍🍳 선배에게 일 배우기', 'train-teach': '👩‍🏫 후배에게 교육 시키기' };
-      const noScore = (type === 'seq');
-      clear();
-      const v = el(`
-    <div class="fade">
-      <div class="panel" style="text-align:center;padding:30px 20px;">
-        <div style="font-family:'Jua';font-size:20px;color:var(--ink-soft);margin-bottom:6px;">${labels[type]} 연습 완료!</div>
-        ${noScore
-          ? `<div style="font-family:'Jua';font-size:40px;color:var(--ok);">통과! 🎉</div>`
-          : `<div style="font-family:'Jua';font-size:52px;color:${scoreColor(score)};">${score}점</div>`}
-        <button class="btn btn-primary" id="practiceAgain" style="margin-top:20px;font-size:20px;padding:16px;">다시 연습하기</button>
-        <div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" id="practiceHome">홈으로</button></div>
-      </div>
-    </div>`);
-      app.appendChild(v);
-      v.querySelector('#practiceAgain').addEventListener('click', () => playPractice(type));
-      v.querySelector('#practiceHome').addEventListener('click', () => renderHome());
-    }
     function showInfo() {
       const ov = el(`
     <div class="overlay"><div class="modal fade">
-      <h2 style="font-family:'Jua'">왜 이 게임들인가요?</h2>
-      <p>4가지 인지 영역을 한 번에 훈련합니다.<br>
-        <b>⚡ 처리속도</b> — 순간 판단력<br>
-        <b>🎵 작업기억</b> — 순서 기억<br>
-        <b>🔢 계산력</b> — 빠른 연산<br>
-        <b>🃏 기억력</b> — 위치·패턴 기억</p>
-      <p>여러 연구에서 한 가지보다 여러 영역을 함께 훈련할 때 더 큰 효과가 있다고 보고하고 있어요. 모든 게임은 잘하시면 더 어려워지고, 어려워하시면 다시 쉬워지는 적응형이에요.</p>
-      <p style="color:var(--ink-soft);font-size:14px;">※ 이 게임은 즐거운 두뇌 활동을 돕기 위한 것이며, 의학적 진단이나 치료를 대신하지 않습니다.</p>
+      <h2>왜 이 게임들을 하나요?</h2>
+      <p>머리의 여러 힘을 골고루 쓰기 위해서예요.</p>
+      <ul class="why-list">${[['speed', '빨리 알아보는 힘'], ['memory', '보고 기억하는 힘'], ['math', '계산하는 힘'], ['context', '말뜻을 알아듣는 힘'], ['direction', '길과 방향을 찾는 힘'], ['typing', '글을 읽고 쓰는 힘']]
+          .map(([t, name]) => `<li>${ICON.game(t, 40)}<span>${name}</span></li>`).join('')}</ul>
+      <p>여러 연구에서, 한 가지만 하기보다 여러 가지를 골고루 할 때 더 좋다고 해요. 잘하시면 조금 어려워지고, 어려우시면 다시 쉬워져요.</p>
+      <p class="modal-note">즐거운 두뇌 운동을 돕는 게임이에요. 병원의 진단이나 치료를 대신하지는 않아요.</p>
       <button class="btn btn-primary" id="closeInfo">닫기</button>
     </div></div>`);
       document.body.appendChild(ov);
@@ -6667,20 +6193,21 @@
   <script src="reward2d.js?v=1"></script>
   <script src="reward.js?v=1"></script>
   <script src="benchmark.js?v=9"></script>
-  <script src="coop.js?v=5"></script>
-  <script src="recall.js?v=2"></script>
+  <script src="coop.js?v=6"></script>
+  <script src="recall.js?v=3"></script>
   <script src="radio.js?v=5"></script>
-  <script src="glass.js?v=13"></script>
-  <script src="weather.js?v=7"></script>
+  <script src="glass.js?v=14"></script>
+  <script src="weather.js?v=8"></script>
   <script src="wardrobe.js?v=6"></script>
   <script src="pet3d_props.js?v=1"></script>
   <script src="pet3d_people.js?v=1"></script>
   <script src="pet3d.js?v=1"></script>
-  <script src="pet.js?v=24"></script>
+  <script src="pet.js?v=25"></script>
   <script src="video.js?v=4"></script>
   <script src="clean.js?v=8"></script>
   <script src="why.js?v=12"></script>
   <script src="train.js?v=3"></script>
+  <script src="course.js?v=1"></script>
   <script src="monster_models.js?v=1"></script>
   <script src="monster3d.js?v=1"></script>
   <script src="direction_scene.js?v=2"></script>
@@ -6689,8 +6216,8 @@
   <script src="direction_opposite.js?v=2"></script>
   <script src="direction.js?v=12"></script>
   <script src="context.js?v=3"></script>
-  <script src="news.js?v=16"></script>
-  <script src="pwa.js?v=2"></script>
+  <script src="news.js?v=17"></script>
+  <script src="pwa.js?v=3"></script>
 </body>
 
 </html>

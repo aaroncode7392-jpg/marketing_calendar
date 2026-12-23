@@ -67,6 +67,7 @@
   }
   preloadSprites();
 
+  const NAME_OF = { '610708': '아빠', '691105': '엄마' };
   function getMyId() {
     const m = typeof currentMember !== 'undefined' ? currentMember : null;
     const mid = m && String(m.birthdate || m.id || '');
@@ -85,42 +86,42 @@
     const st = document.createElement('style');
     st.id = 'petTamagotchiStyle';
     st.textContent = `
-      .hero-compact-stats{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:12px;padding:7px 11px;margin-bottom:10px;font-size:13.5px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;}
-      .hero-compact-stats span{display:inline-flex;align-items:center;gap:3px;}
-      .hero-compact-stats .stat-div{color:#CBD5E1;font-weight:400;}
-      .hero-compact-stats .stat-card-link{background:#FFF3E0;color:#D97706;padding:2px 8px;border-radius:999px;cursor:pointer;border:1px solid #FDE68A;}
       .pet-stage-box{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;border:2.5px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(15,23,42,.13);background:#BAE6FD;user-select:none;-webkit-user-select:none;animation:petEaseSlideUp .56s cubic-bezier(.22,1,.36,1) both;}
       @keyframes petEaseSlideUp{0%{opacity:0;transform:translateY(14px) scale(.985);}100%{opacity:1;transform:translateY(0) scale(1);}}
       @keyframes petHudEaseIn{0%{opacity:0;transform:translateY(-8px);}100%{opacity:1;transform:translateY(0);}}
       @keyframes petChipEaseIn{0%{opacity:0;transform:translateY(8px) scale(.96);}100%{opacity:1;transform:translateY(0) scale(1);}}
       @keyframes petBubbleReveal{0%{opacity:0;transform:translateY(8px) scale(.95);}100%{opacity:1;transform:translateY(0) scale(1);}}
       @keyframes petSyncPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(16,185,129,.25);}50%{transform:scale(1.16);box-shadow:0 0 0 5px rgba(16,185,129,.12);}}
-      .pet-hud{position:absolute;top:8px;left:10px;right:10px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;animation:petHudEaseIn .46s cubic-bezier(.22,1,.36,1) .08s both;}
-      .pet-sync-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);color:#0F172A;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.1);white-space:nowrap;transition:transform .24s cubic-bezier(.22,1,.36,1),background-color .28s ease;}
-      .pet-sync-dot{width:7px;height:7px;border-radius:50%;background:#10B981;display:inline-block;animation:petSyncPulse 2.4s ease-in-out infinite;}
-      .pet-wx-pill{pointer-events:auto;background:rgba(15,23,42,.68);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .22s cubic-bezier(.22,1,.36,1),background-color .24s ease;}
+      .pet-hud{position:absolute;top:8px;left:8px;right:8px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;animation:petHudEaseIn .46s cubic-bezier(.22,1,.36,1) .08s both;}
+      .pet-sync-pill,.pet-wx-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 12px;border-radius:999px;font:400 16px/1.3 'Jua',sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.16);}
+      .pet-sync-pill{background:rgba(255,255,255,.95);color:#33271F;}
+      .pet-sync-dot{width:9px;height:9px;border-radius:50%;background:#0E9F6E;display:inline-block;animation:petSyncPulse 2.4s ease-in-out infinite;}
+      .pet-wx-pill{background:rgba(24,33,56,.84);color:#fff;cursor:pointer;transition:transform .22s cubic-bezier(.22,1,.36,1);}
+      .pet-wx-pill .ico{color:#FFD66B;}
       .pet-wx-pill:active{transform:scale(.94);}
-      .pet-bubble-wrap{position:absolute;top:36px;left:12px;right:12px;z-index:4;display:flex;justify-content:center;pointer-events:none;animation:petBubbleReveal .48s cubic-bezier(.22,1,.36,1) .14s both;}
-      .pet-bubble{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid #FDE68A;border-radius:999px;padding:4px 12px;font-family:'Jua';font-size:12.5px;color:#1E293B;line-height:1.25;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.08);max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1);}
+      .pet-bubble-wrap{position:absolute;top:47px;left:12px;right:12px;z-index:4;display:flex;justify-content:center;pointer-events:none;animation:petBubbleReveal .48s cubic-bezier(.22,1,.36,1) .14s both;}
+      .pet-bubble{max-width:100%;padding:7px 16px 8px;border-radius:20px;border:1.5px solid #F3D48A;background:rgba(255,255,255,.96);font:400 17px/1.35 'Jua',sans-serif;color:#33271F;text-align:center;white-space:pre-line;text-wrap:balance;box-shadow:0 4px 14px rgba(0,0,0,.14);transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1);}
       .pet-bubble.is-enter{animation:petBubbleReveal .42s cubic-bezier(.22,1,.36,1) both;}
       .pet-bubble.is-hidden{opacity:0;transform:translateY(-6px) scale(.96);}
       .pet-canvas-wrap{position:relative;z-index:3;height:280px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;}
       .pet-canvas{width:100%;height:280px;display:block;}
-      .pet-wardrobe-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-top:1.5px solid rgba(251,191,36,.35);animation:petChipEaseIn .46s cubic-bezier(.22,1,.36,1) .18s both;}
-      .pet-wb-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
-      .pet-wb-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#FFF;color:#64748B;border:1px solid #E2E8F0;max-width:215px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;animation:petChipEaseIn .38s cubic-bezier(.22,1,.36,1) both;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .24s ease,border-color .24s ease;}
-      .pet-wb-chip:active{transform:scale(.95);}
-      .pet-wb-chip.active{background:#FEF9C3;color:#92400E;border-color:#F59E0B;}
-      .pet-wb-open{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#F59E0B,#D97706);box-shadow:0 3px 0 #B45309;cursor:pointer;white-space:nowrap;flex-shrink:0;animation:petChipEaseIn .4s cubic-bezier(.22,1,.36,1) both;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1);}
-      .pet-wb-open:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 #B45309;}
-      .pet-tree-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;background:linear-gradient(135deg,#ECFDF5,#FEF3C7);border-top:1.5px solid rgba(16,185,129,.28);animation:petChipEaseIn .44s cubic-bezier(.22,1,.36,1) .15s both;}
-      .pet-tree-meta{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;}
-      .pet-tree-title{font-family:'Jua';font-size:13.5px;color:#065F46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      .pet-tree-sub{font-size:12.5px;line-height:1.4;font-weight:700;color:#475569;word-break:keep-all;}
-      .pet-tree-btn{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 3px 0 #047857;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1);}
-      .pet-tree-btn.is-ready{background:linear-gradient(135deg,#EF4444,#F59E0B);box-shadow:0 3px 0 #B91C1C;animation:petTreePulse 1.8s ease-in-out infinite;}
-      @keyframes petTreePulse{0%,100%{box-shadow:0 3px 0 #B91C1C,0 0 0 0 rgba(245,158,11,.45);}50%{box-shadow:0 3px 0 #B91C1C,0 0 0 7px rgba(245,158,11,0);}}
-      .pet-tree-btn:active{transform:translateY(2px) scale(.97);}
+      .pet-wardrobe-bar,.pet-tree-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px 12px;text-align:left;}
+      .pet-wardrobe-bar{background:#FFF7E2;border-top:1.5px solid #F2DDAE;animation:petChipEaseIn .46s cubic-bezier(.22,1,.36,1) .18s both;}
+      .pet-tree-bar{background:#EDF8F1;border-top:1.5px solid #C5E5D2;animation:petChipEaseIn .44s cubic-bezier(.22,1,.36,1) .15s both;}
+      .pet-wb-chips{display:grid;gap:3px;flex:1;min-width:0;cursor:pointer;}
+      .pet-wb-chip{display:flex;align-items:center;gap:7px;min-width:0;font-size:16.5px;line-height:1.4;color:#6B5A4C;}
+      .pet-wb-chip .ico{flex:none;color:#B79A6A;}
+      .pet-wb-chip.active{font-family:'Jua',sans-serif;color:#4A2C05;}
+      .pet-wb-chip.active .ico{color:#C4691A;}
+      .pet-wb-open,.pet-tree-btn{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:48px;padding:5px 16px 9px;border:0;border-radius:18px;font:400 18px/1.2 'Jua',sans-serif;color:#fff;white-space:nowrap;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -5px 0 rgba(0,0,0,.2),0 4px 10px rgba(74,52,30,.2);transition:transform .1s ease;}
+      .pet-wb-open{background:linear-gradient(180deg,#B85A08,#984703);}
+      .pet-tree-btn{background:linear-gradient(180deg,#15805A,#0C6142);}
+      .pet-wb-open:active,.pet-tree-btn:active{transform:translateY(3px);}
+      .pet-tree-meta{min-width:0;}
+      .pet-tree-title{font:400 18px/1.35 'Jua',sans-serif;color:#0B5B3F;}
+      .pet-tree-sub{margin-top:2px;font-size:16px;line-height:1.45;color:#4E4238;word-break:keep-all;}
+      .pet-tree-btn.is-ready{background:linear-gradient(180deg,#DC5A2C,#BC3F14);animation:petTreePulse 1.8s ease-in-out infinite;}
+      @keyframes petTreePulse{0%,100%{outline:0 solid rgba(245,158,11,.55);}50%{outline:6px solid rgba(245,158,11,.28);}}
       .pet-tree-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;max-height:46vh;overflow-y:auto;padding:2px;}
       .pet-orn-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 4px;border-radius:14px;border:2px solid #E2E8F0;background:#FFF;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .2s ease,background-color .2s ease,box-shadow .2s ease;}
       .pet-orn-btn:active{transform:scale(.95);}
@@ -406,54 +407,7 @@
 
     const hasUmbrella = isRain || isSnow;
 
-    let badge = '🌤️ 산책하기 좋은 날';
-    let line = '😊 광장에서 산책·턱걸이 운동·의자 휴식·낮잠을 자유롭게 즐겨요!';
-    if (isSnow) {
-      if (isSeollal) {
-        badge = `🧧 설날 눈 (${temp}°) · 패딩과 우산`;
-        line = '🧧 새해 하얀 눈이 소복소복! 따뜻한 패딩에 우산을 챙겨 들고 산책해요!';
-      } else {
-        badge = `${isChristmas ? '🎄' : '❄️'} 눈 (${temp}°) · 패딩과 우산`;
-        line = isChristmas
-          ? '🎄 화이트 크리스마스! 따뜻한 패딩에 우산을 챙겨 들고 산책해요!'
-          : '❄️ 눈이 내리는 날이에요! 따뜻한 패딩에 우산을 챙겨 들고 산책해요!';
-      }
-    } else if (isDrizzle && isCold) {
-      badge = `🌦️ 이슬비 (${temp}°) · 코트와 우산`;
-      line = '🌦️ 쌀쌀한 이슬비가 촉촉하게 내려요! 코트와 목도리, 우산을 챙겼어요 😊';
-    } else if (isDrizzle) {
-      badge = `🌦️ 이슬비 (${temp}°) · 우산 산책`;
-      line = '🌦️ 오늘 서울에 촉촉한 이슬비가 내려요! 우산을 쓰고 산책해요 😊';
-    } else if (isRain && isCold) {
-      badge = `☂️ 찬비 (${temp}°) · 코트와 우산`;
-      line = '☂️ 쌀쌀한 비 소식에 코트와 목도리, 우산까지 따뜻하게 챙겼어요!';
-    } else if (isRain) {
-      badge = `☂️ 비 (${temp}°) · 우산 산책`;
-      line = '☂️ 오늘은 비 소식이 있어요! 외출하실 때 우산 꼭 챙기세요 😊';
-    } else if (isChristmas) {
-      badge = `🎄 크리스마스 (${temp}°) · 코트와 목도리`;
-      line = '🎄 크리스마스 겨울 광장! 반짝이는 트리 아래에서 따뜻하게 산책해요!';
-    } else if (isSeollal) {
-      badge = `🧧 설날 (${temp}°) · 복된 새해 광장`;
-      line = '🧧 새해 복 많이 받으세요! 청사초롱 빛나는 설날 광장에서 함께 산책해요!';
-    } else if (isCold) {
-      const seasonPrefix = { spring: '🌸 봄 추위', autumn: '🍁 쌀쌀한 가을', summer: '🌿 서늘한 날', winter: '❄️ 겨울 추위' }[season] || '🧥 쌀쌀함';
-      badge = `${seasonPrefix} (${temp}°) · 코트`;
-      line = '🧥 날씨가 다소 쌀쌀해서 따뜻한 코트를 챙겨 입고 산책 중이에요!';
-    } else if (isHot) {
-      badge = `☀️ 따뜻함 (${temp}°) · 반팔 산책`;
-      line = '☀️ 날씨가 따뜻해서 가벼운 반팔 차림으로 상쾌하게 산책해요!';
-    } else {
-      const seasonMeta = {
-        spring: { b: '🌸 봄꽃 공원', l: '🌸 벚꽃이 살랑살랑 흩날리는 봄날 공원에서 함께 산책해요!' },
-        summer: { b: '🌿 여름 산책 광장', l: '🌿 푸르른 여름 공원에서 싱그러운 바람을 맞으며 걸어요!' },
-        autumn: { b: '🍁 가을 단풍 광장', l: '🍁 곱게 물든 단풍나무 아래에서 가을 산책을 즐겨요!' },
-      }[season] || { b: '🌤️ 산책 광장', l: '😊 광장에서 산책·턱걸이 운동·의자 휴식·낮잠을 즐겨요!' };
-      badge = Number.isFinite(brief && brief.temp) ? `${seasonMeta.b} ${temp}°` : seasonMeta.b;
-      line = seasonMeta.l;
-    }
-
-    return applyNightIndoor({ theme, season, isChristmas, isSeollal, isNight, isRain, isDrizzle, isSnow, isCold, isHot, outfit, hasUmbrella, badge, line, temp });
+    return applyNightIndoor({ theme, season, isChristmas, isSeollal, isNight, isRain, isDrizzle, isSnow, isCold, isHot, outfit, hasUmbrella, temp });
   }
 
   // ==========================================================
@@ -588,51 +542,28 @@
   // 거실은 낮·밤 모두 실내이므로 우산은 내려놓고 계절·날씨에 맞는 창밖 안내 문구 적용
   function applyNightIndoor(state) {
     const isNight = Boolean(state.isNight);
-    const outside = state.isSnow
-      ? '창밖엔 함박눈이 소복소복 ❄️'
-      : state.isDrizzle
-        ? '창밖엔 촉촉한 이슬비가 🌦️'
-        : state.isRain
-          ? '창밖엔 비가 주룩주룩 ☔'
-          : isNight
-            ? '창밖엔 반짝이는 서울 야경 ✨'
-            : state.theme === 'spring'
-              ? '창밖엔 벚꽃 흩날리는 봄 햇살 🌸'
-              : state.theme === 'summer'
-                ? '창밖엔 푸르른 여름 햇살 ☀️'
-                : state.theme === 'autumn'
-                  ? '창밖엔 단풍 물든 가을 하늘 🍁'
-                  : '창밖엔 맑은 겨울 햇살 ☀️';
+    const outside = state.isSnow ? '창밖엔 함박눈이 소복소복 내려요'
+      : state.isDrizzle ? '창밖엔 이슬비가 촉촉이 내려요'
+        : state.isRain ? '창밖엔 비가 주룩주룩 내려요'
+          : isNight ? '창밖엔 밤 불빛이 반짝여요'
+            : ({ spring: '창밖엔 벚꽃이 흩날려요', summer: '창밖엔 여름 햇살이 가득해요', autumn: '창밖엔 단풍이 곱게 들었어요' }[state.theme] || '창밖엔 겨울 햇살이 포근해요');
+    const isXmasRoom = state.theme === 'xmas' && getTreeMode() !== 'none';   // 성탄절이 지나면 '겨울'로 부른다
+    // [그림, 낮 이름, 밤 이름, 인사]
+    const room = {
+      seollal: ['pouch', '설날', '설날 밤', '새해 복 많이 받으세요!'],
+      xmas: isXmasRoom ? ['tree', '성탄절', '성탄 밤', '트리가 반짝반짝 빛나요'] : ['snow', '겨울', '겨울밤', '포근한 우리 집이에요'],
+      spring: ['flower', '봄', '봄밤', '봄 햇살이 따뜻해요'],
+      summer: ['sun', '여름', '여름밤', '시원한 우리 집이에요'],
+      autumn: ['leaf', '가을', '가을밤', '포근한 우리 집이에요'],
+    }[state.theme] || ['home', '낮', '밤', '포근한 우리 집이에요'];
     const tempTxt = Number.isFinite(state.temp) ? ` ${state.temp}°` : '';
-    const isXmasRoom = state.theme === 'xmas' && getTreeMode() !== 'none';   // 성탄절이 지나면 '겨울 거실'로 부른다
-    const roomPrefix = state.theme === 'seollal'
-      ? (isNight ? '🧧 설날 밤 · 우리집 거실' : '🧧 설날 · 우리집 거실')
-      : state.theme === 'xmas'
-        ? (isXmasRoom ? (isNight ? '🎄 성탄 밤 · 우리집 거실' : '🎄 크리스마스 · 우리집 거실') : (isNight ? '❄️ 겨울밤 · 우리집 거실' : '❄️ 겨울 · 우리집 거실'))
-        : state.theme === 'spring'
-          ? (isNight ? '🌸 봄밤 · 우리집 거실' : '🌸 봄 · 우리집 거실')
-          : state.theme === 'summer'
-            ? (isNight ? '🌙 여름밤 · 우리집 거실' : '☀️ 여름 · 우리집 거실')
-            : state.theme === 'autumn'
-              ? (isNight ? '🍁 가을밤 · 우리집 거실' : '🍁 가을 · 우리집 거실')
-              : (isNight ? '🌙 밤 · 우리집 거실' : '🏡 우리집 거실');
-    const roomLine = state.theme === 'seollal'
-      ? `🧧 설날 복 가득한 우리 집 거실에서 오순도순! ${outside}`
-      : state.theme === 'xmas'
-        ? (isXmasRoom ? `🎄 크리스마스 트리 빛나는 우리 집 거실에서 오순도순! ${outside}` : `❄️ 포근한 겨울 우리 집 거실에서 오순도순! ${outside}`)
-        : state.theme === 'spring'
-          ? `🌸 따뜻한 봄 햇살 가득한 우리 집 거실이에요! ${outside}`
-          : state.theme === 'summer'
-            ? `☀️ 시원한 여름 우리 집 거실에서 오순도순! ${outside}`
-            : state.theme === 'autumn'
-              ? `🍁 포근한 가을 우리 집 거실에서 오순도순! ${outside}`
-              : `🏡 우리 집 거실에서 오순도순! ${outside}`;
+    const badge = `${window.ICON ? ICON(isNight && room[0] === 'sun' ? 'moon' : room[0], 18) : ''}${isNight ? room[2] : room[1]}${tempTxt}`;
     return {
       ...state,
       outfit: 'short',
       hasUmbrella: false,
-      badge: `${roomPrefix}${tempTxt}`,
-      line: roomLine,
+      badge,
+      line: `${room[3]}\n${outside}`,
     };
   }
 
@@ -3842,8 +3773,8 @@
 
     stageBox.innerHTML = `
       <div class="pet-hud">
-        <div class="pet-sync-pill" id="petSyncPill"><span class="pet-sync-dot"></span> 실시간 연동 광장</div>
-        <div class="pet-wx-pill" id="petWxPill" title="터치하면 날씨·계절별 복장과 배경을 미리 볼 수 있어요">${wx.badge}</div>
+        <div class="pet-sync-pill" id="petSyncPill"><span class="pet-sync-dot"></span>우리 집 거실</div>
+        <div class="pet-wx-pill" id="petWxPill">${wx.badge}</div>
       </div>
       <div class="pet-bubble-wrap">
         <div class="pet-bubble" id="petBubble">${wx.line}</div>
@@ -3867,29 +3798,18 @@
       wardrobeBarEl.style.display = 'flex';
       const curMem = typeof currentMember !== 'undefined' ? currentMember : null;
       const sum = WARDROBE.getSummaryFor(curMem);
-      const hatLabel = sum.hat ? sum.hat.name : '모자 미착용';
-      const mufLabel = sum.muffler ? sum.muffler.name : '머플러 미착용';
-      const padChipHtml = sum.padding
-        ? `<span class="pet-wb-chip active">🧥 ${sum.padding.name}</span>`
-        : (sum.ownedPaddingCount > 0 ? `<span class="pet-wb-chip">🧥 패딩 미착용</span>` : '');
+      const chip = (icon, item, none) => `<span class="pet-wb-chip${item ? ' active' : ''}">${ICON(icon, 21)}<span>${item ? item.name : none}</span></span>`;
       wardrobeBarEl.innerHTML = `
         <div class="pet-wb-chips">
-          ${padChipHtml}
-          <span class="pet-wb-chip ${sum.hat ? 'active' : ''}">🧢 ${hatLabel}</span>
-          <span class="pet-wb-chip ${sum.muffler ? 'active' : ''}">🧣 ${mufLabel}</span>
+          ${sum.padding ? chip('coat', sum.padding) : ''}${chip('hat', sum.hat, '모자 없음')}${chip('scarf', sum.muffler, '목도리 없음')}
         </div>
-        <button type="button" class="pet-wb-open" id="petOpenWardrobeBtn">🎒 내 옷장 (${sum.ownedCount}/${sum.totalCount})</button>`;
+        <button type="button" class="pet-wb-open" id="petOpenWardrobeBtn">${ICON('hanger', 23)}<span>내 옷장</span></button>`;
       const openInv = (ev) => {
         ev.stopPropagation();
         WARDROBE.openInventoryModal(null, () => renderWardrobeBar());
       };
-      const openBtn = wardrobeBarEl.querySelector('#petOpenWardrobeBtn');
-      if (openBtn) openBtn.addEventListener('click', openInv);
-      wardrobeBarEl.querySelectorAll('.pet-wb-chip').forEach((chip, idx) => {
-        chip.style.animationDelay = `${idx * 45}ms`;
-        chip.addEventListener('click', openInv);
-      });
-      if (openBtn) openBtn.style.animationDelay = '90ms';
+      wardrobeBarEl.querySelector('#petOpenWardrobeBtn').addEventListener('click', openInv);
+      wardrobeBarEl.querySelector('.pet-wb-chips').addEventListener('click', openInv);
     }
     renderWardrobeBar();
 
@@ -4165,7 +4085,7 @@
       presetIdx = (presetIdx + 1) % PRESETS.length;
       previewPreset = PRESETS[presetIdx];
       wx = parseWeatherState(savedBrief, previewPreset);
-      wxPillEl.textContent = wx.badge;
+      wxPillEl.innerHTML = wx.badge;
       say(wx.line, 2600);
       triggerJumpBoth();
     });
@@ -4327,28 +4247,21 @@
       const p = getTreeProgress(myId);
       treeBarEl.style.display = p.mode === 'none' ? 'none' : '';
       if (p.mode === 'none') { treeBarEl.innerHTML = ''; return; }
-      const titleText = p.count >= p.total
-        ? '🎄 우리 집 트리가 완성됐어요!'
-        : `🎄 거실 트리 장식 ${p.count}/${p.total}`;
-      const subText = p.count >= p.total
-        ? `장식 ${p.total}개를 모두 달았어요.<br>메리 크리스마스!`
-        : p.alreadyDecoratedToday
-          ? '오늘의 장식 완료! 내일도 두 분 함께 꾸며요 💛'
-          : p.canDecorateToday
-            ? (p.bothDoneToday
-              ? '두 분 모두 오늘 게임을 끝냈어요! 장식 1개를 달아 주세요 ✨'
-              : '오늘의 트리 장식 1개를 골라 달아볼 수 있어요 ✨')
-            : `아빠 ${p.dadDone ? '✅' : '⏳'} · 엄마 ${p.momDone ? '✅' : '⏳'} <br>두 분 다 끝내면 장식 1개를 달 수 있어요`;
-      const btnText = p.canDecorateToday
-        ? '🎁 장식 달기'
-        : (p.count >= p.total ? '🎄 트리 보기' : '🎄 장식 도감');
+      const full = p.count >= p.total;
+      const titleText = full ? '트리 완성!' : `트리 장식 ${p.total}개 중 ${p.count}개`;
+      const waiting = [!p.dadDone && '아빠', !p.momDone && '엄마'].filter(Boolean).join('·');
+      const subText = full ? '메리 크리스마스!'
+        : p.alreadyDecoratedToday ? '오늘 장식을 달았어요'
+          : p.canDecorateToday ? '장식 1개를 골라 달아 주세요'
+            : `${waiting}가 게임을 끝내면 장식을 달 수 있어요`;
+      const btnText = p.canDecorateToday ? '장식 달기' : '트리 보기';
 
       treeBarEl.innerHTML = `
         <div class="pet-tree-meta">
           <div class="pet-tree-title">${titleText}</div>
           <div class="pet-tree-sub">${subText}</div>
         </div>
-        <button type="button" class="pet-tree-btn${p.canDecorateToday ? ' is-ready' : ''}" id="petOpenTreeBtn">${btnText}</button>
+        <button type="button" class="pet-tree-btn${p.canDecorateToday ? ' is-ready' : ''}" id="petOpenTreeBtn">${ICON(p.canDecorateToday ? 'gift' : 'tree', 23)}<span>${btnText}</span></button>
       `;
       const btn = treeBarEl.querySelector('#petOpenTreeBtn');
       if (btn) {
@@ -4469,7 +4382,7 @@
 
               if (isPartnerPlaying && !wasPlaying) {
                 applyActivityToChar(partnerId, 'gaming', performance.now(), false);
-                say(`🎮 지금 ${partnerId}님이 열공 두뇌게임 중이에요! 응원해 주세요 💪`, 3600);
+                say(`${NAME_OF[partnerId]}가 게임을 하고 계세요\n마음으로 응원해 주세요`, 3600);
               } else if (!isPartnerPlaying && wasPlaying) {
                 pickRandomActivityFor(partnerId, performance.now());
               }
@@ -4480,11 +4393,11 @@
           const pTime = data.presence && data.presence[partnerId];
           const partnerOnline = pTime && (Date.now() - new Date(pTime).getTime() < PRESENCE_TTL_MS);
           if (playerState[partnerId].playing) {
-            syncPillEl.innerHTML = `<span class="pet-sync-dot"></span> 🎮 ${partnerId}님 열공 게임 중!`;
+            syncPillEl.innerHTML = `<span class="pet-sync-dot"></span>${NAME_OF[partnerId]}가 게임하고 계세요`;
           } else if (partnerOnline) {
-            syncPillEl.innerHTML = `<span class="pet-sync-dot"></span> 💑 ${partnerId}님과 함께 접속 중!`;
+            syncPillEl.innerHTML = `<span class="pet-sync-dot"></span>${NAME_OF[partnerId]}와 함께 있어요`;
           } else {
-            syncPillEl.innerHTML = `<span class="pet-sync-dot"></span> 실시간 연동 광장`;
+            syncPillEl.innerHTML = '<span class="pet-sync-dot"></span>우리 집 거실';
           }
 
           const act = data.lastAction;
@@ -4515,7 +4428,7 @@
                 if (typeof beep === 'function') beep(580, 0.05);
                 const friend = chars[act.by];
                 sceneFx('love', friend ? friend.x : 290, 235, { count: 4 });
-                say(`👟 ${act.by}님이 광장에서 함께 활동 중이에요!`, 2600);
+                say(`${NAME_OF[act.by] || '식구'}가 거실에 함께 있어요`, 2600);
               }
             }
           }
@@ -4524,10 +4437,10 @@
     } catch (e) { /* 오프라인 무시 */ }
 
     const WALK_LINES = [
-      '💪 철봉 턱걸이부터 🛌 낮잠·🪑 벤치 휴식·🚶 산책까지 자유롭게 즐겨요!',
-      '👑 오늘의 두뇌운동을 완료하면 자정까지 멋진 황금 왕관을 써요!',
-      '🎮 서로 게임 중이면 캐릭터도 두뇌게임기를 들고 열공 모션으로 바뀌어요!',
-      '✨ 터치할 때마다 새로운 무작위 행동과 산책을 함께해요 💕',
+      '누르신 곳으로 다 같이 걸어가요',
+      '오늘 게임을 모두 끝내면\n황금 왕관을 써요',
+      '철봉도 하고 낮잠도 자며\n편하게 쉬어요',
+      '게임을 하시는 동안에는\n여기서도 게임기를 들어요',
     ];
     let walkClickCount = 0;
 
@@ -4645,7 +4558,7 @@
         shownTreeMode = treeModeNow;
         renderTreeBar();
         wx = parseWeatherState(savedBrief, previewPreset);
-        wxPillEl.textContent = wx.badge;
+        wxPillEl.innerHTML = wx.badge;
         say(wx.line, 3200);
       }
 
@@ -4655,7 +4568,7 @@
         const nextWx = parseWeatherState(savedBrief, null);
         if (nextWx.isNight !== wx.isNight) {
           wx = nextWx;
-          wxPillEl.textContent = wx.badge;
+          wxPillEl.innerHTML = wx.badge;
           say(wx.line, 3200);
         }
       }
@@ -4833,14 +4746,14 @@
         savedBrief = brief;
         if (!previewPreset) {
           wx = parseWeatherState(savedBrief, null);
-          wxPillEl.textContent = wx.badge;
+          wxPillEl.innerHTML = wx.badge;
           say(wx.line);
         }
       },
       setPreview(preset) {
         previewPreset = preset;
         wx = parseWeatherState(savedBrief, previewPreset);
-        wxPillEl.textContent = wx.badge;
+        wxPillEl.innerHTML = wx.badge;
         say(wx.line);
       },
       setActivities(actMap, snapImmediate = true) {

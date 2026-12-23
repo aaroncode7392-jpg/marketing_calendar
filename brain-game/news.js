@@ -122,11 +122,6 @@
       .nw-vinfo .nw-title{font-size:23px;-webkit-line-clamp:unset;display:block;}
       .nw-vbtn{display:block;text-align:center;font-family:var(--tds);font-weight:700;font-size:20px;background:#3182F6;color:#fff;border-radius:16px;padding:16px;margin-top:14px;text-decoration:none;}
       .nw-note{text-align:center;color:var(--ink-soft);font-size:16px;padding:12px 0 4px;}
-      .nw-hint{display:block;width:100%;text-align:center;color:#fff;font-size:20px;margin:2px 0 12px;padding:14px 10px;font-family:var(--tds);font-weight:700;background:#3182F6;border:0;border-radius:18px;box-shadow:0 6px 14px rgba(49,130,246,.35);cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;}
-      .nw-hint:active{transform:scale(.975);}
-      .nw-hint.ready{background:linear-gradient(135deg,#FF9F1C,#F04452);box-shadow:0 6px 18px rgba(240,68,82,.45);animation:nwGlow 1.6s ease-in-out infinite;}
-      @keyframes nwGlow{0%,100%{transform:scale(1);}50%{transform:scale(1.025);}}
-      .nw-hint small{display:block;font-family:var(--tds);font-weight:500;font-size:15px;color:rgba(255,255,255,.85);margin-top:2px;}
       .nw-from-r{animation:nwInR .42s cubic-bezier(.22,.85,.35,1) both;} .nw-from-l{animation:nwInL .42s cubic-bezier(.22,.85,.35,1) both;}
       @keyframes nwInR{from{opacity:0;transform:translate3d(48px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
       @keyframes nwInL{from{opacity:0;transform:translate3d(-48px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
@@ -582,14 +577,14 @@
     bindSwipe();
     const gate = window.GLASS ? GLASS.state() : 'open';
     const freeBreak = gate === 'ready' && window.GLASS && GLASS.isFreeBreakUser && GLASS.isFreeBreakUser() && !(GLASS.todayDone && GLASS.todayDone());
+    const item = (icon, color, name) => `<span>${ICON.game([icon, color], 48)}${name}</span>`;
     const hint = document.createElement('button');
     hint.type = 'button';
-    hint.className = `nw-hint${gate === 'ready' ? ' ready' : ''}`;
+    hint.className = `hm-ice ${gate}`;
     hint.innerHTML = gate === 'ready'
-      ? (freeBreak
-        ? '🧊 얼음을 톡 깨 보세요!<small>1128 계정은 두뇌운동 없이 바로 열 수 있어요</small>'
-        : '🎁 두뇌운동 완료! 유리를 깨 보세요<small>뉴스 · 라디오 · 유튜브 · 날씨가 기다려요</small>')
-      : `📰 뉴스 · 📻 라디오 · ▶️ 유튜브 · ☀️ 날씨<small>${gate === 'locked' ? '🔒 두뇌운동을 마치면 열려요' : '눌러도 되고, 옆으로 밀어도 열려요'}</small>`;
+      ? `<b>${ICON('ice', 44)}<span>얼음을 톡 깨 보세요!</span></b><small>${freeBreak ? '관리자는 게임 없이 바로 열 수 있어요' : '뉴스·라디오·유튜브·날씨가 기다려요'}</small>`
+      : `<span class="hm-ice-row">${item('news', '#2C6FD1', '뉴스')}${item('radio', '#C2620C', '라디오')}${item('video', '#CB3A2E', '유튜브')}${item('sun', '#C98312', '날씨')}</span>
+        <small>${gate === 'locked' ? `${ICON('lock', 21)} 게임을 모두 끝내면 얼음이 깨져요` : '누르시면 바로 열려요'}</small>`;
     hint.addEventListener('click', () => openFeed('right'));
     anchor.parentNode.insertBefore(hint, anchor);
   }
