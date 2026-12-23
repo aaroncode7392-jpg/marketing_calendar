@@ -464,7 +464,7 @@
     if (wasHome) {
       peekEl.innerHTML = buildFeedPeekHtml();
     } else {
-      const fallback = `<div class="topbar"><div class="brand">🧠 오늘의 두뇌 운동</div></div><div class="panel" style="margin-top:12px;"><div style="font-family:'Jua';font-size:22px;">홈 화면으로 이동해요</div></div>`;
+      const fallback = `<div class="topbar"><div class="brand">오늘의 두뇌 운동</div></div><div class="panel" style="margin-top:12px;"><div style="font-family:'Jua';font-size:22px;">홈 화면으로 이동해요</div></div>`;
       peekEl.innerHTML = `<div class="nw-peek-inner" style="opacity:.98;">${homeSnapshotHtml || fallback}</div>`;
     }
     peekEl.querySelectorAll('.nw-enter, .fade, .pet-stage-box, .pet-hud, .pet-bubble-wrap, .pet-wardrobe-bar, .pet-wb-chip, .pet-wb-open').forEach((n) => {

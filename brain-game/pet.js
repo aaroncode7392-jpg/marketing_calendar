@@ -464,6 +464,18 @@
   // 매일 아빠(610708)·엄마(691105) 두 분 모두 클리어하면 장식 1개 꾸미기 가능!
   // ==========================================================
   const TREE_STORAGE_KEY = 'petSharedTreeState:v1';
+  // 트리는 11월 24일부터 성탄절까지만 거실에 있고, 12월 26일 0시가 되면 저절로 사라진다.
+  // 성탄 전날과 당일에는 장식 20개가 모두 달린 모습으로 보여 준다 (저장된 기록은 바꾸지 않는다)
+  const TREE_FULL_FROM_DAY = 24;
+  const TREE_LAST_DAY = 25;
+  function getTreeMode(date) {
+    const now = date || (window.__APP_DATE_OVERRIDE ? new Date(window.__APP_DATE_OVERRIDE) : new Date());
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    if (m === 11 && d >= 24) return 'growing';
+    if (m === 12 && d <= TREE_LAST_DAY) return d >= TREE_FULL_FROM_DAY ? 'full' : 'growing';
+    return 'none';
+  }
   const TREE_ORNAMENTS = [
     { id: 'red_ball', name: '빨간 볼', emoji: '🔴', color: '#EF4444', accent: '#FCA5A5' },
     { id: 'gold_star', name: '황금 별', emoji: '⭐', color: '#F59E0B', accent: '#FEF08A' },
@@ -546,6 +558,18 @@
     saveTreeStateLocal();
   }
 
+  // 화면에 보이는 장식: 두 분이 단 것은 그 자리에 두고, 다 꾸민 날에는 빈자리를 남은 장식으로 채운다
+  function getShownTreeItems() {
+    const own = sharedTreeState.items;
+    if (getTreeMode() !== 'full' || own.length >= TREE_ORNAMENTS.length) return own;
+    const hungIds = new Set(own.map((it) => it.id));
+    const usedSlots = new Set(own.map((it, i) => (Number.isFinite(it.slot) ? it.slot : i)));
+    const freeSlots = TREE_SLOTS.map((_, i) => i).filter((i) => !usedSlots.has(i));
+    const rest = TREE_ORNAMENTS.filter((o) => !hungIds.has(o.id))
+      .map((o, i) => ({ id: o.id, slot: freeSlots[i], date: '', by: '', at: '' }));
+    return [...own, ...rest];
+  }
+
   function getTreeProgress(myIdOverride) {
     const today = getTodayLocalYMD();
     const myId = myIdOverride || getMyId();
@@ -555,10 +579,12 @@
     const momDone = hasCrownNow('691105');
     const bothDoneToday = dadDone && momDone;
     const alreadyDecoratedToday = sharedTreeState.decoratedDates.includes(today);
-    const count = sharedTreeState.items.length;
+    const mode = getTreeMode();
+    const items = getShownTreeItems();
+    const count = items.length;
     const total = TREE_ORNAMENTS.length;
-    const canDecorateToday = (bothDoneToday || isAdmin1128) && !alreadyDecoratedToday && count < total;
-    return { today, myId, isAdmin1128, dadDone, momDone, bothDoneToday, alreadyDecoratedToday, count, total, canDecorateToday, items: sharedTreeState.items };
+    const canDecorateToday = mode === 'growing' && (bothDoneToday || isAdmin1128) && !alreadyDecoratedToday && count < total;
+    return { today, myId, isAdmin1128, dadDone, momDone, bothDoneToday, alreadyDecoratedToday, count, total, canDecorateToday, items, mode };
   }
 
   // 거실은 낮·밤 모두 실내이므로 우산은 내려놓고 계절·날씨에 맞는 창밖 안내 문구 적용
@@ -580,10 +606,11 @@
                   ? '창밖엔 단풍 물든 가을 하늘 🍁'
                   : '창밖엔 맑은 겨울 햇살 ☀️';
     const tempTxt = Number.isFinite(state.temp) ? ` ${state.temp}°` : '';
+    const isXmasRoom = state.theme === 'xmas' && getTreeMode() !== 'none';   // 성탄절이 지나면 '겨울 거실'로 부른다
     const roomPrefix = state.theme === 'seollal'
       ? (isNight ? '🧧 설날 밤 · 우리집 거실' : '🧧 설날 · 우리집 거실')
       : state.theme === 'xmas'
-        ? (isNight ? '🎄 성탄 밤 · 우리집 거실' : '🎄 크리스마스 · 우리집 거실')
+        ? (isXmasRoom ? (isNight ? '🎄 성탄 밤 · 우리집 거실' : '🎄 크리스마스 · 우리집 거실') : (isNight ? '❄️ 겨울밤 · 우리집 거실' : '❄️ 겨울 · 우리집 거실'))
         : state.theme === 'spring'
           ? (isNight ? '🌸 봄밤 · 우리집 거실' : '🌸 봄 · 우리집 거실')
           : state.theme === 'summer'
@@ -594,7 +621,7 @@
     const roomLine = state.theme === 'seollal'
       ? `🧧 설날 복 가득한 우리 집 거실에서 오순도순! ${outside}`
       : state.theme === 'xmas'
-        ? `🎄 크리스마스 트리 빛나는 우리 집 거실에서 오순도순! ${outside}`
+        ? (isXmasRoom ? `🎄 크리스마스 트리 빛나는 우리 집 거실에서 오순도순! ${outside}` : `❄️ 포근한 겨울 우리 집 거실에서 오순도순! ${outside}`)
         : state.theme === 'spring'
           ? `🌸 따뜻한 봄 햇살 가득한 우리 집 거실이에요! ${outside}`
           : state.theme === 'summer'
@@ -1505,7 +1532,7 @@
     drawIndoorSeasonalCorner(ctx, 36, 336, theme, t);
 
     // 6-2) 거실 가운데: 우리 가족 크리스마스 트리 (x=290, y=322) — 20일 장식 컬렉션 표시!
-    drawCenterLivingRoomTree(ctx, 290, 322, t, isNight);
+    if (theme === 'xmas' && getTreeMode() !== 'none') drawCenterLivingRoomTree(ctx, 290, 322, t, isNight);
 
     // 7) 오른쪽: 거실 소파 (앉기 위치 x=446, 좌판 y≈327) + 스탠드 조명 — 3D 소파가 있으면 건너뛴다
     if (!lobbyIn3d()) {
@@ -2107,7 +2134,7 @@
   }
 
   function drawCenterLivingRoomTree(ctx, x, y, t, isNight) {
-    const items = sharedTreeState.items || [];
+    const items = getShownTreeItems();
     const totalSlots = TREE_SLOTS.length;
     const isComplete = items.length >= totalSlots;
 
@@ -3164,8 +3191,8 @@
     ctx.stroke();
     ctx.restore();
 
-    // 4) 게임기 주변으로 부드럽게 떠오르는 두뇌게임 이펙트 아이콘 (🎮, 🧠, ⚡)
-    const icons = ['🎮', '🧠', '⚡'];
+    // 4) 게임기 주변으로 부드럽게 떠오르는 두뇌게임 이펙트 아이콘
+    const icons = ['🎮', '⭐', '⚡'];
     icons.forEach((ic, idx) => {
       const cycle = (t * 0.55 + idx * 0.33) % 1;
       const ix = (idx - 1) * 28 + Math.sin(t * 1.8 + idx) * 4;
@@ -4218,6 +4245,7 @@
       if (prev) prev.remove();
 
       const p = getTreeProgress(myId);
+      if (p.mode === 'none') return;
       const placedSet = new Set(p.items.map((it) => it.id));
       let selectedId = null;
       if (p.canDecorateToday) {
@@ -4231,7 +4259,7 @@
 
       const pct = Math.round((p.count / p.total) * 100);
       const statusHtml = p.count >= p.total
-        ? `<div style="padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1.5px solid #FDE68A;color:#92400E;font-size:13px;font-weight:800;margin-top:8px;">🎉 20일 동안 두 분이 함께 20개 장식을 모두 완성했어요!</div>`
+        ? `<div style="padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1.5px solid #FDE68A;color:#92400E;font-size:13px;font-weight:800;margin-top:8px;">🎉 장식 20개를 모두 달았어요. 메리 크리스마스!</div>`
         : p.canDecorateToday
           ? `<div style="padding:10px 12px;border-radius:12px;background:#ECFDF5;border:1.5px solid #A7F3D0;color:#065F46;font-size:13px;font-weight:800;margin-top:8px;">✨ 오늘의 트리 장식 1개를 골라 거실 트리에 달아주세요!</div>`
           : p.alreadyDecoratedToday
@@ -4252,7 +4280,7 @@
       ov.innerHTML = `
         <div class="modal" style="max-width:440px;width:92vw;max-height:86vh;overflow-y:auto;text-align:left;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="font-size:18px;font-weight:900;color:#0F172A;">🎄 우리 집 거실 트리 꾸미기</div>
+            <div style="font-size:18px;font-weight:900;color:#0F172A;">🎄 우리 집 거실 트리</div>
             <span style="font-size:13px;font-weight:900;color:#15803D;background:#DCFCE7;padding:4px 10px;border-radius:999px;">${p.count} / ${p.total}</span>
           </div>
           <div style="margin-top:8px;height:8px;border-radius:999px;background:#E2E8F0;overflow:hidden;">
@@ -4305,11 +4333,13 @@
     function renderTreeBar() {
       if (!treeBarEl) return;
       const p = getTreeProgress(myId);
+      treeBarEl.style.display = p.mode === 'none' ? 'none' : '';
+      if (p.mode === 'none') { treeBarEl.innerHTML = ''; return; }
       const titleText = p.count >= p.total
-        ? `🎄 거실 트리 완성! (${p.total}/${p.total})`
+        ? '🎄 우리 집 트리가 완성됐어요!'
         : `🎄 거실 트리 장식 ${p.count}/${p.total}`;
       const subText = p.count >= p.total
-        ? '20개 장식을 모두 달았어요! 반짝이는 우리 집 트리 ✨'
+        ? `장식 ${p.total}개를 모두 달았어요.<br>메리 크리스마스!`
         : p.alreadyDecoratedToday
           ? '오늘의 장식 완료! 내일도 두 분 함께 꾸며요 💛'
           : p.canDecorateToday
@@ -4512,7 +4542,7 @@
       const rect = cv.getBoundingClientRect();
       const clickX = ((e.clientX - rect.left) / rect.width) * 580;
       const clickY = ((e.clientY - rect.top) / rect.height) * 430;
-      if (clickX >= 232 && clickX <= 348 && clickY >= 138 && clickY <= 330) {
+      if (wx.theme === 'xmas' && getTreeMode() !== 'none' && clickX >= 232 && clickX <= 348 && clickY >= 138 && clickY <= 330) {
         openTreeDecorateModal();
         return;
       }
@@ -4603,6 +4633,7 @@
 
     let rafId = null;
     let lastNightCheck = 0;
+    let shownTreeMode = getTreeMode();
     let lastFrameNow = performance.now();
     function renderLoop(now) {
       if (!cv.isConnected) {
@@ -4614,6 +4645,16 @@
       const dt = Number.isFinite(rawDt) && rawDt > 0 ? Math.min(0.05, rawDt) : (1 / 60);
       const dt60 = dt * 60;
       const t = now * 0.001;
+
+      // 앱을 켜 둔 채 자정이 지나면 트리도 그때 바로 바뀐다
+      const treeModeNow = getTreeMode();
+      if (treeModeNow !== shownTreeMode) {
+        shownTreeMode = treeModeNow;
+        renderTreeBar();
+        wx = parseWeatherState(savedBrief, previewPreset);
+        wxPillEl.textContent = wx.badge;
+        say(wx.line, 3200);
+      }
 
       // 1분마다 낮/밤 재확인 → 저녁 7시가 되면 자동으로 거실 배경으로 전환 (아침 6시엔 공원으로)
       if (!previewPreset && now - lastNightCheck > 60000) {
@@ -4904,6 +4945,7 @@
     setPlayerStatus,
     openTreeDecorateModal: openTreeDecorateModalPublic,
     getTreeState: () => getTreeProgress(),
+    getTreeMode,
     TREE_ORNAMENTS,
     setWardrobe,
     getWardrobe: getWardrobeFor,

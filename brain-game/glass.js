@@ -364,7 +364,7 @@
         asked = true;
         if (!opts.demo) track('glass_locked_tap');
         center.innerHTML = `<div class="gl-card">
-          <h3>🧠 두뇌운동을 먼저 해 주세요!</h3>
+          <h3>💪 두뇌운동을 먼저 해 주세요!</h3>
           <p>오늘의 두뇌운동을 한 번만 마치면<br>뉴스·라디오·유튜브·날씨가 열려요.</p>
           <button class="gl-btn" id="glGo" type="button">두뇌운동 하러 가기</button>
           <button class="gl-btn sub" id="glBack" type="button">다음에 할게요</button>

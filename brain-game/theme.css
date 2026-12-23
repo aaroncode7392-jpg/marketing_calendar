@@ -17,6 +17,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---- 앱 이름 옆 그림 ---- */
+.app-mark {
+  display: inline-block;
+  border-radius: 24%;
+  box-shadow: 0 0 0 2px #FFF, 0 4px 12px rgba(40, 24, 70, .28);
+  vertical-align: middle;
+}
+
+.topbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* ---- 카드 ---- */
 .hero,
 .panel {
