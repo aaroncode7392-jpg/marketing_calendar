@@ -68,4 +68,5 @@ const DEFAULT_CARDS = [
 - 장면은 진짜 3D(`direction_3d.js`, Three.js)로 그리고, 폰이 WebGL을 못 쓰거나 느리면 자동으로 2D 그림(`direction_scene.js`)으로 바뀝니다. 거리 배치는 `direction_scene.js`의 `layout()` 하나를 두 화면이 같이 씁니다. 나무·사람·자동차 같은 소품은 `direction_props.js`에 있습니다.
 - 3단계 앞에는 시간 제한 없이 "반대편"만 익히는 짧은 연습(`direction_opposite.js`)이 하루 한 번 먼저 나옵니다.
 - 버튼·카드·진행 줄 등 앱 전체 겉모습은 `theme.css`에서 다듬습니다.
+- 싸우는 게임의 몬스터는 `monster3d.js`·`monster_models.js`, 홈 거실의 가족과 강아지는 `pet3d.js`·`pet3d_people.js`·`pet3d_props.js`가 3D로 그립니다. 둘 다 폰이 느리면 원래 그림으로 돌아갑니다.
 - 관리자(1128) 홈의 `🧪 신기능 바로 해보기`에서 단계를 골라 바로 시험할 수 있고, 장면 왼쪽 위에 `3D` / `그림 화면` 표시가 뜹니다.

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v25';
+const CACHE_VERSION = 'v26';
 const SHELL_CACHE = `brain-game-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `brain-game-data-${CACHE_VERSION}`;
 const ASSET_CACHE = `brain-game-assets-${CACHE_VERSION}`;
@@ -18,6 +18,9 @@ const CORE_PRECACHE = [
   './glass.js',
   './weather.js',
   './wardrobe.js',
+  './pet3d_props.js',
+  './pet3d_people.js',
+  './pet3d.js',
   './pet.js',
   './video.js',
   './clean.js',
@@ -36,6 +39,7 @@ const CORE_PRECACHE = [
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',
+  './assets/pet/heads_atlas.png',
   './assets/pet/char_610708_coat.png',
   './assets/pet/char_691105_coat.png',
   './assets/login-xmas-bg.jpg',

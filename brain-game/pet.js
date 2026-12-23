@@ -54,6 +54,7 @@
     'puppy_front': 'assets/pet/char_puppy.png?v=1',
     'puppy_side': 'assets/pet/char_puppy_side.png?v=1',
   };
+  const SOFA_ACCENT = { xmas: '#DC2626', seollal: '#E11D48', spring: '#F472B6', summer: '#38BDF8', autumn: '#D97706' };
   const loadedSprites = {};
 
   function preloadSprites() {
@@ -118,7 +119,7 @@
       .pet-tree-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;background:linear-gradient(135deg,#ECFDF5,#FEF3C7);border-top:1.5px solid rgba(16,185,129,.28);animation:petChipEaseIn .44s cubic-bezier(.22,1,.36,1) .15s both;}
       .pet-tree-meta{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;}
       .pet-tree-title{font-family:'Jua';font-size:13.5px;color:#065F46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      .pet-tree-sub{font-size:11.5px;font-weight:700;color:#475569;white-space:nowrap;}
+      .pet-tree-sub{font-size:12.5px;line-height:1.4;font-weight:700;color:#475569;word-break:keep-all;}
       .pet-tree-btn{border:0;border-radius:999px;padding:7px 13px;font-family:'Jua';font-size:13.5px;color:#fff;background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 3px 0 #047857;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1);}
       .pet-tree-btn.is-ready{background:linear-gradient(135deg,#EF4444,#F59E0B);box-shadow:0 3px 0 #B91C1C;animation:petTreePulse 1.8s ease-in-out infinite;}
       @keyframes petTreePulse{0%,100%{box-shadow:0 3px 0 #B91C1C,0 0 0 0 rgba(245,158,11,.45);}50%{box-shadow:0 3px 0 #B91C1C,0 0 0 7px rgba(245,158,11,0);}}
@@ -1048,6 +1049,9 @@
   // (베란다 통창 너머 서울 야경 + 실제 날씨, 문틀 턱걸이 바, 소파, 원목 마루, 러그, 벽시계, 스탠드 조명)
   // 캐릭터 행동 좌표(턱걸이 x=126 / 소파 x=446 / 거실 바닥 이불)와 정확히 맞춤
   // ==========================================================
+  // 로비 3D(pet3d.js)가 준비됐는지. 준비 전이거나 폰이 버거우면 원래 그림으로 그린다
+  function lobbyIn3d() { return Boolean(window.PET3D && PET3D.ready()); }
+
   function drawApartmentLivingRoom(ctx, t, wx, bgParticles, dt60 = 1) {
     const W = 580, H = 430;
     const wallBottom = 296;
@@ -1378,6 +1382,7 @@
     ctx.lineTo(doorR, doorTop);
     ctx.lineTo(doorR, wallBottom);
     ctx.stroke();
+    if (!lobbyIn3d()) {   // 3D 철봉이 서 있을 때는 그리지 않는다
     // 문틀 턱걸이 바 (크롬 + 검정 폼 그립)
     ctx.strokeStyle = '#CBD5E1';
     ctx.lineWidth = 5.5;
@@ -1404,6 +1409,7 @@
     ctx.moveTo(56, 210);
     ctx.lineTo(90, 210);
     ctx.stroke();
+    }
     ctx.restore();
 
     // 4) 오른쪽 벽: 실제 시각을 가리키는 벽시계 + 가족 액자
@@ -1501,7 +1507,8 @@
     // 6-2) 거실 가운데: 우리 가족 크리스마스 트리 (x=290, y=322) — 20일 장식 컬렉션 표시!
     drawCenterLivingRoomTree(ctx, 290, 322, t, isNight);
 
-    // 7) 오른쪽: 거실 소파 (앉기 위치 x=446, 좌판 y≈327) + 스탠드 조명
+    // 7) 오른쪽: 거실 소파 (앉기 위치 x=446, 좌판 y≈327) + 스탠드 조명 — 3D 소파가 있으면 건너뛴다
+    if (!lobbyIn3d()) {
     ctx.save();
     ctx.translate(446, 348);
     ctx.fillStyle = 'rgba(60, 35, 15, 0.22)';
@@ -1543,6 +1550,7 @@
     ctx.roundRect(-54, -46, 18, 18, 5);
     ctx.fill();
     ctx.restore();
+    }
 
     // 플로어 스탠드 (따뜻한 노란 불빛)
     ctx.save();
@@ -3866,6 +3874,17 @@
     const fxLayer = stageBox.querySelector('#petFxLayer');
     const cv = stageBox.querySelector('#petCanvas');
     const ctx = cv.getContext('2d');
+    // 요즘 폰 화면에 맞춰 또렷하게: 좌표는 580×430 그대로 두고 실제 점만 늘린다
+    const cvScale = Math.max(1, Math.min(2, ((cv.clientWidth || 350) * (window.devicePixelRatio || 1)) / 580));
+    const bgCv = document.createElement('canvas');
+    [cv, bgCv].forEach((c) => { c.width = Math.round(580 * cvScale); c.height = Math.round(430 * cvScale); });
+    const bgCtx = bgCv.getContext('2d');
+    [ctx, bgCtx].forEach((c) => c.setTransform(cvScale, 0, 0, cvScale, 0, 0));
+    let bgTurn = 0, bgDt = 0, was3d = false;
+    if (window.PET3D) {
+      PET3D.setup({ wardrobe: drawCharWardrobeOverlay, crown: drawGoldenCrown, hasCrown: hasCrownNow, getWardrobe: getWardrobeFor });
+      PET3D.wake();
+    }
 
     const chars = {
       '610708': {
@@ -3954,6 +3973,17 @@
       },
     };
 
+    // 미니 친구들이 뒤쪽 가구로 올라가는 행동 (3D에서는 바닥 방석에 앉는다)
+    const isRaised = (act) => act === 'pullup' || (act === 'sit' && !lobbyIn3d());
+
+    // 산책 구역 [왼쪽, 오른쪽, 뒤, 앞]
+    function laneOf(id) {
+      const lane = window.PET3D ? PET3D.lane(id) : null;
+      if (lane) return lane;
+      const isLeftChar = id === '610708' || id === 'mutul';
+      return isLeftChar ? [95, 275] : [305, 485];
+    }
+
     function applyActivityToChar(id, act, now, snapImmediate = false) {
       const ch = chars[id];
       if (!ch) return;
@@ -3977,23 +4007,25 @@
         ch.targetZ = (id === '610708' || id === '691105') ? 4 : 10;
       } else {
         // 'walk': 각자 영역에서 좌·우로 여유롭게 걸어다님
-        const isLeftChar = id === '610708' || id === 'mutul';
-        const minLane = isLeftChar ? 95 : 305;
-        const maxLane = isLeftChar ? 275 : 485;
+        const [minLane, maxLane, back, front] = laneOf(id);
         const midLane = (minLane + maxLane) * 0.5;
         const goRight = ch.x < midLane;
         ch.targetX = goRight ? (midLane + 35 + Math.random() * 50) : (minLane + Math.random() * 50);
-        ch.targetZ = (id === '610708' || id === '691105') ? (-8 + Math.random() * 14) : (6 + Math.random() * 10);
+        ch.targetZ = back !== undefined ? back + Math.random() * (front - back) : (id === '610708' || id === '691105') ? (-8 + Math.random() * 14) : (6 + Math.random() * 10);
         ch.nextWanderAt = now + 6500 + Math.random() * 4500;
       }
+
+      const spot = window.PET3D ? PET3D.spot(id, act) : null;
+      if (spot) { ch.targetX = spot.x; ch.targetZ = spot.z; }
 
       if (snapImmediate) {
         const isMini = id === 'mutul' || id === 'puppy';
         if (act === 'walk') {
           const isLeftChar = id === '610708' || id === 'mutul';
-          ch.x = isLeftChar ? 145 : 345;
-          ch.z = (id === '610708' || id === '691105') ? -2 : 10;
-          ch.targetX = isLeftChar ? 265 : 465;
+          const [minLane, maxLane, back] = laneOf(id);
+          ch.x = back !== undefined ? minLane + 15 : (isLeftChar ? 145 : 345);
+          ch.z = back !== undefined ? back + 4 : (id === '610708' || id === '691105') ? -2 : 10;
+          ch.targetX = back !== undefined ? maxLane - 10 : (isLeftChar ? 265 : 465);
           ch.yaw = 1.2;
           ch.targetYaw = 1.2;
           ch.speed = 0.62;
@@ -4006,7 +4038,7 @@
           ch.targetYaw = 0;
           ch.speed = 0;
           ch.walkBlend = 0;
-          ch.elevY = (isMini && (act === 'pullup' || act === 'sit')) ? -56 : 0;
+          ch.elevY = (isMini && isRaised(act)) ? -56 : 0;
         }
         ch.renderAct = act;
         ch.prevAct = act;
@@ -4282,9 +4314,9 @@
           ? '오늘의 장식 완료! 내일도 두 분 함께 꾸며요 💛'
           : p.canDecorateToday
             ? (p.bothDoneToday
-              ? '두 분 모두 오늘 클리어! 장식 1개를 달아주세요 ✨'
+              ? '두 분 모두 오늘 게임을 끝냈어요! 장식 1개를 달아 주세요 ✨'
               : '오늘의 트리 장식 1개를 골라 달아볼 수 있어요 ✨')
-            : `아빠 ${p.dadDone ? '✅' : '⏳'} · 엄마 ${p.momDone ? '✅' : '⏳'} (두 분 모두 클리어 시 1개 해금)`;
+            : `아빠 ${p.dadDone ? '✅' : '⏳'} · 엄마 ${p.momDone ? '✅' : '⏳'} <br>두 분 다 끝내면 장식 1개를 달 수 있어요`;
       const btnText = p.canDecorateToday
         ? '🎁 장식 달기'
         : (p.count >= p.total ? '🎄 트리 보기' : '🎄 장식 도감');
@@ -4610,14 +4642,13 @@
         const dist = Math.hypot(dx, dz);
 
         if (ch.activity === 'walk' && (dist <= 6 || now > ch.nextWanderAt)) {
-          const minLane = isLeftChar ? 95 : 305;
-          const maxLane = isLeftChar ? 275 : 485;
+          const [minLane, maxLane, back, front] = laneOf(id);
           const midLane = (minLane + maxLane) * 0.5;
           const goRight = ch.x < midLane;
           ch.targetX = goRight
             ? (midLane + 30 + Math.random() * 55)
             : (minLane + Math.random() * 55);
-          ch.targetZ = isMini ? (4 + Math.random() * 12) : (-10 + Math.random() * 16);
+          ch.targetZ = back !== undefined ? back + Math.random() * (front - back) : isMini ? (4 + Math.random() * 12) : (-10 + Math.random() * 16);
           ch.nextWanderAt = now + 6800 + Math.random() * 4800;
         }
 
@@ -4664,9 +4695,9 @@
           ch.poseAlpha = 1;
         }
 
-        const nearSeatBar = isMini && (ch.activity === 'pullup' || ch.activity === 'sit') && curDist < 48;
+        const nearSeatBar = isMini && isRaised(ch.activity) && curDist < 48;
         const seatProx = nearSeatBar ? easeOutCubicPet(Math.max(0, 1 - curDist / 48)) : 0;
-        const targetElevY = (isMini && (desiredAct === 'pullup' || desiredAct === 'sit')) ? -56 : (seatProx * -56);
+        const targetElevY = (isMini && isRaised(desiredAct)) ? -56 : (seatProx * -56);
         const curElevY = typeof ch.elevY === 'number' ? ch.elevY : targetElevY;
         ch.elevY = curElevY + (targetElevY - curElevY) * (1 - Math.exp(-8.0 * dt));
 
@@ -4688,7 +4719,14 @@
 
       ctx.clearRect(0, 0, 580, 430);
 
-      drawSceneryBackground(ctx, t, wx, bgParticles, ripples, dt);
+      // 배경은 두 번에 한 번만 새로 그려 폰을 쉬게 한다
+      bgDt += dt;
+      if (bgTurn++ % 2 === 0) {
+        bgCtx.clearRect(0, 0, 580, 430);
+        drawSceneryBackground(bgCtx, t, wx, bgParticles, ripples, bgDt);
+        bgDt = 0;
+      }
+      ctx.drawImage(bgCv, 0, 0, 580, 430);
 
       if (anim.tapRing && anim.tapRing.alpha > 0.02) {
         ctx.save();
@@ -4702,6 +4740,20 @@
         anim.tapRing.alpha *= Math.pow(0.92, dt60);
       }
 
+      const now3d = lobbyIn3d();
+      const switched = now3d !== was3d;
+      if (switched) {
+        was3d = now3d;
+        Object.keys(chars).forEach((id) => applyActivityToChar(id, chars[id].activity, now, true));
+      }
+      let drawn3d = false;
+      if (window.PET3D) {
+        ctx.save();
+        ctx.globalAlpha = computeCharReveal('610708', now, 0.25).alpha;
+        drawn3d = PET3D.frame(ctx, { chars, players: playerState, t, dt, rawDt, scale: cvScale, snap: switched, accent: SOFA_ACCENT[wx.theme] || '#FBBF24' });
+        ctx.restore();
+      }
+
       const order = ['610708', '691105'].sort((a, b) => chars[a].z - chars[b].z);
       const revealById = {};
       order.forEach((id) => {
@@ -4710,13 +4762,15 @@
         ctx.save();
         ctx.globalAlpha = rv.alpha;
         ctx.translate(0, rv.offsetY);
-        drawMii3DCharacter(ctx, id, chars[id], t, wx);
+        if (!drawn3d) drawMii3DCharacter(ctx, id, chars[id], t, wx);
         ctx.restore();
       });
 
       const midX = (chars['610708'].x + chars['691105'].x) * 0.5;
       const midY = 202 + Math.sin(t * 1.5) * 3.5;
-      const heartAlpha = Math.min(revealById['610708']?.alpha ?? 1, revealById['691105']?.alpha ?? 1);
+      // 두 분이 가까이 붙어 있으면 하트가 얼굴을 가리므로 살며시 숨긴다
+      const heartRoom = drawn3d ? Math.max(0, Math.min(1, (Math.abs(chars['610708'].x - chars['691105'].x) - 105) / 30)) : 1;
+      const heartAlpha = heartRoom * Math.min(revealById['610708']?.alpha ?? 1, revealById['691105']?.alpha ?? 1);
       ctx.save();
       ctx.globalAlpha = heartAlpha;
       ctx.font = '24px sans-serif';
@@ -4725,7 +4779,7 @@
       ctx.restore();
 
       const compOrder = ['mutul', 'puppy'].sort((a, b) => chars[a].z - chars[b].z);
-      compOrder.forEach((cid) => {
+      if (!drawn3d) compOrder.forEach((cid) => {
         const rv = computeCharReveal(cid, now, 0.25);
         ctx.save();
         ctx.globalAlpha = rv.alpha;
