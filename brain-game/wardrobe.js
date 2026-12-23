@@ -1365,24 +1365,32 @@
       @keyframes wrCardEaseIn{0%{opacity:0;transform:translateY(12px) scale(.985);}100%{opacity:1;transform:translateY(0) scale(1);}}
       @keyframes wrInfoEaseIn{0%{opacity:0;transform:translateY(7px);}100%{opacity:1;transform:translateY(0);}}
       @keyframes wrSparkFloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.16);}}
-      .wr-celeb-ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,rgba(255,215,90,.28),rgba(15,23,42,.86) 70%);backdrop-filter:blur(6px);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;animation:wrOverlayEaseIn .36s cubic-bezier(.22,1,.36,1) both;}
+      /* 옷 선물: 리본 상자(reward.js)를 연 뒤에 나오는 창 */
+      .wr-celeb-ov{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;background:radial-gradient(95% 52% at 50% 47%,#3A4C88 0%,#1D2B59 44%,#0A1024 100%);animation:wrOverlayEaseIn .36s cubic-bezier(.22,1,.36,1) both;}
+      .wr-gift-in{width:100%;display:flex;justify-content:center;}
+      .wr-celeb-modal{box-sizing:border-box;width:100%;max-width:400px;padding:18px 18px 16px;border-radius:28px;text-align:center;color:#2F251F;word-break:keep-all;background:linear-gradient(180deg,#FFFEF9,#FFF4DC);box-shadow:0 0 0 3px #F3BE4B,0 0 0 6px rgba(255,240,190,.35),0 24px 60px rgba(0,0,0,.5);animation:wrEaseSlideUp .55s cubic-bezier(.22,1,.36,1) both;}
+      .wr-gb-title{margin:0 0 10px;font:400 clamp(24px,6.8vw,29px)/1.3 'Jua',sans-serif;color:#A8421F;}
+      .wr-gb-title.small{font-size:clamp(21px,5.8vw,25px);margin-bottom:4px;}
+      .wr-gb-stage{position:relative;display:grid;place-items:center;overflow:hidden;width:min(56vw,30vh,230px);aspect-ratio:1;margin:0 auto 12px;border-radius:26px;background:radial-gradient(circle at 50% 38%,#FFF7D8 0%,#CFE8FF 74%);box-shadow:inset 0 0 0 3px #FFF,0 0 0 2.5px #F3BE4B;}
+      .wr-gb-stage.tall{aspect-ratio:400/432;width:min(50vw,25vh,200px);margin:10px auto;}
+      .wr-gb-stage canvas{position:relative;z-index:2;width:100%;height:100%;}
+      .wr-gb-name{font:400 24px/1.3 'Jua',sans-serif;}
+      .wr-gb-desc{margin-top:3px;font-size:17px;line-height:1.5;color:#5C4C40;text-wrap:balance;}
+      .wr-gb-note{margin-top:11px;font-size:16px;line-height:1.5;color:#6B5A4C;}
+      #wrActionArea,#wrGiftPadActions{display:grid;gap:10px;margin-top:14px;}
+      .wr-celeb-modal .rw-go{padding:10px 14px 14px;font-size:22px;}
+      .wr-done-toast{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:18px;background:#E8F8EF;box-shadow:inset 0 0 0 2px #2FA36B;color:#0E5C3A;font:400 20px/1.4 'Jua',sans-serif;text-align:left;animation:wrEaseSlideUp .38s cubic-bezier(.22,1,.36,1) both;}
+      .wr-gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px;}
+      .wr-gift-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 9px;border:0;border-radius:16px;background:#FFF;box-shadow:0 0 0 2px #E8D9BC,0 3px 8px rgba(74,52,30,.1);cursor:pointer;color:#2F251F;touch-action:manipulation;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,background-color .2s ease;}
+      .wr-gift-card canvas{width:78px;height:63px;max-width:100%;}
+      .wr-gift-card.active{background:#EAF7F3;box-shadow:0 0 0 3.5px #12836F,0 6px 14px rgba(18,131,111,.24);}
+      .wr-gift-name{font:400 17px/1.25 'Jua',sans-serif;}
+      .wr-gift-on{position:absolute;right:-5px;top:-7px;display:none;place-items:center;width:28px;height:28px;border-radius:50%;color:#FFF;background:#12836F;box-shadow:0 0 0 2.5px #FFF;}
+      .wr-gift-card.active .wr-gift-on{display:grid;}
+      @media (max-height:700px){.wr-celeb-modal{padding:13px 14px 13px;}.wr-gb-title{margin-bottom:7px;}.wr-gb-stage{margin-bottom:8px;}.wr-gb-stage.tall{width:min(42vw,20vh,150px);margin:7px auto;}.wr-gb-desc{font-size:16px;line-height:1.4;}#wrActionArea,#wrGiftPadActions{margin-top:10px;gap:8px;}.wr-gb-note{margin-top:8px;line-height:1.4;}.wr-celeb-modal .rw-go{padding:7px 12px 11px;font-size:21px;}}
       .wr-celeb-ov.is-closing{pointer-events:none;animation:wrOverlayEaseOut .24s cubic-bezier(.22,1,.36,1) both;}
-      .wr-celeb-modal{position:relative;background:linear-gradient(180deg,#FFFDF7 0%,#FFF8E7 100%);border:3px solid #FBBF24;border-radius:28px;max-width:440px;width:100%;padding:22px 18px 20px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.45);animation:wrEaseSlideUp .48s cubic-bezier(.22,1,.36,1) both;max-height:92vh;overflow-y:auto;}
       .wr-celeb-ov.is-closing .wr-celeb-modal{animation:wrEaseSlideDown .22s cubic-bezier(.22,1,.36,1) both;}
-      .wr-celeb-banner{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F59E0B,#EF4444);color:#FFF;font-family:'Jua';font-size:16px;padding:6px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(239,68,68,.35);margin-bottom:8px;animation:wrCardEaseIn .4s cubic-bezier(.22,1,.36,1) .06s both;}
-      .wr-stage-wrap{position:relative;margin:8px auto 10px;width:210px;height:210px;border-radius:24px;background:linear-gradient(180deg,#E0F2FE 0%,#FEF3C7 100%);border:2.5px solid #FDE68A;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 24px rgba(251,191,36,.35);animation:wrCardEaseIn .44s cubic-bezier(.22,1,.36,1) .1s both;}
       .wr-sunburst{position:absolute;inset:-40px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.35) 0deg 15deg,rgba(255,255,255,0) 15deg 30deg);animation:wrBurstSpin 16s linear infinite;pointer-events:none;}
-      .wr-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 10px;animation:wrCardEaseIn .42s cubic-bezier(.22,1,.36,1) .08s both;}
-      .wr-tag{background:#FFF;border:1.5px solid #E2E8F0;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;color:#334155;}
-      .wr-tag.rare{background:#FEF3C7;border-color:#F59E0B;color:#92400E;}
-      .wr-tag.spec{background:#EEF2FF;border-color:#C7D2FE;color:#3730A3;}
-      .wr-btn-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;animation:wrCardEaseIn .44s cubic-bezier(.22,1,.36,1) .14s both;}
-      .wr-btn-wear{background:linear-gradient(135deg,#2563EB,#3B82F6);color:#FFF;border:none;border-radius:18px;padding:15px 10px;font-family:'Jua';font-size:19px;cursor:pointer;box-shadow:0 5px 0 #1D4ED8;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1);}
-      .wr-btn-wear:active{transform:translateY(3px) scale(.98);box-shadow:0 2px 0 #1D4ED8;}
-      .wr-btn-skip{background:#F1F5F9;color:#334155;border:2px solid #CBD5E1;border-radius:18px;padding:15px 10px;font-family:'Jua';font-size:19px;cursor:pointer;box-shadow:0 5px 0 #CBD5E1;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1);}
-      .wr-btn-skip:active{transform:translateY(3px) scale(.98);box-shadow:0 2px 0 #CBD5E1;}
-      .wr-btn-sub{font-family:sans-serif;font-size:11.5px;font-weight:700;opacity:.88;}
-      .wr-done-toast{margin-top:12px;padding:10px 14px;border-radius:14px;background:#ECFDF5;border:2px solid #10B981;color:#065F46;font-family:'Jua';font-size:18px;animation:wrEaseSlideUp .38s cubic-bezier(.22,1,.36,1) both;}
 
       /* 개인 인벤토리 (내 옷장) 모달 */
       .wr-inv-ov{position:fixed;inset:0;background:rgba(15,23,42,.62);backdrop-filter:blur(4px);z-index:110;display:flex;align-items:center;justify-content:center;padding:12px;animation:wrOverlayEaseIn .32s cubic-bezier(.22,1,.36,1) both;}
@@ -1415,38 +1423,10 @@
       .wr-item-act.lock{background:#E2E8F0;color:#64748B;}
 
       /* 일요일 완주 특별 선물: 예쁜 패딩 3종 선택 모달 */
-      .wr-gift-stage{position:relative;margin:8px auto;width:190px;height:212px;border-radius:22px;background:linear-gradient(180deg,#E0F2FE 0%,#FEF3C7 100%);border:2.5px solid #FDE68A;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 24px rgba(251,191,36,.32);animation:wrCardEaseIn .44s cubic-bezier(.22,1,.36,1) .08s both;}
       .wr-gift-info-enter{animation:wrInfoEaseIn .32s cubic-bezier(.22,1,.36,1) both;}
-      .wr-gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
-      .wr-gift-card{background:#FFF;border:2px solid #E2E8F0;border-radius:16px;padding:8px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .26s cubic-bezier(.22,1,.36,1),background-color .26s cubic-bezier(.22,1,.36,1),box-shadow .26s cubic-bezier(.22,1,.36,1);position:relative;animation:wrCardEaseIn .42s cubic-bezier(.22,1,.36,1) both;}
       .wr-gift-card:active{transform:scale(.95);}
-      .wr-gift-card.active{border-color:#2563EB;background:#EFF6FF;box-shadow:0 4px 12px rgba(37,99,235,.22);}
-      .wr-gift-badge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#DBEAFE;color:#1D4ED8;transition:background-color .22s ease,color .22s ease;}
-      .wr-gift-card:not(.active) .wr-gift-badge{background:#F1F5F9;color:#64748B;}
-      .wr-gift-name{font-family:'Jua';font-size:13px;color:#0F172A;line-height:1.2;word-break:keep-all;}
-      .wr-gift-later{background:none;border:none;color:#64748B;font-size:12.5px;font-weight:700;margin-top:10px;padding:6px 12px;cursor:pointer;text-decoration:underline;}
     `;
     document.head.appendChild(st);
-  }
-
-  function itemTagsHtml(item) {
-    if (item.cat === 'padding') {
-      return `
-        <span class="wr-tag spec">🧥 ${item.styleName}</span>
-        <span class="wr-tag">🎨 ${item.colorName}</span>
-        <span class="wr-tag rare">🎁 ${item.rarity}</span>`;
-    }
-    if (item.cat === 'hat') {
-      return `
-        <span class="wr-tag spec">🧢 ${item.styleName}</span>
-        <span class="wr-tag">${item.colorName}</span>
-        <span class="wr-tag rare">✨ ${item.rarity}</span>`;
-    }
-    return `
-      <span class="wr-tag spec">🧵 ${MAT_LABELS[item.material]}</span>
-      <span class="wr-tag">📏 ${SIZE_LABELS[item.size]}</span>
-      <span class="wr-tag">📐 ${LEN_LABELS[item.length]}</span>
-      <span class="wr-tag">🎨 ${item.colorName}</span>`;
   }
 
   function playFanfareSound() {
@@ -1463,116 +1443,85 @@
     if (stage) setTimeout(() => { if (stage.isConnected) FX.play('reveal', stage, { rays: false }); }, 220);
   }
 
+  /**
+   * 리본 상자를 눌러 여는 장면(reward.js)을 먼저 보여 주고, 그 안에 선물 내용을 놓는다.
+   * 보상 무대를 쓸 수 없으면 어두운 바탕 위에 바로 보여 준다. 도중에 화면이 바뀌었으면 null
+   */
+  async function openGiftStage(id, words, html) {
+    const box = window.REWARD ? await REWARD.openGift({ ...words, id }) : null;
+    if (box === false) return null;
+    const ov = document.createElement('div');
+    if (box) { ov.className = 'wr-gift-in'; ov.innerHTML = html; box.body.appendChild(ov); }
+    else { ov.id = id; ov.className = 'wr-celeb-ov'; ov.innerHTML = html; document.body.appendChild(ov); playFanfareSound(); }
+    let closed = false;
+    const close = (after) => {
+      if (closed) return; closed = true;
+      if (box) { box.close(after); return; }
+      ov.classList.add('is-closing'); setTimeout(() => { ov.remove(); if (typeof after === 'function') after(); }, 220);
+    };
+    return { ov, close };
+  }
+  const giftIcon = (name, size = 26) => (window.ICON ? ICON(name, size) : '');
+  // 아바타가 선물을 입고 있는 모습을 계속 움직이며 보여 준다. look()은 { equipped, outfit?, key }
+  function playPreview(cv, charId, look, startAlpha = 0) {
+    const tracker = createLookRevealTracker(look().key, 360, startAlpha);
+    const step = (now) => {
+      if (!cv.isConnected) return;
+      const now_ = look(), rv = tracker(now_.key, now);
+      renderAvatarTryOnCanvas(cv, charId, now_.equipped, { t: now * 0.001, outfit: now_.outfit, revealAlpha: rv.alpha, revealOffsetY: rv.offsetY });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   // ==========================================================
-  // 1) 클리어 시 엄청난 축하 + [착용하기] / [착용 안 하기] 분할 버튼 모달
+  // 1) 며칠에 한 번: 모자·목도리 선물 + [착용하기] / [착용 안 하기]
   // ==========================================================
-  function showRewardCelebration(itemOrId, opts = {}) {
+  async function showRewardCelebration(itemOrId, opts = {}) {
     injectStyle();
     const item = typeof itemOrId === 'string' ? ITEM_BY_ID[itemOrId] : itemOrId;
-    if (!item) {
-      if (typeof opts.onDone === 'function') opts.onDone({ equipped: false });
-      return;
-    }
+    const finish = (equipped) => { if (typeof opts.onDone === 'function') opts.onDone({ equipped, item }); };
+    if (!item) { finish(false); return; }
 
     const m = getMember(opts.member);
     const charId = m && String(m.birthdate || m.id || '') === '691105' ? '691105' : '610708';
-    const w = ensureState(m);
+    const w = ensureState(m), kind = item.cat === 'hat' ? '모자' : '목도리';
     const tryOnEquipped = { ...w.equipped, [item.cat === 'hat' ? 'hatId' : 'mufflerId']: item.id };
-    const nextHint = opts.nextIntervalDays ? `다음 특별 선물까지 ${opts.nextIntervalDays}일 뒤!` : '3~4일 1회 특별 선물!';
+    const ownedCount = ALL_ITEMS.filter((it) => it.id === item.id || w.owned.includes(it.id)).length;
 
-    playFanfareSound();
-
-    const ov = document.createElement('div');
-    ov.className = 'wr-celeb-ov';
-    ov.innerHTML = `
+    const stage = await openGiftStage('wrCelebOverlay', { kicker: '꾸준히 하신 분께 드려요', title: '옷 선물이 도착했어요!', sub: '상자를 눌러 열어 보세요' }, `
       <div class="wr-celeb-modal" role="dialog" aria-modal="true">
-        <div class="wr-celeb-banner">🎊 대박 축하합니다! 아바타 선물 도착! 🎊</div>
-        <div style="font-family:'Jua';font-size:25px;color:#0F172A;line-height:1.25;word-break:keep-all;">
-          ${item.cat === 'hat' ? '🧢' : '🧣'} ${item.name}
-        </div>
-        <div style="font-size:13.5px;color:#64748B;margin-top:3px;word-break:keep-all;">${item.desc}</div>
-
-        <div class="wr-tags">${itemTagsHtml(item)}</div>
-
-        <div class="wr-stage-wrap">
-          <div class="wr-sunburst"></div>
-          <canvas id="wrCelebCanvas" width="210" height="210" style="position:relative;z-index:2;width:210px;height:210px;"></canvas>
-        </div>
-
-        <div style="display:inline-flex;align-items:center;gap:6px;background:#FFF;border:1.5px solid #FDE68A;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;color:#92400E;">
-          🎒 내 옷장 ${w.owned.length}/${ALL_ITEMS.length}종 · ${nextHint}
-        </div>
-
+        <h2 class="wr-gb-title">새 ${kind}를 받으셨어요!</h2>
+        <div class="wr-gb-stage"><div class="wr-sunburst"></div><canvas id="wrCelebCanvas" width="460" height="460"></canvas></div>
+        <div class="wr-gb-name">${item.name}</div>
+        <div class="wr-gb-desc">${item.desc}</div>
         <div id="wrActionArea">
-          <div class="wr-btn-split">
-            <button type="button" class="wr-btn-wear" id="wrBtnWear">
-              <span>✅ 착용하기</span>
-              <span class="wr-btn-sub">바로 아바타에 적용돼요</span>
-            </button>
-            <button type="button" class="wr-btn-skip" id="wrBtnSkip">
-              <span>📦 착용 안 하기</span>
-              <span class="wr-btn-sub">내 옷장에만 보관할게요</span>
-            </button>
-          </div>
+          <button type="button" class="rw-go" id="wrBtnWear">${giftIcon('check', 30)}<span>착용하기<small>지금 바로 입어 볼게요</small></span></button>
+          <button type="button" class="rw-go quiet" id="wrBtnSkip">${giftIcon('closet', 30)}<span>착용 안 하기<small>옷장에 넣어 둘게요</small></span></button>
         </div>
-      </div>`;
-
-    document.body.appendChild(ov);
-
-    const cv = ov.querySelector('#wrCelebCanvas');
+        <div class="wr-gb-note">내 옷장에 ${ownedCount}벌이 모였어요${opts.nextIntervalDays ? `<br>다음 옷 선물은 ${opts.nextIntervalDays}일 뒤에 나와요` : ''}</div>
+      </div>`);
+    if (!stage) return;
+    const { ov, close } = stage, cv = ov.querySelector('#wrCelebCanvas');
     celebrateGift(cv.parentElement);
-    const celebTracker = createLookRevealTracker(item.id, 380, 0);
-    let rafId = null;
-    const animatePreview = (now) => {
-      if (!ov.isConnected) return;
-      const rv = celebTracker(item.id, now);
-      renderAvatarTryOnCanvas(cv, charId, tryOnEquipped, { t: now * 0.001, revealAlpha: rv.alpha, revealOffsetY: rv.offsetY });
-      rafId = requestAnimationFrame(animatePreview);
-    };
-    rafId = requestAnimationFrame(animatePreview);
-
-    const closeAnimated = (cb) => {
-      if (ov.classList.contains('is-closing')) return;
-      ov.classList.add('is-closing');
-      setTimeout(() => {
-        ov.remove();
-        if (typeof cb === 'function') cb();
-      }, 220);
-    };
+    playPreview(cv, charId, () => ({ key: item.id, equipped: tryOnEquipped }));
 
     let decided = false;
-    const finishChoice = (didWear) => {
-      if (decided) return;
-      decided = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      closeAnimated(() => {
-        if (typeof opts.onDone === 'function') opts.onDone({ equipped: didWear, item });
-      });
-    };
-
     ov.querySelector('#wrBtnWear').addEventListener('click', () => {
-      if (decided) return;
+      if (decided) return; decided = true;
       if (m) {
         if (!w.owned.includes(item.id)) w.owned.push(item.id);
         equipItem(item.id, m);
       }
-      if (typeof beep === 'function') {
-        beep(784, 0.12);
-        setTimeout(() => beep(1046, 0.22), 110);
-      }
-      const actionArea = ov.querySelector('#wrActionArea');
-      actionArea.innerHTML = `<div class="wr-done-toast">✨ 바로 착용했어요! 내 옷장에도 저장되었습니다!</div>`;
-      setTimeout(() => finishChoice(true), 650);
+      if (typeof beep === 'function') { beep(784, 0.12); setTimeout(() => beep(1046, 0.22), 110); }
+      ov.querySelector('#wrActionArea').innerHTML = `<div class="wr-done-toast">${giftIcon('check', 28)}<span>잘 어울리세요!<br>옷장에도 넣어 두었어요</span></div>`;
+      setTimeout(() => close(() => finish(true)), 1500);
     });
-
     ov.querySelector('#wrBtnSkip').addEventListener('click', () => {
-      if (decided) return;
+      if (decided) return; decided = true;
       if (typeof beep === 'function') beep(520, 0.08);
-      if (m && !w.owned.includes(item.id)) {
-        w.owned.push(item.id);
-        persistMember(m);
-      }
-      finishChoice(false);
+      if (m && !w.owned.includes(item.id)) { w.owned.push(item.id); persistMember(m); }
+      close(() => finish(false));
     });
   }
 
@@ -1807,7 +1756,7 @@
     return true;
   }
 
-  function showSundayPaddingGiftModal(opts = {}) {
+  async function showSundayPaddingGiftModal(opts = {}) {
     injectStyle();
     const existing = document.getElementById('wrSundayGiftOverlay');
     if (existing) existing.remove();
@@ -1816,122 +1765,48 @@
     const charId = m && String(m.birthdate || m.id || '') === '691105' ? '691105' : '610708';
     const w = ensureState(m);
     let selectedId = (opts.defaultId && ITEM_BY_ID[opts.defaultId]) ? opts.defaultId : PADDING_ITEMS[0].id;
+    const cheerMsg = charId === '610708' ? '일요일 측정과 열흘 연속 출석까지<br>정말 멋지셨어요!' : '일요일 측정도 만점, 완주까지<br>정말 대단하세요!';
 
-    const cheerMsg = charId === '610708'
-      ? '일요일 주간 측정과 10일 연속 출석까지 정말 멋지셨어요! 👏'
-      : '일요일 주간 측정 역대급 만점과 완주까지 정말 대단하세요! 👏';
-
-    playFanfareSound();
-
-    const ov = document.createElement('div');
-    ov.id = 'wrSundayGiftOverlay';
-    ov.className = 'wr-celeb-ov';
-    ov.innerHTML = `
-      <div class="wr-celeb-modal" role="dialog" aria-modal="true" style="padding:20px 16px 18px;">
-        <div class="wr-celeb-banner">🎁 일요일까지 완주 특별 선물! 🧥</div>
-        <div style="font-family:'Jua';font-size:21px;color:#0F172A;line-height:1.3;word-break:keep-all;">
-          ${cheerMsg}
-        </div>
-        <div style="font-size:13.5px;color:#475569;margin-top:4px;line-height:1.45;word-break:keep-all;">
-          예쁜 겨울 패딩 3종을 준비했어요!<br>마음에 드는 패딩을 하나 골라 <b>입기</b>를 눌러 보세요.
-        </div>
-
-        <div class="wr-gift-stage">
-          <div class="wr-sunburst"></div>
-          <canvas id="wrGiftPadPreview" width="200" height="216" style="position:relative;z-index:2;width:190px;height:208px;"></canvas>
-        </div>
-
-        <div id="wrGiftSelectedInfo" style="margin:4px 0 2px;"></div>
-
+    const stage = await openGiftStage('wrSundayGiftOverlay', { kicker: '일요일까지 끝낸 특별 선물', title: '겨울 패딩이 도착했어요!', sub: '상자를 눌러 열어 보세요' }, `
+      <div class="wr-celeb-modal" role="dialog" aria-modal="true">
+        <h2 class="wr-gb-title small">${cheerMsg}</h2>
+        <div class="wr-gb-desc">마음에 드는 패딩을 하나 골라 주세요</div>
+        <div class="wr-gb-stage tall"><div class="wr-sunburst"></div><canvas id="wrGiftPadPreview" width="400" height="432"></canvas></div>
+        <div id="wrGiftSelectedInfo" class="wr-gb-name"></div>
         <div class="wr-gift-grid" id="wrGiftPadGrid"></div>
-
         <div id="wrGiftPadActions">
-          <button type="button" class="wr-btn-wear" id="wrGiftPadWearBtn" style="width:100%;margin-top:12px;">
-            <span>🧥 입기</span>
-            <span class="wr-btn-sub" id="wrGiftWearSub">고른 패딩을 바로 아바타가 입어요</span>
-          </button>
-          <button type="button" class="wr-gift-later" id="wrGiftPadLaterBtn">다음에 고를게요</button>
+          <button type="button" class="rw-go" id="wrGiftPadWearBtn">${giftIcon('coat', 30)}<span>입기<small>고른 패딩을 바로 입어요</small></span></button>
+          <button type="button" class="rw-go quiet" id="wrGiftPadLaterBtn"><span>다음에 고를게요</span></button>
         </div>
-      </div>`;
-
-    document.body.appendChild(ov);
-
-    const previewCv = ov.querySelector('#wrGiftPadPreview');
+      </div>`);
+    if (!stage) return;
+    const { ov, close } = stage, previewCv = ov.querySelector('#wrGiftPadPreview');
     celebrateGift(previewCv.parentElement);
-    const infoEl = ov.querySelector('#wrGiftSelectedInfo');
-    const gridEl = ov.querySelector('#wrGiftPadGrid');
-    let rafId = null;
+    const infoEl = ov.querySelector('#wrGiftSelectedInfo'), gridEl = ov.querySelector('#wrGiftPadGrid');
 
-    const updateSelectionUI = (animateInfo = true) => {
-      const sel = ITEM_BY_ID[selectedId] || PADDING_ITEMS[0];
-      infoEl.classList.remove('wr-gift-info-enter');
-      infoEl.innerHTML = `
-        <div style="font-family:'Jua';font-size:19px;color:#0F172A;">🧥 ${sel.name}</div>
-        <div style="font-size:12.5px;color:#64748B;word-break:keep-all;">${sel.desc}</div>`;
-      if (animateInfo) {
-        void infoEl.offsetWidth;
-        infoEl.classList.add('wr-gift-info-enter');
-      }
-      const wearSub = ov.querySelector('#wrGiftWearSub');
-      if (wearSub) wearSub.textContent = `'${sel.name}' 바로 입기!`;
+    const showSelected = () => {
+      infoEl.textContent = (ITEM_BY_ID[selectedId] || PADDING_ITEMS[0]).name;
+      infoEl.classList.remove('wr-gift-info-enter'); void infoEl.offsetWidth; infoEl.classList.add('wr-gift-info-enter');
       gridEl.querySelectorAll('.wr-gift-card').forEach((card) => {
         const isSel = card.dataset.padId === selectedId;
-        card.classList.toggle('active', isSel);
-        const badge = card.querySelector('.wr-gift-badge');
-        if (badge) badge.textContent = isSel ? '✓ 선택됨' : '눌러보기';
+        card.classList.toggle('active', isSel); card.setAttribute('aria-pressed', String(isSel));
       });
     };
-
-    PADDING_ITEMS.forEach((pad, idx) => {
+    PADDING_ITEMS.forEach((pad) => {
       const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'wr-gift-card';
-      card.style.animationDelay = `${120 + idx * 60}ms`;
-      card.dataset.padId = pad.id;
-      card.innerHTML = `
-        <canvas class="wr-gift-cv" width="84" height="68" style="width:74px;height:60px;"></canvas>
-        <div class="wr-gift-name">${pad.colorName}</div>
-        <span class="wr-gift-badge">눌러보기</span>`;
+      card.type = 'button'; card.className = 'wr-gift-card'; card.dataset.padId = pad.id;
+      card.innerHTML = `<canvas width="168" height="136"></canvas><span class="wr-gift-name">${pad.colorName}</span><span class="wr-gift-on">${giftIcon('check', 18)}</span>`;
       gridEl.appendChild(card);
-      renderItemIconCanvas(card.querySelector('.wr-gift-cv'), pad);
-      card.addEventListener('click', () => {
-        selectedId = pad.id;
-        if (typeof beep === 'function') beep(640, 0.08);
-        updateSelectionUI(true);
-      });
+      renderItemIconCanvas(card.querySelector('canvas'), pad);
+      card.addEventListener('click', () => { selectedId = pad.id; if (typeof beep === 'function') beep(640, 0.08); showSelected(); });
     });
-
-    updateSelectionUI(true);
-
-    const giftTracker = createLookRevealTracker(selectedId, 280, 0.2);
-    const animatePreview = (now) => {
-      if (!ov.isConnected) return;
-      const rv = giftTracker(selectedId, now);
-      renderAvatarTryOnCanvas(previewCv, charId, { ...w.equipped, paddingId: selectedId }, {
-        t: now * 0.001,
-        outfit: selectedId,
-        revealAlpha: rv.alpha,
-        revealOffsetY: rv.offsetY
-      });
-      rafId = requestAnimationFrame(animatePreview);
-    };
-    rafId = requestAnimationFrame(animatePreview);
+    showSelected();
+    playPreview(previewCv, charId, () => ({ key: selectedId, outfit: selectedId, equipped: { ...w.equipped, paddingId: selectedId } }), 0.2);
 
     let done = false;
-    const finish = (equippedItem) => {
-      if (done) return;
-      done = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      if (ov.classList.contains('is-closing')) return;
-      ov.classList.add('is-closing');
-      setTimeout(() => {
-        ov.remove();
-        if (typeof opts.onDone === 'function') opts.onDone({ item: equippedItem });
-      }, 220);
-    };
-
+    const finish = (item) => close(() => { if (typeof opts.onDone === 'function') opts.onDone({ item }); });
     ov.querySelector('#wrGiftPadWearBtn').addEventListener('click', () => {
-      if (done) return;
+      if (done) return; done = true;
       const sel = ITEM_BY_ID[selectedId] || PADDING_ITEMS[0];
       if (m) {
         if (!w.owned.includes(sel.id)) w.owned.push(sel.id);
@@ -1941,12 +1816,11 @@
       }
       playFanfareSound();
       celebrateGift(previewCv.parentElement);
-      const actEl = ov.querySelector('#wrGiftPadActions');
-      actEl.innerHTML = `<div class="wr-done-toast">✨ '${sel.name}' 입기 완료! 광장에서 바로 확인해 보세요!</div>`;
-      setTimeout(() => finish(sel), 750);
+      ov.querySelector('#wrGiftPadActions').innerHTML = `<div class="wr-done-toast">${giftIcon('check', 28)}<span>잘 어울리세요!<br>거실에서 입은 모습을 보세요</span></div>`;
+      setTimeout(() => finish(sel), 1600);
     });
-
     ov.querySelector('#wrGiftPadLaterBtn').addEventListener('click', () => {
+      if (done) return; done = true;
       sessionDismissedSpecialGift = true;
       finish(null);
     });
@@ -1955,7 +1829,7 @@
   function maybeOpenPendingSpecialGift(explicitMember = null, opts = {}) {
     if (sessionDismissedSpecialGift && !opts.force) return false;
     if (document.getElementById('wrSundayGiftOverlay')) return false;
-    if (!opts.force && document.querySelector('.overlay, .wr-inv-ov, .wr-celeb-ov')) return false;
+    if (!opts.force && document.querySelector('.overlay, .wr-inv-ov, .wr-celeb-ov, .rw')) return false;
     const m = getMember(explicitMember);
     if (!opts.force && !shouldOfferSundayPaddingGift(m)) return false;
     showSundayPaddingGiftModal({ member: m, ...opts });

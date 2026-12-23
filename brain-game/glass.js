@@ -448,10 +448,8 @@
   function injectResultButton(view) {
     if (!view || state() !== 'ready' || !(window.NEWS && NEWS.openFeed)) return;
     const b = document.createElement('button');
-    b.className = 'btn';
-    b.type = 'button';
-    b.style.cssText = 'margin:0 0 14px;font-size:22px;padding:18px;background:linear-gradient(135deg,#FF9F1C,#F04452);color:#fff;border:0;box-shadow:0 6px 18px rgba(240,68,82,.45);animation:nwGlow 1.4s ease-in-out infinite;';
-    b.innerHTML = '🎁 유리 깨러 가기<br><span style="font-size:16px;opacity:.9;">오늘의 뉴스 · 라디오 · 유튜브</span>';
+    b.className = 'rw-go ice'; b.type = 'button'; b.style.marginBottom = '14px';
+    b.innerHTML = `${window.ICON ? ICON('ice', 40) : ''}<span>얼음 깨러 가기<small>깨면 뉴스·라디오·유튜브가 열려요</small></span>`;
     b.addEventListener('click', () => { track('glass_btn_result'); document.querySelectorAll('.overlay,.reward-overlay').forEach(o => o.remove()); NEWS.openFeed('right'); });
     view.insertBefore(b, view.firstChild);
   }

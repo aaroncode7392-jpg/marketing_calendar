@@ -161,88 +161,6 @@
       }
     }
 
-    .card-zoom-modal {
-      animation: zoomFadeIn .3s ease both;
-    }
-
-    @keyframes jellyPop {
-      0% {
-        transform: scale(.3);
-        opacity: 0;
-      }
-
-      15% {
-        opacity: 1;
-      }
-
-      40% {
-        transform: scale(1.22, .8);
-      }
-
-      55% {
-        transform: scale(.86, 1.16);
-      }
-
-      70% {
-        transform: scale(1.1, .92);
-      }
-
-      83% {
-        transform: scale(.95, 1.05);
-      }
-
-      92% {
-        transform: scale(1.03, .98);
-      }
-
-      100% {
-        transform: scale(1, 1);
-        opacity: 1;
-      }
-    }
-
-    @keyframes burstRing {
-      0% {
-        transform: scale(0);
-        opacity: .95;
-      }
-
-      60% {
-        opacity: .4;
-      }
-
-      100% {
-        transform: scale(2.8);
-        opacity: 0;
-      }
-    }
-
-    .card-fx-wrap {
-      position: relative;
-      display: inline-block;
-      margin: 6px 0;
-    }
-
-    .card-burst-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 200px;
-      height: 200px;
-      margin: -100px 0 0 -100px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 214, 120, .9) 0%, rgba(255, 168, 90, .5) 40%, rgba(255, 168, 90, 0) 70%);
-      animation: burstRing .65s ease-out forwards;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .card-jelly {
-      position: relative;
-      z-index: 1;
-      animation: jellyPop .75s cubic-bezier(.34, 1.56, .64, 1) both;
-    }
-
     /* tap / correct-answer flourish (game clicks) */
     @keyframes tapPop {
       0% {
@@ -1516,130 +1434,7 @@
       gap: 8px;
     }
 
-    /* ----------------------------------------------------
-     선물 상자 3개 선택 및 보상 화면 애니메이션 & 책갈피 스타일
-     ---------------------------------------------------- */
-    @keyframes chestFloat {
-
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-
-      50% {
-        transform: translateY(-7px);
-      }
-    }
-
-    @keyframes chestShake {
-
-      0%,
-      100% {
-        transform: scale(1.08) rotate(0deg);
-      }
-
-      20% {
-        transform: scale(1.08) rotate(-6deg);
-      }
-
-      40% {
-        transform: scale(1.08) rotate(6deg);
-      }
-
-      60% {
-        transform: scale(1.08) rotate(-4deg);
-      }
-
-      80% {
-        transform: scale(1.08) rotate(4deg);
-      }
-    }
-
-    @keyframes softPulse {
-
-      0%,
-      100% {
-        opacity: 0.7;
-        transform: scale(1);
-      }
-
-      50% {
-        opacity: 1;
-        transform: scale(1.04);
-      }
-    }
-
-    .chest-pick-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin: 18px 0 12px;
-    }
-
-    .chest-item {
-      background: #FFFBF4;
-      border: 2px solid #EADBCA;
-      border-radius: 20px;
-      padding: 12px 6px 14px;
-      cursor: pointer;
-      text-align: center;
-      transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.06);
-      user-select: none;
-    }
-
-    .chest-item:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.08);
-      border-color: #E8633F;
-    }
-
-    .chest-item:active {
-      transform: translateY(2px);
-      box-shadow: none;
-    }
-
-    .chest-item.floating {
-      animation: chestFloat 2.2s ease-in-out infinite;
-    }
-
-    .chest-item:nth-child(2).floating {
-      animation-delay: 0.35s;
-    }
-
-    .chest-item:nth-child(3).floating {
-      animation-delay: 0.7s;
-    }
-
-    .chest-item.selected {
-      border-color: #FFD166;
-      background: #FFF3D6;
-      box-shadow: 0 0 24px rgba(255, 209, 102, 0.75);
-      animation: chestShake 0.6s ease;
-    }
-
-    .chest-item.dimmed {
-      opacity: 0.25;
-      pointer-events: none;
-      transform: scale(0.92);
-    }
-
-    .chest-item img {
-      width: 100%;
-      max-width: 105px;
-      aspect-ratio: 1/1;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
-    }
-
-    .chest-label {
-      font-family: 'Jua', sans-serif;
-      font-size: 15px;
-      color: var(--ink);
-      margin-top: 6px;
-    }
+    /* 보상 화면(선물 상자·편지·말씀카드·카드)의 생김새는 reward.css에 있다 */
 
     /* 보상 화면 풀스크린 오버레이 */
     .reward-overlay {
@@ -1654,101 +1449,6 @@
       cursor: pointer;
       overflow-y: auto;
       animation: zoomFadeIn 0.35s ease both;
-    }
-
-    /* 말씀카드 책갈피 (Bookmark Card Layout) */
-    .bookmark-card-wrap {
-      width: 260px;
-      max-width: 82vw;
-      background: #FFFFFF;
-      border-radius: 12px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
-      overflow: hidden;
-      position: relative;
-      text-align: left;
-      margin: 10px auto;
-      animation: jellyPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    }
-
-    .bookmark-header {
-      height: 145px;
-      width: 100%;
-      background-image: url('assets/bookmark-mosaic.svg');
-      background-size: cover;
-      background-position: center;
-      position: relative;
-    }
-
-    .bookmark-body {
-      padding: 16px 18px 20px;
-      background: #FFFFFF;
-      position: relative;
-    }
-
-    .bookmark-cross {
-      color: #C93B3B;
-      font-size: 18px;
-      font-weight: bold;
-      margin-right: 4px;
-      display: inline-block;
-    }
-
-    .bookmark-korean-verse {
-      font-size: 16px;
-      line-height: 1.75;
-      color: #2D2727;
-      font-weight: 500;
-      word-break: keep-all;
-      text-wrap: balance;
-      white-space: pre-line;
-      margin: 4px 0 12px;
-      letter-spacing: -0.2px;
-    }
-
-    .bookmark-seal {
-      display: inline-block;
-      vertical-align: middle;
-      background: #C93B3B;
-      color: #FFF;
-      font-size: 9px;
-      line-height: 1.1;
-      padding: 2px 3px;
-      border-radius: 2px;
-      font-weight: bold;
-      margin-left: 6px;
-      letter-spacing: 0.5px;
-      text-align: center;
-      box-shadow: 0 1px 3px rgba(201, 59, 59, 0.4);
-    }
-
-    .bookmark-divider {
-      height: 1px;
-      background: linear-gradient(90deg, #E6A5A5 0%, #EADBCA 100%);
-      margin: 12px 0 10px;
-    }
-
-    .bookmark-ref {
-      font-family: 'Jua', sans-serif;
-      font-size: 14px;
-      color: #333333;
-      margin-bottom: 5px;
-    }
-
-    .bookmark-eng-verse {
-      font-size: 11px;
-      line-height: 1.45;
-      color: #7A6A5E;
-      font-style: normal;
-      word-break: keep-all;
-    }
-
-    .touch-hint {
-      font-family: 'Jua', sans-serif;
-      font-size: 15px;
-      color: #FFFFFF;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-      margin-top: 18px;
-      animation: softPulse 1.6s infinite ease-in-out;
     }
 
     /* transition */
@@ -2674,8 +2374,7 @@
     }
 
     .overlay>.modal,
-    .overlay>.verse-modal,
-    .overlay>.card-zoom-modal {
+    .overlay>.verse-modal {
       animation: modalSlideIn 0.36s var(--ease-silk) both;
     }
 
@@ -2687,8 +2386,7 @@
     }
 
     .overlay.is-closing>.modal,
-    .overlay.is-closing>.verse-modal,
-    .overlay.is-closing>.card-zoom-modal {
+    .overlay.is-closing>.verse-modal {
       animation: modalSlideOut 0.22s var(--ease-silk) both;
     }
 
@@ -2774,6 +2472,8 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="reward.css?v=1">
+  <script src="icons.js?v=1"></script>
 </head>
 
 <body>
@@ -3097,23 +2797,17 @@
     const REPO_OWNER = 'aaroncode7392-jpg';
     const REPO_NAME = 'marketing_calendar';
     const REPO_CARDS_PATH = 'brain-game/assets/cards';
-    let assetCardsCache = null, assetCardsLoaded = false;
-    async function loadAssetCards() {
-      if (assetCardsLoaded) return assetCardsCache;
-      assetCardsLoaded = true;
+    let assetCardsCache = null;
+    let assetCardsRequest = null;
+    function loadAssetCards() { assetCardsRequest = assetCardsRequest || readAssetCards(); return assetCardsRequest; }
+    async function readAssetCards() {
       if (!REPO_OWNER || !REPO_NAME) { assetCardsCache = []; return assetCardsCache; }
       try {
         const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${REPO_CARDS_PATH}`, { cache: 'no-store' });
-        if (!res.ok) { assetCardsCache = []; return assetCardsCache; }
+        if (!res.ok) { assetCardsCache = CARDS.known(); return assetCardsCache; }
         const files = await res.json();
-        assetCardsCache = Array.isArray(files) ? files
-          .filter(f => f.type === 'file' && /\.(png|jpe?g|gif|webp)$/i.test(f.name))
-          .map(f => ({
-            id: 'asset_' + f.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9가-힣_-]/g, '_'),
-            name: f.name.replace(/\.[^.]+$/, ''),
-            file: `assets/cards/${f.name}`
-          })) : [];
-      } catch (e) { assetCardsCache = []; }
+        assetCardsCache = Array.isArray(files) ? CARDS.fromFiles(files.filter(f => f.type === 'file' && /\.(png|jpe?g|gif|webp)$/i.test(f.name)).map(f => f.name)) : CARDS.known();
+      } catch (e) { assetCardsCache = CARDS.known(); }
       return assetCardsCache;
     }
 
@@ -3163,6 +2857,8 @@
       const v = await stGet('bg:cards:img:' + id);
       return v || null;
     }
+    // 목록에 작게 보여 줄 그림: 가벼운 그림이 있으면 그것을 쓴다 (원본은 한 장에 2MB가 넘는다)
+    const cardThumb = card => (card.small ? Promise.resolve(card.small) : getCardImage(card.id));
     async function saveCardImage(id, dataUrl) {
       return await stSet('bg:cards:img:' + id, dataUrl);
     }
@@ -3459,15 +3155,15 @@
       if (!giftId) return;
       history.replaceState({}, '', location.pathname); // 링크 중복 사용 방지
       cardIndex = await loadCardIndex();
-      const card = cardIndex.find(c => c.id === giftId);
+      const card = cardIndex.find(c => c.id === CARDS.resolve(giftId));
       if (!card) { showToast('선물 링크가 만료됐거나 잘못됐어요'); return; }
       const img = await getCardImage(card.id);
-      currentMember.cards = currentMember.cards || {};
-      currentMember.cards[card.id] = (currentMember.cards[card.id] || 0) + 1;
+      currentMember.cards = { ...(currentMember.cards || {}), [card.id]: ((currentMember.cards || {})[card.id] || 0) + 1 };
       saveMember();
+      const have = CARDS.owned(currentMember)[card.id];
       playCardRevealEffect(card, img, {
-        countText: `보유 ${currentMember.cards[card.id]}장`,
-        subtitle: '선물 받은 카드예요 🎁',
+        countText: have > 1 ? `같은 카드를 ${have}장 모으셨어요` : '내 카드에 잘 넣어 두었어요',
+        subtitle: '가족이 보낸 선물이에요',
         headline: '카드를 선물 받았어요!'
       });
     }
@@ -4111,7 +3807,7 @@
     }
     // 단계가 바뀌었을 때 결과 화면에서 무엇이 달라지는지 알려준다
     function levelChangeHtml(prev, next, prevT, nextT) {
-      const name = { speed: '⚡ 순간 포착', math: '🔢 빠른 셈', memory: '🃏 짝 맞추기' };
+      const name = { speed: '순간 포착', math: '빠른 셈', memory: '짝 맞추기' }, row = (up, text) => `<div class="fr-lv ${up ? 'up' : ''}">${ICON(up ? 'star' : 'retry', 26)}<span>${text}</span></div>`;
       const what = {
         speed: L => L >= 13 ? '칸과 찾을 그림이 늘어나요' : '그림이 더 짧게 보여요',
         math: L => L >= 15 ? '세 자리 수 계산이 나와요' : L >= 14 ? '세 수를 한 번에 계산해요' : L >= 13 ? '더 큰 곱셈이 나와요' : L >= 7 ? '곱셈도 나와요' : '숫자가 조금 커져요',
@@ -4121,14 +3817,12 @@
       for (const d of ['speed', 'math', 'memory']) {
         const a = prev[d], b = next[d];
         if (typeof a !== 'number' || typeof b !== 'number' || a === b) continue;
-        rows.push(b > a ? `<div style="margin:6px 0;">🎉 <b>${name[d]}</b> ${b}단계로 올라갔어요! <span style="color:var(--ink-soft)">${what[d](b)}</span></div>`
-          : `<div style="margin:6px 0;">💪 <b>${name[d]}</b>은 ${b}단계에서 한 번 더 연습해요</div>`);
+        rows.push(b > a ? row(true, `<b>${name[d]}</b> 게임이 ${b}단계로 올라갔어요!<small>${what[d](b)}</small>`) : row(false, `<b>${name[d]}</b> 게임은 ${b}단계에서 한 번 더 연습해요`));
       }
-      if (nextT > prevT) rows.push('<div style="margin:6px 0;">🎉 <b>✍️ 명언 쓰기</b> 다음 단계! 이제 문장을 <b>외워서</b> 써요. 쓰기 시작하면 문장이 가려지고, 👀 버튼으로 다시 볼 수 있어요</div>');
-      if (nextT < prevT) rows.push('<div style="margin:6px 0;">💪 <b>✍️ 명언 쓰기</b>는 보고 따라 쓰기로 한 번 더 연습해요</div>');
+      if (nextT > prevT) rows.push(row(true, '<b>명언 쓰기</b>는 이제 문장을 <b>외워서</b> 써요!<small>쓰기 시작하면 문장이 가려지고, 눈 모양 버튼으로 다시 볼 수 있어요</small>'));
+      if (nextT < prevT) rows.push(row(false, '<b>명언 쓰기</b>는 보고 따라 쓰기로 한 번 더 연습해요'));
       if (!rows.length) return '';
-      return `<div class="panel" style="margin-bottom:14px;text-align:left;background:linear-gradient(135deg,#FFF8E6,#EAF4FF);border:2px solid #FFD27A;">
-    <div style="font-family:'Jua';font-size:22px;margin-bottom:4px;">🚀 다음 단계 도전!</div><div style="font-size:16px;line-height:1.6;">${rows.join('')}</div></div>`;
+      return `<div class="panel fr-levels"><div class="fr-h">${ICON('medal', 26)}<span>다음에 할 게임</span></div>${rows.join('')}</div>`;
     }
     function pushCapped(arr, item, cap = LOG_CAP) {
       const a = Array.isArray(arr) ? arr.slice() : [];
@@ -5787,365 +5481,9 @@
     }
 
     // ==========================================================
-    // [CLAUDE / DEV GUIDE] 게임 완료 후 3개 선물 상자 선택 & 드롭 확률 시스템
-    // - 확률 구조:
-    //   * 꽝 (80%): "아쉽게도 아무것도 안나왔습니다" 화면 노출
-    //   * 말씀카드 (15%): assets/verse-bg.jpg 배경 + 책갈피(Bookmark) 디자인 말씀카드 노출
-    //   * 머털도사 카드 (5%): assets/main-bg.gif 영상 배경 + 머털도사 카드 획득 및 라이브러리 저장
-    // - 상자 애니메이션 단계 (5단계 SVG 에셋 활용):
-    //   1) assets/box-1-closed.svg (닫힌 상자 3개)
-    //   2) assets/box-2-selected.svg (유저가 터치한 상자 선택 효과 & 흔들림)
-    //   3) assets/box-3-opening-1.svg (상자 뚜껑 살짝 열림)
-    //   4) assets/box-4-opening-2.svg (상자 뚜껑 많이 열리고 빛 방출)
-    //   5) assets/box-5-opened.svg (완전 개방 & 찬란한 빛 폭발 연출)
-    // - 터치 인터랙션: 모든 보상 화면은 화면 어디든 터치 시 부드럽게 닫히며 재도전/홈으로 이동 가능
+    // 보상(선물 상자·편지·말씀카드·머털도사 카드·카드 크게 보기)은 reward.js에 있다.
+    // 확률: 응원 편지 80% · 말씀카드 15% · 머털도사 카드 5% (reward.js의 ODDS 한 곳만 고치면 된다)
     // ==========================================================
-
-    /**
-     * 코스 완료 후 3개의 선물 상자 선택 모달 표시 (65점 이상 통과 시에만)
-     */
-    function showChestRewardModal() {
-      const ov = el(`
-    <div class="overlay" style="z-index:95;">
-      <div class="modal fade" style="text-align:center;max-width:440px;padding:26px 18px 22px;">
-        <div style="display:inline-block;background:#FFEAA7;color:#9B5E14;font-family:'Jua';font-size:14px;padding:4px 14px;border-radius:999px;margin-bottom:8px;border:1px solid #FDCB6E;">🎁 오늘 게임을 끝낸 보너스</div>
-        <div style="font-family:'Jua';font-size:24px;color:var(--ink);margin-bottom:4px;">선물 상자를 열어보세요!</div>
-        <div style="font-size:14px;color:var(--ink-soft);margin-bottom:14px;">세 개의 상자 중 마음에 드는 상자 하나를 골라주세요</div>
-        
-        <div class="chest-pick-grid" id="chestGrid">
-          <div class="chest-item floating" data-idx="0">
-            <img src="assets/box-1-closed.svg" class="chest-img" alt="상자 1">
-            <div class="chest-label">1번 상자</div>
-          </div>
-          <div class="chest-item floating" data-idx="1">
-            <img src="assets/box-1-closed.svg" class="chest-img" alt="상자 2">
-            <div class="chest-label">2번 상자</div>
-          </div>
-          <div class="chest-item floating" data-idx="2">
-            <img src="assets/box-1-closed.svg" class="chest-img" alt="상자 3">
-            <div class="chest-label">3번 상자</div>
-          </div>
-        </div>
-
-        <div style="font-size:12px;color:var(--ink-soft);margin-top:10px;">
-          꽝 80% · 말씀카드 15% · 머털도사 카드 5%
-        </div>
-      </div>
-    </div>
-  `);
-      document.body.appendChild(ov);
-
-      let isPicking = false;
-      const items = ov.querySelectorAll('.chest-item');
-
-      items.forEach(item => {
-        item.addEventListener('click', async () => {
-          if (isPicking) return;
-          isPicking = true;
-
-          // 1. 선택된 상자 강조 및 다른 상자 반투명 처리
-          items.forEach(other => {
-            if (other !== item) other.classList.add('dimmed');
-          });
-          item.classList.remove('floating');
-          item.classList.add('selected');
-          const img = item.querySelector('.chest-img');
-          img.src = 'assets/box-2-selected.svg';
-          beep(440, 0.12); setTimeout(() => beep(554, 0.12), 100);
-
-          // 드롭 확률 판정: 꽝 80%, 말씀카드 15%, 머털도사 카드 5%
-          const rand = Math.random();
-          let outcome = 'empty';
-          if (rand < 0.80) {
-            outcome = 'empty';
-          } else if (rand < 0.95) {
-            outcome = 'verse';
-          } else {
-            outcome = 'meoteol';
-          }
-
-          // 2~5단계 상자 열림 순차 애니메이션
-          await new Promise(r => setTimeout(r, 600));
-          img.src = 'assets/box-3-opening-1.svg';
-          beep(659, 0.14);
-
-          await new Promise(r => setTimeout(r, 380));
-          img.src = 'assets/box-4-opening-2.svg';
-          beep(784, 0.16);
-
-          await new Promise(r => setTimeout(r, 380));
-          img.src = 'assets/box-5-opened.svg';
-          beep(880, 0.25);
-
-          await new Promise(r => setTimeout(r, 450));
-          await new Promise(r => smoothRemove(ov, r, 220));
-
-          // 결과 화면 노출
-          if (outcome === 'empty') {
-            showEmptyRewardScreen();
-          } else if (outcome === 'verse') {
-            showVerseRewardScreen();
-          } else {
-            await showMeoteolRewardScreen();
-          }
-        });
-      });
-    }
-
-    function isGlassReadyToBreak() {
-      return !!(
-        window.GLASS &&
-        typeof GLASS.state === 'function' &&
-        GLASS.state() === 'ready' &&
-        (!GLASS.isFreeBreakUser || !GLASS.isFreeBreakUser() || (GLASS.todayDone && GLASS.todayDone())) &&
-        window.NEWS &&
-        typeof NEWS.openFeed === 'function'
-      );
-    }
-    function glassRewardCtaHtml() {
-      if (!isGlassReadyToBreak()) return `<div class="touch-hint" style="margin-top:16px;">👉 화면 아무 곳이나 터치하면 닫힙니다</div>`;
-      return `
-    <button type="button" class="btn" style="margin:16px auto 0;max-width:340px;font-size:20px;padding:16px 14px;background:linear-gradient(135deg,#FF9F1C,#F04452);color:#fff;border:0;border-radius:16px;box-shadow:0 6px 20px rgba(240,68,82,.55);animation:nwGlow 1.2s ease-in-out infinite;word-break:keep-all;line-height:1.4;">
-      🧊 마지막 보상! 얼음 깨러 가기 🔨<br><span style="font-size:15px;opacity:.92;">화면을 터치하면 뉴스·라디오·유튜브가 열려요</span>
-    </button>`;
-    }
-    function closeRewardOverlay(ov) {
-      const goGlass = () => {
-        if (isGlassReadyToBreak()) {
-          GLASS.track('glass_auto_after_reward');
-          NEWS.openFeed('right');
-        }
-      };
-      if (ov && ov.parentNode) smoothRemove(ov, goGlass, 220);
-      else goGlass();
-    }
-
-    /**
-     * 꽝(80%) 결과 화면 표시
-     */
-    function showEmptyRewardScreen() {
-      beep(330, 0.2);
-      const readyGlass = isGlassReadyToBreak();
-      const ov = el(`
-    <div class="reward-overlay" style="background:rgba(30,20,15,0.85);backdrop-filter:blur(6px);">
-      <div style="text-align:center;max-width:380px;animation:zoomFadeIn 0.35s ease both;padding:24px;">
-        <div style="font-size:64px;margin-bottom:12px;animation:jellyPop 0.6s ease;">${readyGlass ? '🧊' : '💨'}</div>
-        <div style="font-family:'Jua';font-size:25px;color:#FFEAA7;margin-bottom:8px;text-shadow:0 2px 8px rgba(0,0,0,0.5);word-break:keep-all;line-height:1.35;">
-          ${readyGlass ? '상자는 아쉽지만,<br>얼음 깨기가 열렸어요!' : '아쉽게도 아무것도 안나왔습니다'}
-        </div>
-        <div style="font-size:16px;color:rgba(255,255,255,0.9);line-height:1.6;margin-bottom:16px;">
-          ${readyGlass
-          ? '오늘의 두뇌 운동을 끝내서<br><b>뉴스·라디오·유튜브를 막은 얼음(유리)</b>을<br>지금 바로 깰 수 있어요! 😊'
-          : '두뇌 운동을 멋지게 완료한 것만으로도<br>충분히 대단해요! 😊<br>다음 판에 또 도전해보세요!'}
-        </div>
-        ${glassRewardCtaHtml()}
-      </div>
-    </div>
-  `);
-      document.body.appendChild(ov);
-      let closed = false;
-      const finish = () => {
-        if (closed) return;
-        closed = true;
-        closeRewardOverlay(ov);
-      };
-      ov.addEventListener('click', finish);
-      if (readyGlass) {
-        setTimeout(finish, 2200);
-      }
-    }
-
-    /**
-     * 말씀카드 상단에 랜덤으로 적용되는 감성 풍경 이미지 에셋 4종
-     * 1. 바다와 구름 (assets/landscape-sea.jpg)
-     * 2. 나무와 구름 (assets/landscape-trees.jpg)
-     * 3. 숲 (assets/landscape-forest.jpg)
-     * 4. 교회 (assets/landscape-church.jpg)
-     */
-    const LANDSCAPE_IMAGES = [
-      'assets/landscape-sea.jpg',
-      'assets/landscape-trees.jpg',
-      'assets/landscape-forest.jpg',
-      'assets/landscape-church.jpg'
-    ];
-
-    /**
-     * 말씀카드(15%) 책갈피 보상 화면 표시 (하늘/자연 배경 + 4종 풍경 랜덤 상단 이미지 + 책갈피 레이아웃)
-     */
-    function showVerseRewardScreen() {
-      confetti(6);
-      playCardSound();
-      const verse = pick(BIBLE_VERSES);
-      // 4종 풍경 에셋(바다와 구름, 나무와 구름, 숲, 교회) 중 1종 랜덤 선택
-      const topLandscape = pick(LANDSCAPE_IMAGES);
-
-      const ov = el(`
-    <div class="reward-overlay" style="position:fixed;inset:0;">
-      <!-- 배경: 유저 첨부 푸른 하늘/나뭇잎 이미지 -->
-      <div style="position:fixed;inset:0;z-index:-1;overflow:hidden;">
-        <img src="assets/verse-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(15,25,35,0.35) 0%, rgba(10,20,30,0.65) 100%);backdrop-filter:blur(2px);"></div>
-      </div>
-
-      <div style="text-align:center;max-width:440px;width:100%;">
-        <div style="font-family:'Jua';font-size:23px;color:#FFEAA7;text-shadow:0 2px 10px rgba(0,0,0,0.7);margin-bottom:4px;">
-          ✨ 말씀카드 획득! (15% 확률)
-        </div>
-        <div style="font-size:14px;color:rgba(255,255,255,0.9);text-shadow:0 2px 8px rgba(0,0,0,0.6);margin-bottom:12px;">
-          마음에 평안과 힘을 주는 은혜의 책갈피예요
-        </div>
-
-        <!-- 책갈피 카드 디자인 (상단에 4종 랜덤 풍경 에셋 적용) -->
-        <div class="bookmark-card-wrap">
-          <div class="bookmark-header" style="background-image:url('${topLandscape}');background-size:cover;background-position:center;">
-            <!-- 상단 펀칭 홀 디테일 -->
-            <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,0.92);box-shadow:inset 0 1px 3px rgba(0,0,0,0.4);"></div>
-          </div>
-          <div class="bookmark-body">
-            <div style="margin-bottom:4px;">
-              <span class="bookmark-cross">†</span>
-              <span style="font-size:12px;color:#8E7A6B;font-weight:600;">새번역 성경</span>
-            </div>
-            <div class="bookmark-korean-verse">
-              ${verse.content}
-              <span class="bookmark-seal">말씀<br>사랑</span>
-            </div>
-            <div class="bookmark-divider"></div>
-            <div class="bookmark-ref">[${verse.ref}]</div>
-            ${verse.eng ? `<div class="bookmark-eng-verse">${verse.eng}</div>` : ''}
-          </div>
-        </div>
-
-        ${glassRewardCtaHtml()}
-      </div>
-    </div>
-  `);
-      document.body.appendChild(ov);
-      ov.addEventListener('click', () => closeRewardOverlay(ov));
-    }
-
-    /**
-     * 머털도사 카드(5%) 보상 화면 표시 (메인 화면 영상 배경 + 카드가 좌우 여백 없이 꽉 차게 보이는 연출)
-     */
-    async function showMeoteolRewardScreen() {
-      confetti(12);
-      playCardSound();
-      cardIndex = await loadCardIndex();
-
-      // 멤버 인벤토리에 카드 추가 및 저장
-      let card = { id: 'default_meoteol', name: '머털도사' };
-      if (cardIndex.length) {
-        card = pick(cardIndex);
-        currentMember.cards = currentMember.cards || {};
-        currentMember.cards[card.id] = (currentMember.cards[card.id] || 0) + 1;
-        saveMember();
-      }
-      const img = cardIndex.length ? await getCardImage(card.id) : null;
-      const countText = (currentMember.cards && currentMember.cards[card.id]) ? `보유 ${currentMember.cards[card.id]}장` : '신규 획득!';
-
-      const ov = el(`
-    <div class="reward-overlay" style="position:fixed;inset:0;padding:20px 0;overflow-x:hidden;">
-      <!-- 배경: 메인 화면 영상(GIF) -->
-      <div style="position:fixed;inset:0;z-index:-1;overflow:hidden;">
-        <img src="assets/main-bg.gif" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(20,10,5,0.45) 0%, rgba(15,8,4,0.82) 100%);"></div>
-      </div>
-
-      <div style="text-align:center;width:100vw;max-width:100vw;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;margin:0;">
-        <div style="font-family:'Jua';font-size:25px;color:#FFD166;text-shadow:0 3px 12px rgba(0,0,0,0.8);margin-bottom:3px;padding:0 16px;">
-          🎉 머털도사 카드 획득! (5% 확률)
-        </div>
-        <div style="font-size:14px;color:rgba(255,255,255,0.92);text-shadow:0 2px 8px rgba(0,0,0,0.7);margin-bottom:12px;padding:0 16px;">
-          축하합니다! 희귀한 머털도사 카드를 뽑았어요!
-        </div>
-
-        <!-- 좌우 여백 없이 화면 너비에 꽉 차는 머털도사 카드 -->
-        <div class="card-fx-wrap" id="meoteolFxWrap" style="margin:0;padding:0;width:100vw;max-width:100vw;display:flex;justify-content:center;align-items:center;overflow:hidden;">
-          <div class="card-burst-ring" style="width:360px;height:360px;margin:-180px 0 0 -180px;"></div>
-          ${img ? `<img class="card-jelly" src="${img}" style="width:100vw;max-width:100vw;max-height:64vh;object-fit:contain;border-radius:0;box-shadow:0 18px 48px rgba(0,0,0,0.7);display:block;">`
-          : `<div class="card-jelly" style="font-size:110px;">🎴</div>`}
-        </div>
-
-        <div style="font-family:'Jua';font-size:23px;color:#FFF;margin-top:12px;text-shadow:0 2px 10px rgba(0,0,0,0.8);padding:0 16px;">${card.name || '머털도사 카드'}</div>
-        <div style="font-size:14px;color:#FFEAA7;margin-top:2px;text-shadow:0 2px 8px rgba(0,0,0,0.8);padding:0 16px;">${countText} (라이브러리에 저장됨)</div>
-
-        ${glassRewardCtaHtml()}
-      </div>
-    </div>
-  `);
-      document.body.appendChild(ov);
-      fx('reveal', ov.querySelector('#meoteolFxWrap'), { big: true });
-      ov.addEventListener('click', () => closeRewardOverlay(ov));
-    }
-
-    function playCardSound() {
-      beep(523, 0.12); setTimeout(() => beep(659, 0.12), 90); setTimeout(() => beep(784, 0.2), 180);
-    }
-    function playCardRevealEffect(card, img, { countText = null, subtitle = '', headline = '축하합니다 카드를 획득했어요!', showNav = false } = {}) {
-      confetti(8);
-      playCardSound();
-      const navHtml = showNav ? `
-        <button class="btn btn-primary" id="continueGame" style="margin-top:18px;">🔁 다시 도전하기</button>
-        <div class="btn-row" style="margin-top:8px;">
-          <button class="btn btn-ghost" id="zoomCard" style="font-size:16px;padding:14px;">🔍 크게 보기</button>
-          <button class="btn btn-ghost" id="toLibraryBtn" style="font-size:16px;padding:14px;">📚 라이브러리</button>
-        </div>` : `
-        <div class="btn-row" style="margin-top:18px;">
-          <button class="btn btn-ghost" id="zoomCard" style="font-size:16px;padding:14px;">🔍 크게 보기</button>
-          <button class="btn btn-primary" id="closeCard" style="font-size:16px;padding:14px;">확인</button>
-        </div>`;
-      const ov = el(`
-    <div class="overlay">
-      <div class="modal fade" style="text-align:center;">
-        <div style="font-family:'Jua';font-size:24px;color:var(--speed);margin-bottom:4px;">${headline}</div>
-        ${subtitle ? `<div style="font-size:14px;color:var(--ink-soft);margin-bottom:14px;">${subtitle}</div>` : ''}
-        <div class="card-fx-wrap" id="fxWrap">
-          <div class="card-burst-ring"></div>
-          ${img ? `<img class="card-jelly" src="${img}" style="width:190px;max-width:70%;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.2);background:#fff;">`
-          : `<div class="card-jelly" style="font-size:70px;">🎴</div>`}
-        </div>
-        <div style="font-family:'Jua';font-size:20px;margin-top:12px;">${card.name || '이름 없음'}</div>
-        ${countText ? `<div style="font-size:14px;color:var(--ink-soft);margin-top:2px;">${countText}</div>` : ''}
-        ${navHtml}
-      </div>
-    </div>`);
-      document.body.appendChild(ov);
-      fx('reveal', ov.querySelector('#fxWrap'));
-      const zoomBtn = ov.querySelector('#zoomCard');
-      if (zoomBtn) zoomBtn.addEventListener('click', () => { smoothRemove(ov, () => showCardZoomModal(card, img, countText), 190); });
-      const closeBtn = ov.querySelector('#closeCard');
-      if (closeBtn) closeBtn.addEventListener('click', () => smoothRemove(ov));
-      const libBtn = ov.querySelector('#toLibraryBtn');
-      if (libBtn) libBtn.addEventListener('click', () => smoothRemove(ov, () => renderMyCards()));
-      const contBtn = ov.querySelector('#continueGame');
-      if (contBtn) contBtn.addEventListener('click', () => smoothRemove(ov, () => startSession()));
-    }
-    function showLockedCardMsg() {
-      const ov = el(`
-    <div class="overlay">
-      <div class="modal fade" style="text-align:center;">
-        <div style="font-size:48px;">🔒</div>
-        <div style="font-family:'Jua';font-size:20px;margin:10px 0 6px;">아직 만나지 못한 카드예요</div>
-        <div style="font-size:15px;color:var(--ink-soft);line-height:1.6;">게임을 90점 이상으로 클리어하면<br>새로운 카드를 만날 수 있어요!</div>
-        <button class="btn btn-ghost" id="closeLock" style="margin-top:16px;">확인</button>
-      </div>
-    </div>`);
-      document.body.appendChild(ov);
-      ov.querySelector('#closeLock').addEventListener('click', () => smoothRemove(ov));
-    }
-    function showCardZoomModal(card, img, countText = null) {
-      const ov = el(`
-    <div class="overlay" style="padding:16px;cursor:pointer;">
-      <div class="card-zoom-modal" style="text-align:center;width:100%;">
-        ${img ? `<img src="${img}" style="width:80vw;height:auto;max-height:72vh;object-fit:contain;border-radius:22px;box-shadow:0 16px 44px rgba(0,0,0,.35);background:#fff;">`
-          : `<div style="font-size:110px;">🎴</div>`}
-        <div style="font-family:'Jua';font-size:22px;color:#fff;margin-top:16px;text-shadow:0 2px 10px rgba(0,0,0,.45);">${card.name || '이름 없음'}</div>
-        ${countText ? `<div style="font-size:14px;color:rgba(255,255,255,.85);margin-top:2px;text-shadow:0 2px 8px rgba(0,0,0,.4);">${countText}</div>` : ''}
-      </div>
-    </div>`);
-      document.body.appendChild(ov);
-      ov.addEventListener('click', () => smoothRemove(ov));
-    }
 
     // ==========================================================
     // FINAL RESULT
@@ -6154,13 +5492,14 @@
       const { domainScores } = session;
       const avg = d => domainScores[d].length ? Math.round(domainScores[d].reduce((a, b) => a + b, 0) / domainScores[d].length) : 0;
       const domains = {
-        speed: { label: '⚡ 처리속도', score: avg('speed') },
-        math: { label: '🔢 계산력', score: avg('math') },
-        memory: { label: '🃏 기억력', score: avg('memory') },
-        typing: { label: '✍️ 집중력', score: avg('typing') },
+        speed: { label: '처리속도', icon: 'bolt', tint: '#E8633F', score: avg('speed') },
+        math: { label: '계산력', icon: 'calc', tint: '#8A5BA2', score: avg('math') },
+        memory: { label: '기억력', icon: 'pairs', tint: '#1E8E7B', score: avg('memory') },
+        typing: { label: '집중력', icon: 'pencil', tint: '#C2477A', score: avg('typing') },
       };
       const domainVals = Object.values(domains).map(d => d.score);
       const totalScore = Math.round(domainVals.reduce((a, b) => a + b, 0) / domainVals.length);
+      const isNewBest = totalScore > (currentMember.bestTotal || 0) && (currentMember.bestTotal || 0) > 0;
       if (totalScore > (currentMember.bestTotal || 0)) { currentMember.bestTotal = totalScore; }
       currentMember.scoreLog = pushCapped(currentMember.scoreLog, {
         ts: new Date().toISOString(), total: totalScore,
@@ -6181,96 +5520,103 @@
       const PASS_SCORE = PASS_SCORE_BY_BIRTHDATE[currentMember.birthdate] ?? DEFAULT_PASS_SCORE;
       const passed = totalScore >= PASS_SCORE;
       const stars = totalScore >= 80 ? 3 : totalScore >= 60 ? 2 : 1;
-      const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-      if (stars === 3) confetti(8); else if (stars === 2) confetti(4);
-      const barHtml = Object.values(domains).map(d => `
-    <div class="domain-row">
-      <div class="dlabel"><span>${d.label}</span><span style="color:${scoreColor(d.score)}">${d.score}점</span></div>
-      <div class="dtrack"><div class="dfill" style="width:${d.score}%;background:${scoreColor(d.score)};"></div></div>
+      const barHtml = Object.values(domains).map((d, i) => `
+    <div class="fr-row">
+      <span class="fr-ic" style="--tint:${d.tint}">${ICON(d.icon, 24)}</span>
+      <div class="fr-line"><div class="fr-label"><span>${d.label}</span><b style="color:${scoreColor(d.score)}">${d.score}점</b></div>
+        <div class="dtrack"><div class="dfill fr-grow" style="--d:${1.7 + i * 0.16}s;width:${d.score}%;background:${scoreColor(d.score)};"></div></div></div>
     </div>`).join('');
       const diag = getDiagnosis(totalScore, domains);
       clear();
       const v = el(`
-    <div class="fade">
-      ${levelMsg}
-      <div class="panel" style="margin-bottom:14px;">
-        <div style="font-family:'Jua';font-size:24px;margin-bottom:4px;">오늘 게임 ${session.stages.length}개를 모두 끝냈어요! 🏁</div>
-        <div class="stars fx-text">${starStr}</div>
-        <div class="fx-text" style="font-family:'Jua';font-size:58px;color:${scoreColor(totalScore)};line-height:1.1;">${totalScore}점</div>
-        <div style="font-size:15px;color:var(--ink-soft);margin-top:6px;">최고 기록: ${currentMember.bestTotal}점</div>
-        ${!passed ? `<div style="font-size:15px;color:var(--warn);margin-top:10px;font-family:'Jua';">${PASS_SCORE}점을 넘어야 완료돼요! 다시 도전해봐요 💪</div>` : ''}
+    <div class="fade fr">
+      <div class="panel fr-top">
+        <div class="fr-title">오늘 게임 ${session.stages.length}개를<br>모두 끝냈어요!</div>
+        <div class="fr-stars" role="img" aria-label="별 3개 가운데 ${stars}개">${[0, 1, 2].map(i => `<span>${REWARD_ART.star(false, 78)}${i < stars ? `<i style="--d:${RESULT_STAR_AT[i]}s">${REWARD_ART.star(true, 78)}</i>` : ''}</span>`).join('')}</div>
+        <div class="fr-score" style="color:${scoreColor(totalScore)}"><span id="frNum">${totalScore}</span>점</div>
+        <div class="fr-best ${isNewBest ? 'new' : ''}">${ICON('trophy', 22)}<span>${isNewBest ? '새 최고 기록이에요!' : `최고 기록 ${currentMember.bestTotal}점`}</span></div>
+        ${!passed ? `<div class="fr-more">${PASS_SCORE}점을 넘으면 선물 상자가 나와요.<br>한 번 더 해 보실까요?</div>` : ''}
       </div>
+      ${levelMsg}
       <div class="panel" style="text-align:left;margin-bottom:14px;">
-        <div style="font-family:'Jua';font-size:20px;margin-bottom:14px;">📊 영역별 점수</div>
+        <div class="fr-h">${ICON('chart', 26)}<span>영역별 점수</span></div>
         ${barHtml}
       </div>
       <div class="panel" style="text-align:left;margin-bottom:14px;">
-        <div style="font-family:'Jua';font-size:20px;margin-bottom:10px;">💬 오늘의 진단</div>
-        <div style="font-size:17px;line-height:1.8;color:var(--ink);">${diag}</div>
+        <div class="fr-h">${ICON('chat', 26)}<span>오늘의 한마디</span></div>
+        <div class="fr-say">${diag}</div>
       </div>
-      <button class="btn btn-primary" id="retry" style="font-size:23px;padding:19px;">다시 도전하기</button>
-      ${passed ? `<div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" id="home">홈으로</button></div>` : ''}
+      <div class="fr-after">
+        <button class="btn btn-primary" id="retry" style="font-size:23px;padding:19px;">다시 도전하기</button>
+        ${passed ? `<div class="btn-row" style="margin-top:10px;"><button class="btn btn-ghost" id="home">홈으로</button></div>` : ''}
+      </div>
     </div>`);
       app.appendChild(v);
-      if (window.GLASS) GLASS.injectResultButton(v);
-      let chestTimer = null;
-      const onRetry = () => {
-        if (chestTimer) clearTimeout(chestTimer);
-        startSession();
-      };
-      const onHome = () => {
-        if (chestTimer) clearTimeout(chestTimer);
-        if (isGlassReadyToBreak()) {
-          GLASS.track('glass_auto_after_reward');
-          NEWS.openFeed('right');
-          return;
-        }
-        renderHome();
-      };
-      v.querySelector('#retry').addEventListener('click', onRetry);
+      window.scrollTo(0, 0);
+      countUpResult(v, totalScore, stars);
+      let leaveTimer = null;
+      const go = fn => () => { clearTimeout(leaveTimer); fn(); };
+      v.querySelector('#retry').addEventListener('click', go(startSession));
       if (passed) {
-        v.querySelector('#home').addEventListener('click', onHome);
-        // 통과 기준 점수 이상일 때만 3~4일 1회 아바타 의상 선물 확인 후 3개 상자 선택 보너스 모달 팝업
-        chestTimer = setTimeout(() => {
-          if (!v.isConnected) return;
-          const wardrobeDrop = window.WARDROBE ? WARDROBE.tryAwardClearDrop() : null;
-          if (wardrobeDrop && window.WARDROBE) {
-            WARDROBE.showRewardCelebration(wardrobeDrop.item, {
-              nextIntervalDays: wardrobeDrop.nextIntervalDays,
-              onDone: () => showChestRewardModal(),
-            });
-          } else {
-            showChestRewardModal();
-          }
-        }, 650);
-      } else if (isGlassReadyToBreak()) {
-        chestTimer = setTimeout(() => {
-          if (isGlassReadyToBreak()) {
-            GLASS.track('glass_auto_after_reward');
-            NEWS.openFeed('right');
-          }
-        }, 2200);
+        v.querySelector('#home').addEventListener('click', go(() => (isGlassReadyToBreak() ? REWARD.goGlass() : renderHome())));
+        REWARD.warmUp();
+        offerGift(v);
+      } else {
+        if (window.GLASS) GLASS.injectResultButton(v);
+        if (isGlassReadyToBreak()) leaveTimer = setTimeout(() => { if (v.isConnected) REWARD.goGlass(); }, RESULT_READ_SEC * 1000);
       }
+    }
+
+    // 결과 화면에서 별이 켜지는 때(초)와, 점수를 보고 계실 시간(초)
+    const RESULT_STAR_AT = [0.45, 0.85, 1.25], RESULT_READ_SEC = 9;
+    /** 점수가 0점부터 올라가고, 별이 하나씩 켜진다 */
+    function countUpResult(v, total, stars) {
+      const num = v.querySelector('#frNum'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, alive = fn => () => { if (v.isConnected) fn(); };
+      if (!calm) {
+        num.textContent = '0';
+        const from = performance.now() + 350, dur = 1250;
+        const tick = now => { if (!v.isConnected) return; const k = Math.min(1, Math.max(0, (now - from) / dur)); num.textContent = Math.round(total * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick); setTimeout(() => { num.textContent = total; }, 350 + dur + 400);   // 화면이 쉬고 있어도 마지막에는 꼭 맞는 점수가 보이게
+      }
+      const spots = [...v.querySelectorAll('.fr-stars i')];
+      spots.forEach((s, i) => setTimeout(alive(() => { beep([660, 830, 1050][i], 0.22); const r = s.getBoundingClientRect(); fx('tap', { x: r.left + r.width / 2, y: r.top + r.height / 2 }, { color: '#FFC93C' }); }), (RESULT_STAR_AT[i] + 0.16) * 1000));
+      if (stars > 1) setTimeout(alive(() => confetti(stars === 3 ? 8 : 4)), 1750);
+    }
+    /** 통과했을 때만: 화면 아래에 선물 상자 단추를 띄우고, 점수를 충분히 보신 뒤 저절로 넘어간다. 화면을 만지시면 더 기다린다 */
+    function offerGift(v) {
+      let timer = null, opened = false;
+      const bar = el(`<div class="fr-gift"><button type="button" class="rw-go gold" style="--sec:${RESULT_READ_SEC}s"><i class="rw-fill"></i>${ICON('gift', 42)}<span>선물 상자 열러 가기<small>가만히 계셔도 곧 열려요</small></span></button></div>`);
+      const stop = () => { clearTimeout(timer); ['pointerdown', 'wheel', 'scroll'].forEach(ev => window.removeEventListener(ev, wait)); };
+      const open = () => {
+        if (opened) return; opened = true; stop(); if (!v.isConnected) return;
+        v.classList.remove('gift-waiting'); bar.remove();
+        const drop = window.WARDROBE ? WARDROBE.tryAwardClearDrop() : null;                       // 며칠에 한 번 나오는 옷 선물이 있으면 먼저 드린다
+        if (drop) WARDROBE.showRewardCelebration(drop.item, { nextIntervalDays: drop.nextIntervalDays, onDone: () => REWARD.openChests() });
+        else REWARD.openChests();
+      };
+      const wait = () => { clearTimeout(timer); if (!v.isConnected) { stop(); return; } const f = bar.querySelector('.rw-fill'); if (f) { const c = f.cloneNode(); f.replaceWith(c); } timer = setTimeout(open, RESULT_READ_SEC * 1000); };
+      v.classList.add('gift-waiting'); app.appendChild(bar); bar.querySelector('button').addEventListener('click', open);
+      ['pointerdown', 'wheel', 'scroll'].forEach(ev => window.addEventListener(ev, wait, { passive: true })); wait();
     }
     function getDiagnosis(total, domains) {
       const entries = Object.entries(domains).sort((a, b) => a[1].score - b[1].score);
       const weakest = entries[0], strongest = entries[entries.length - 1];
-      const names = { speed: '처리속도', math: '계산력', memory: '기억력', typing: '집중력' };
+      const best = { speed: '<b>처리속도</b>가', math: '<b>계산력</b>이', memory: '<b>기억력</b>이', typing: '<b>집중력</b>이' };
       const advice = {
-        speed: '순간 판단력과 처리속도를 높이는 훈련을 꾸준히 해보세요.',
-        math: '매일 간단한 계산 연습을 하시면 계산력이 빠르게 향상됩니다.',
-        memory: '그림이나 단어를 외우는 기억력 훈련을 더 해보시면 좋겠어요.',
-        typing: '문장을 천천히 또박또박 따라 써보는 연습이 집중력에 도움이 됩니다.',
+        speed: '빨리 찾는 게임은 서두르지 않고 하나씩 보시면 점점 쉬워져요.',
+        math: '계산은 매일 조금씩 하시면 금방 손에 익어요.',
+        memory: '그림을 외우실 때 이야기를 붙여 보시면 훨씬 잘 떠올라요.',
+        typing: '글은 천천히 또박또박 따라 쓰시는 것이 가장 좋아요.',
       };
       let lines = [];
-      if (total >= 85) lines.push('모든 인지 영역이 매우 우수한 수준이에요!');
-      else if (total >= 70) lines.push('전반적으로 양호한 수준이에요.');
-      else if (total >= 55) lines.push('기본적인 인지 기능은 잘 유지되고 있어요.');
-      else lines.push('오늘은 조금 어려우셨나요? 천천히 꾸준히 하면 반드시 좋아져요.');
-      if (strongest[1].score >= 80) lines.push(`특히 ${names[strongest[0]]} 능력이 뛰어나세요!`);
+      if (total >= 85) lines.push('오늘은 모든 게임을 아주 잘하셨어요!');
+      else if (total >= 70) lines.push('오늘도 고르게 잘하셨어요.');
+      else if (total >= 55) lines.push('오늘도 끝까지 잘 해내셨어요.');
+      else lines.push('오늘은 조금 어려우셨지요? 천천히 꾸준히 하시면 꼭 좋아져요.');
+      if (strongest[1].score >= 80) lines.push(`특히 ${best[strongest[0]]} 아주 좋으셨어요!`);
       if (weakest[1].score < 65) lines.push(advice[weakest[0]]);
-      lines.push('매일 조금씩 꾸준히 하는 것이 두뇌 건강의 가장 좋은 방법이에요 😊');
-      return lines.join('<br>');
+      lines.push('매일 조금씩 꾸준히 하시는 것이 가장 좋은 방법이에요.');
+      return lines.map(t => `<p>${t}</p>`).join('');
     }
 
     // ==========================================================
@@ -6609,7 +5955,7 @@
       session = null; clear();
       if (window.PET && PET.setPlayingState) PET.setPlayingState(false);
       cardIndex = await loadCardIndex();
-      const owned = Object.keys(currentMember.cards || {}).length;
+      const owned = CARDS.kinds(currentMember);
       const hour = new Date().getHours();
       const greet = isNew ? '환영합니다! 첫 방문이시네요' : (hour < 11 ? '좋은 아침이에요' : hour < 17 ? '좋은 오후예요' : '편안한 저녁이에요');
       const compactStatsHtml = `
@@ -6741,7 +6087,7 @@
           runAfterVerse();
         } else {
           const checkClosed = setInterval(() => {
-            if (!document.querySelector('.overlay, .wr-inv-ov, .wr-celeb-ov')) {
+            if (!document.querySelector('.overlay, .wr-inv-ov, .wr-celeb-ov, .rw')) {
               clearInterval(checkClosed);
               if (document.querySelector('#startBtn')) runAfterVerse();
             }
@@ -6815,40 +6161,35 @@
       setGameBackground(null);
       clear();
       cardIndex = await loadCardIndex();
-      const owned = currentMember.cards || {};
-      const imgMap = {};
+      const owned = CARDS.owned(currentMember), mine = cardIndex.filter(c => owned[c.id]).length;
+      await REWARD_ART.load();
+      const backSrc = REWARD_ART.cardBack().toDataURL('image/webp', 0.86);
       clear();
       const v = el(`
     <div class="fade">
-      <div class="topbar"><div class="brand">📚 라이브러리</div><button class="iconbtn" id="back">‹</button></div>
-      <div class="panel" style="margin-bottom:14px;">
-        <div style="font-family:'Jua';font-size:22px;">${cardIndex.length}종 중 ${Object.keys(owned).length}종 모았어요</div>
-        <div style="font-size:14px;color:var(--ink-soft);margin-top:4px;">카드를 눌러보세요</div>
+      <div class="topbar"><div class="brand">📚 라이브러리</div><button class="iconbtn" id="back" aria-label="홈으로">‹</button></div>
+      <div class="panel lib-head">
+        <div class="lib-count">카드 ${cardIndex.length}장 가운데<br><b>${mine}장</b>을 모으셨어요</div>
+        <div class="lib-bar"><i style="width:${cardIndex.length ? Math.round(mine / cardIndex.length * 100) : 0}%"></i></div>
+        <div class="lib-tip">${mine ? '카드를 누르면 크게 볼 수 있어요' : '오늘 게임을 모두 끝내면<br>선물 상자에서 카드가 나와요'}</div>
       </div>
-      <div class="mycard-grid" id="grid">${cardIndex.length ? '' : '<div style="grid-column:1/-1;color:var(--ink-soft);padding:20px 0;">아직 등록된 카드가 없어요</div>'}</div>
+      <div class="lib-grid" id="grid">${cardIndex.length ? '' : '<div class="lib-none">아직 등록된 카드가 없어요</div>'}</div>
     </div>`);
       app.appendChild(v);
       v.querySelector('#back').addEventListener('click', () => renderHome());
       const grid = v.querySelector('#grid');
-      cardIndex.forEach(c => {
+      // 모은 카드를 앞에, 아직 만나지 못한 카드는 뒷면으로 뒤에 놓는다
+      [...cardIndex.filter(c => owned[c.id]), ...cardIndex.filter(c => !owned[c.id])].forEach(c => {
         const cnt = owned[c.id] || 0;
-        const item = el(`<div class="mycard-item ${cnt ? '' : 'empty'}" style="cursor:pointer;">
-      <div class="ph">${cnt ? '❓' : '🔒'}</div>
-      <div class="nm">${cnt ? c.name : '???'}</div>
-      ${cnt ? `<div class="cnt">×${cnt}</div>` : ''}
-    </div>`);
+        const item = el(`<button type="button" class="lib-card ${cnt ? '' : 'locked'}" aria-label="${cnt ? `${c.name}, ${cnt}장` : '아직 만나지 못한 카드'}">
+      <span class="lib-pic"><img alt="" src="${backSrc}">${cnt ? '' : `<span class="lib-lock">${ICON('lock', 34)}</span>`}${cnt > 1 ? `<span class="lib-num">${cnt}장</span>` : ''}</span>
+      <span class="lib-name">${cnt ? c.name : '아직이에요'}</span>
+    </button>`);
         grid.appendChild(item);
-        if (cnt) {
-          getCardImage(c.id).then(img => {
-            imgMap[c.id] = img;
-            if (img) { const ph = item.querySelector('.ph'); if (ph) ph.outerHTML = `<img src="${img}">`; }
-          });
-        }
+        if (cnt) cardThumb(c).then(img => { if (img) { const im = item.querySelector('img'); im.loading = 'lazy'; im.src = img; } });
         item.addEventListener('click', async () => {
           if (!cnt) return showLockedCardMsg();
-          let img = imgMap[c.id];
-          if (img === undefined) img = await getCardImage(c.id);
-          playCardRevealEffect(c, img, { countText: `보유 ${cnt}장` });
+          playCardRevealEffect(c, await getCardImage(c.id), { countText: `${cnt}장 가지고 계세요` });
         });
       });
     }
@@ -6876,7 +6217,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <div>
             <div style="font-family:'Jua';font-size:19px;">${fmtBirthdate(currentMember.birthdate)}</div>
-            <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">카드 ${Object.keys(currentMember.cards || {}).length}종 보유 · 최고 ${currentMember.bestTotal || 0}점</div>
+            <div style="font-size:12px;color:var(--ink-soft);margin-top:2px;">카드 ${CARDS.kinds(currentMember)}종 보유 · 최고 ${currentMember.bestTotal || 0}점</div>
           </div>
           <button class="btn btn-primary btn-small" id="giftCurrentBtn" style="width:auto;margin:0;padding:13px 20px;font-size:16px;">🎁 카드 주기</button>
         </div>
@@ -6884,9 +6225,9 @@
 
       <div class="admin-panel">
         <div class="section-title">🧪 선물상자 보상 화면 테스트</div>
-        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:10px;line-height:1.5;">실제 확률(꽝 80% · 말씀카드 15% · 머털도사 카드 5%)과 상관없이 각 결과 화면을 바로 눌러서 미리 볼 수 있어요.</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-bottom:10px;line-height:1.5;">실제 확률(응원 편지 80% · 말씀카드 15% · 머털도사 카드 5%)과 상관없이, 상자를 고르면 누른 선물이 나와요.</div>
         <div class="btn-row">
-          <button class="btn btn-ghost btn-small" id="testEmptyBtn" style="margin-top:0;font-size:14px;padding:12px 8px;">💨 꽝<br><span style="font-size:11px;color:var(--ink-soft);">80%</span></button>
+          <button class="btn btn-ghost btn-small" id="testEmptyBtn" style="margin-top:0;font-size:14px;padding:12px 8px;">💌 응원 편지<br><span style="font-size:11px;color:var(--ink-soft);">80%</span></button>
           <button class="btn btn-ghost btn-small" id="testVerseBtn" style="margin-top:0;font-size:14px;padding:12px 8px;">📖 말씀카드<br><span style="font-size:11px;color:var(--ink-soft);">15%</span></button>
           <button class="btn btn-ghost btn-small" id="testMeoteolBtn" style="margin-top:0;font-size:14px;padding:12px 8px;">🎴 머털도사<br><span style="font-size:11px;color:var(--ink-soft);">5%</span></button>
         </div>
@@ -6988,7 +6329,7 @@
               : `<button class="del" data-id="${c.id}">×</button>`}
       </div>`);
           cardGrid.appendChild(item);
-          getCardImage(c.id).then(img => { if (img) { const im = document.createElement('img'); im.src = img; item.insertBefore(im, item.firstChild); } });
+          cardThumb(c).then(img => { if (img) { const im = document.createElement('img'); im.loading = 'lazy'; im.src = img; item.insertBefore(im, item.firstChild); } });
         });
         cardGrid.querySelectorAll('.del').forEach(b => {
           b.addEventListener('click', async () => {
@@ -7057,7 +6398,7 @@
       } else {
         members.forEach(m => {
           const fmt = fmtBirthdate(m.birthdate);
-          const cardCount = Object.keys(m.cards || {}).length;
+          const cardCount = CARDS.kinds(m);
           const totalCards = Object.values(m.cards || {}).reduce((a, b) => a + b, 0);
           const last = fmtDateTime(m.lastLogin);
           const row = el(`<div class="member-row">
@@ -7164,8 +6505,8 @@
       document.body.appendChild(ov);
       ov.querySelector('#closeGrant').addEventListener('click', () => smoothRemove(ov));
       idx.forEach(c => {
-        getCardImage(c.id).then(img => {
-          if (img) { const t = ov.querySelector(`.gc-thumb[data-id="${c.id}"]`); if (t) t.innerHTML = `<img src="${img}" style="width:100%;height:100%;object-fit:cover;">`; }
+        cardThumb(c).then(img => {
+          if (img) { const t = ov.querySelector(`.gc-thumb[data-id="${c.id}"]`); if (t) t.innerHTML = `<img src="${img}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">`; }
         });
       });
       ov.querySelectorAll('.choice-card').forEach(btn => {
@@ -7201,7 +6542,7 @@
       setGameBackground(null);
       clear();
       const fmt = fmtBirthdate(member.birthdate);
-      const cardCount = Object.keys(member.cards || {}).length;
+      const cardCount = CARDS.kinds(member);
       const loginLog = (member.loginLog || []).slice().reverse();
       const completedLog = (member.completedLog || []).slice().reverse();
       const scoreLog = (member.scoreLog || []).slice().reverse();
@@ -7272,7 +6613,6 @@
       setGameBackground(null);
       clear();
       cardIndex = await loadCardIndex();
-      const imgMap = {};
       const v = el(`
     <div class="fade">
       <div class="topbar"><div class="brand">📚 카드 라이브러리</div><button class="iconbtn" id="back">‹</button></div>
@@ -7292,9 +6632,8 @@
       <div class="nm">${c.name}</div>
     </div>`);
         grid.appendChild(item);
-        getCardImage(c.id).then(img => {
-          imgMap[c.id] = img;
-          if (img) { const ph = item.querySelector('.ph'); if (ph) ph.outerHTML = `<img src="${img}">`; }
+        cardThumb(c).then(img => {
+          if (img) { const ph = item.querySelector('.ph'); if (ph) ph.outerHTML = `<img src="${img}" loading="lazy">`; }
         });
         item.querySelector('.gift-link-btn').addEventListener('click', async (e) => {
           e.stopPropagation();
@@ -7302,15 +6641,10 @@
           showToast(ok ? '🔗 선물 링크가 복사됐어요! 카카오톡 등으로 보내주세요' : '복사에 실패했어요');
         });
         item.addEventListener('click', async () => {
-          let img = imgMap[c.id];
-          if (img === undefined) img = await getCardImage(c.id);
-          playCardRevealEffect(c, img, {});
+          playCardRevealEffect(c, await getCardImage(c.id), {});
         });
       });
     }
-
-
-
 
     function setRandomBackground() {
       const bgNum = Math.floor(Math.random() * 6) + 1;
@@ -7320,20 +6654,25 @@
       document.body.style.background = '';
     }
 
-
-
     // ---------- INIT ----------
     (function init() { renderLoginScreen(); })();
   </script>
   <script src="fx_sprites.js?v=1"></script>
   <script src="fx.js?v=1"></script>
+  <script src="cards.js?v=1"></script>
+  <script src="reward_art.js?v=1"></script>
+  <script src="reward_letters.js?v=1"></script>
+  <script src="reward3d_models.js?v=1"></script>
+  <script src="reward3d.js?v=1"></script>
+  <script src="reward2d.js?v=1"></script>
+  <script src="reward.js?v=1"></script>
   <script src="benchmark.js?v=9"></script>
   <script src="coop.js?v=5"></script>
   <script src="recall.js?v=2"></script>
   <script src="radio.js?v=5"></script>
-  <script src="glass.js?v=12"></script>
+  <script src="glass.js?v=13"></script>
   <script src="weather.js?v=7"></script>
-  <script src="wardrobe.js?v=5"></script>
+  <script src="wardrobe.js?v=6"></script>
   <script src="pet3d_props.js?v=1"></script>
   <script src="pet3d_people.js?v=1"></script>
   <script src="pet3d.js?v=1"></script>

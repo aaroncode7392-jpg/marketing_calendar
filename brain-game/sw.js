@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v28';
+const CACHE_VERSION = 'v29';
 const SHELL_CACHE = `brain-game-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `brain-game-data-${CACHE_VERSION}`;
 const ASSET_CACHE = `brain-game-assets-${CACHE_VERSION}`;
@@ -11,8 +11,17 @@ const CORE_PRECACHE = [
   './manifest.webmanifest',
   './pwa.js',
   './theme.css',
+  './reward.css',
+  './icons.js',
   './fx_sprites.js',
   './fx.js',
+  './cards.js',
+  './reward_art.js',
+  './reward_letters.js',
+  './reward3d_models.js',
+  './reward3d.js',
+  './reward2d.js',
+  './reward.js',
   './benchmark.js',
   './coop.js',
   './recall.js',
