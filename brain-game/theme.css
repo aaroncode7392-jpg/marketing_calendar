@@ -210,3 +210,36 @@ div.stage-bar.train-bar { background: linear-gradient(135deg, #BC5A0E, #994305);
     transition-duration: .01ms !important;
   }
 }
+
+/* ---- 몬스터 체력 막대: 크고 또렷하게, 숫자가 막대 색에 묻히지 않게 ---- */
+.boss-hp-wrap {
+  width: 124px;
+  height: 24px;
+  margin: 0 20px 0 0;
+  border: 2.5px solid #FFF;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2B1A1A, #4A2B2B);
+  box-shadow: 0 0 0 1.5px rgba(74, 32, 24, .35), 0 5px 12px rgba(74, 32, 24, .28);
+}
+
+.boss-hp-bar {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .08) 45%, rgba(0, 0, 0, .16) 100%), linear-gradient(90deg, #F0443A, #FB7A3C);
+  transition: width .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+.boss-hp-text {
+  font-size: 15px;
+  letter-spacing: .3px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85), 0 0 3px rgba(0, 0, 0, .6);
+}
+
+/* 몬스터의 귀·뿔이 위쪽 글자를 가리지 않게: 글자를 항상 앞에 두고, 귀가 긴 박쥐는 조금 내려 세운다 */
+.scoreline {
+  position: relative;
+  z-index: 2;
+}
+
+.typing-boss-wrap:has(> .typing-boss.bat.m3d) {
+  margin-top: 16px !important;
+}
