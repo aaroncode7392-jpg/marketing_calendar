@@ -181,31 +181,16 @@
       .cl-item.trash{background:#E9EEF2;border:2px solid #AAB4BD;font-size:13px;}
       .cl-item.plant{background:#E8F5E4;border:2px solid #9CC79A;font-size:13px;}
       .cl-item.done{filter:brightness(1.12) saturate(1.1);}
-      .cl-item.done::before{content:'✨';position:absolute;right:-6px;top:-10px;font-size:20px;animation:pop .35s ease;}
+      .cl-item.done::before{content:'';position:absolute;right:-9px;top:-12px;width:24px;height:24px;animation:pop .35s ease;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q1.6-1.6 11 0 1.6 1.6 0 11-1.6 1.6-11 0-1.6-1.6 0-11Z' fill='%23FFC83A' stroke='%23C98A12' stroke-width='.8'/%3E%3Cpath d='M0-6Q1-1 6 0 1 1 0 6-1 1-6 0-1-1 0-6Z' fill='%23FFFDF2'/%3E%3C/svg%3E") center/contain no-repeat;}
       .cl-item .ck{position:absolute;left:-6px;top:-8px;width:22px;height:22px;border-radius:50%;background:#2FA28E;color:#fff;font-size:13px;line-height:22px;text-align:center;}
       .cl-item.hint{animation:clHint 1s ease-in-out infinite;z-index:2;}
       @keyframes clHint{0%,100%{box-shadow:0 0 0 0 rgba(255,193,7,.0);}50%{box-shadow:0 0 0 8px rgba(255,193,7,.75);}}
       .cl-item.wrong{animation:shake .35s ease;}
-      .cl-sparkle{position:absolute;pointer-events:none;font-size:22px;animation:clSpark .8s ease-out forwards;z-index:5;}
-      @keyframes clSpark{from{opacity:1;transform:translate(0,0) scale(.6);}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3);}}
     `;
     document.head.appendChild(st);
   }
 
-  function sparkleAt(room, item) {
-    const r = item.getBoundingClientRect(), rr = room.getBoundingClientRect();
-    for (let i = 0; i < 6; i++) {
-      const s = document.createElement('span');
-      s.className = 'cl-sparkle';
-      s.textContent = pickOne(['✨', '🫧', '⭐', '💫']);
-      s.style.left = `${r.left - rr.left + r.width / 2 - 10}px`;
-      s.style.top = `${r.top - rr.top + r.height / 2 - 10}px`;
-      s.style.setProperty('--dx', `${Math.round(Math.cos(i) * 40)}px`);
-      s.style.setProperty('--dy', `${Math.round(Math.sin(i) * 40) - 20}px`);
-      room.appendChild(s);
-      setTimeout(() => s.remove(), 850);
-    }
-  }
+  const sparkle = item => { if (window.FX) FX.play('clean', item); };        // 비눗방울과 윤기 (그림은 fx.js)
 
   const PRAISE = ['아이고, 깨끗하네요! 정말 잘했어요 👏', '역시! 순서를 딱딱 지켰네요 😊', '최고예요! 반장 해도 되겠어요 🏅', '말을 아주 잘 알아들었어요. 고마워요 🙏', '교실이 반짝반짝해졌네요! ✨'];
 
@@ -305,7 +290,7 @@
         if (id === want) {
           b.classList.remove('hint'); b.classList.add('done');
           b.insertAdjacentHTML('beforeend', `<span class="ck">${step + 1}</span>`);
-          sparkleAt(room, b);
+          sparkle(b);
           if (typeof beep === 'function') beep(660 + step * 80, 0.12);
           dots[step].classList.add('on');
           step++; guideWrong = 0; hintEl.textContent = ''; hintEl.classList.remove('strong');

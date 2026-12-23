@@ -18,7 +18,6 @@
 
   const NAME = { up: '앞', down: '뒤', left: '왼쪽', right: '오른쪽' };
   const GO = { up: '앞으로', down: '뒤로', left: '왼쪽으로', right: '오른쪽으로' };
-  const ARROW = { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' };
   const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
   const DIRS = ['up', 'down', 'left', 'right'];
   const SIDE_NAME = { left: '왼쪽', right: '오른쪽', up: '정면(앞쪽)' };
@@ -246,9 +245,11 @@
       .dr-edge.l{left:0;background:linear-gradient(90deg,rgba(37,99,235,.42),rgba(37,99,235,0));}
       .dr-edge.r{right:0;justify-content:flex-end;background:linear-gradient(270deg,rgba(234,88,12,.42),rgba(234,88,12,0));}
       .dr-edge.off{opacity:.0;}
-      .dr-foot{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:22px;opacity:0;pointer-events:none;}
+      .dr-foot{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);opacity:0;pointer-events:none;}
+      .dr-foot svg{display:block;width:26px;height:31px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(15,23,42,.6));}
       .dr-mode{position:absolute;left:8px;top:8px;z-index:2;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,.55);color:#fff;font-size:12px;font-weight:700;pointer-events:none;}
-      .dr-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;pointer-events:none;opacity:0;}
+      .dr-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;}
+      .dr-ov svg{width:112px;height:112px;overflow:visible;fill:#2563EB;stroke:#fff;stroke-width:3.4;stroke-linejoin:round;paint-order:stroke;}
       .dr-ov.show{animation:drPop 1s cubic-bezier(.22,1,.36,1) both;filter:drop-shadow(0 8px 14px rgba(15,23,42,.35));}
       @keyframes drPop{0%{opacity:0;transform:scale(.4) rotate(-12deg);}28%{opacity:1;transform:scale(1.16) rotate(4deg);}42%{transform:scale(1) rotate(0);}72%{opacity:1;transform:scale(1);}100%{opacity:0;transform:translateY(-26px) scale(.94);}}
       .dr-fly{position:fixed;z-index:60;width:52px;height:52px;margin:-26px 0 0 -26px;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 4px 8px rgba(180,83,9,.45));}
@@ -341,7 +342,7 @@
           <div class="dr-view" id="drView">
             <canvas class="dr-cv" id="drCv" width="360" height="440"></canvas>
             <div class="dr-edge l${hideEdgeLabels ? ' off' : ''}"></div><div class="dr-edge r${hideEdgeLabels ? ' off' : ''}"></div>
-            <div class="dr-foot" id="drFoot">👣</div>
+            <div class="dr-foot" id="drFoot"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M8.500 20.500c-3.300 0-5.500-3.600-5.500-8.300C3 7.200 5.300 3 8.600 3s5.400 4 5.400 8.600c0 4.900-2.200 8.900-5.500 8.900zM5.300 23.300h6.600c.5 0 .9.500.8 1-.5 2.700-1.900 4.500-4 4.500-2.200 0-3.700-1.800-4.200-4.500-.1-.5.300-1 .8-1zM25.500 29c-3.300 0-5.500-4-5.500-8.900 0-4.600 2.100-8.600 5.400-8.600s5.600 4.200 5.600 9.200c0 4.700-2.200 8.300-5.500 8.300zM22.100 31.800h6.600c.5 0 .9.500.8 1-.5 2.700-2 4.500-4.200 4.500-2.100 0-3.500-1.800-4-4.500-.1-.5.300-1 .8-1z"/></svg></div>
             <div class="dr-ov" id="drOv"></div>
           </div>
           <div id="drBody"></div>
@@ -400,7 +401,7 @@
     // 3단계 앞: 시간 제한 없이 "반대편"만 천천히 익힌다. 여기서 틀린 것은 별이나 점수에 넣지 않는다
     async function practiceOpposite() {
       const result = await DIR_OPP.run({
-        body, padHtml, animate, flash,
+        body, padHtml, animate, praise,
         beep: (hz, sec) => { if (typeof beep === 'function') beep(hz, sec); },
         setPress: fn => { practicePress = fn; },
         setProgress: text => { streakEl.removeAttribute('aria-label'); streakEl.textContent = text; },
@@ -506,7 +507,9 @@
         requestAnimationFrame(stepFrame);
       });
     }
-    function flash(text) { ovEl.textContent = text; ovEl.classList.remove('show'); void ovEl.offsetWidth; ovEl.classList.add('show'); }
+    // 다시 보여 줄 때: 걸어갈 쪽 화살표를 거리 위에 크게 한 번
+    function showArrow(dir) { ovEl.innerHTML = arrowSvg(dir); ovEl.classList.remove('show'); void ovEl.offsetWidth; ovEl.classList.add('show'); }
+    function praise() { if (window.FX) FX.play('good', viewEl, { star: true }); }
 
     async function onPress(dir) {
       if (locked || !q || finished) return;
@@ -575,11 +578,11 @@
     async function rightAnswer() {
       streak++; flyStar(streak - 1);
       if (typeof beep === 'function') beep(880, 0.12);
-      flash('👍');
+      praise();
       if (streak >= STREAK_GOAL) {
         await wait(760);
         await animateArrival();
-        flash('🎉');
+        if (window.FX) FX.party(6);
         return finish(true);
       }
       await wait(950);
@@ -598,7 +601,7 @@
         <button class="btn btn-primary" type="button" id="drNext" style="margin-top:8px;font-size:21px;padding:15px;">알겠어요, 다시 해볼게요 →</button>`;
       body.querySelector('#drReplay').addEventListener('click', async e => {
         const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
-        flash(ARROW[exp]); await animate(exp); b.disabled = false;
+        showArrow(exp); await animate(exp); b.disabled = false;
       });
       body.querySelector('#drNext').addEventListener('click', () => {
         if (asked >= MAX_Q) return finish(false);

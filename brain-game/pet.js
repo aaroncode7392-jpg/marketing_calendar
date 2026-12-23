@@ -106,9 +106,6 @@
       .pet-bubble.is-hidden{opacity:0;transform:translateY(-6px) scale(.96);}
       .pet-canvas-wrap{position:relative;z-index:3;height:280px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;}
       .pet-canvas{width:100%;height:280px;display:block;}
-      .pet-fx-layer{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
-      .pet-float-item{position:absolute;font-size:24px;animation:petFloatUp 1.05s cubic-bezier(.16,1,.3,1) forwards;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.2));}
-      @keyframes petFloatUp{0%{opacity:0;transform:translate(-50%,6px) scale(.55);}22%{opacity:1;transform:translate(-50%,-18px) scale(1.18);}100%{opacity:0;transform:translate(-50%,-68px) scale(.9);}}
       .pet-wardrobe-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-top:1.5px solid rgba(251,191,36,.35);animation:petChipEaseIn .46s cubic-bezier(.22,1,.36,1) .18s both;}
       .pet-wb-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
       .pet-wb-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#FFF;color:#64748B;border:1px solid #E2E8F0;max-width:215px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;animation:petChipEaseIn .38s cubic-bezier(.22,1,.36,1) both;transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .24s ease,border-color .24s ease;}
@@ -501,6 +498,7 @@
   const TREE_ORNAMENT_BY_ID = Object.fromEntries(TREE_ORNAMENTS.map((o) => [o.id, o]));
 
   // 거실 가운데 트리(기준점 290, 320) 위 20개 장식 자리 (상단 → 하단 4단 균등 배치)
+  const TREE_POS = { x: 290, y: 322 };
   const TREE_SLOTS = [
     { dx: 0, dy: -150 },
     { dx: -16, dy: -130 }, { dx: 16, dy: -128 },
@@ -1532,7 +1530,7 @@
     drawIndoorSeasonalCorner(ctx, 36, 336, theme, t);
 
     // 6-2) 거실 가운데: 우리 가족 크리스마스 트리 (x=290, y=322) — 20일 장식 컬렉션 표시!
-    if (theme === 'xmas' && getTreeMode() !== 'none') drawCenterLivingRoomTree(ctx, 290, 322, t, isNight);
+    if (theme === 'xmas' && getTreeMode() !== 'none') drawCenterLivingRoomTree(ctx, TREE_POS.x, TREE_POS.y, t, isNight);
 
     // 7) 오른쪽: 거실 소파 (앉기 위치 x=446, 좌판 y≈327) + 스탠드 조명 — 3D 소파가 있으면 건너뛴다
     if (!lobbyIn3d()) {
@@ -2719,11 +2717,12 @@
 
     // 6) 왕관 주변 반짝이는 황금 스파클
     const spAlpha = 0.55 + 0.45 * Math.sin(t * 5.2);
-    ctx.fillStyle = `rgba(254, 240, 138, ${spAlpha})`;
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('✨', -29, -18 - Math.sin(t * 4) * 2);
-    ctx.fillText('✨', 29, -22 + Math.cos(t * 4) * 2);
+    if (window.FX_ART) {
+      const glint = FX_ART.glint('#FFE27A').pic;
+      ctx.globalAlpha *= spAlpha;
+      ctx.drawImage(glint, -37, -26 - Math.sin(t * 4) * 2, 16, 16);
+      ctx.drawImage(glint, 21, -30 + Math.cos(t * 4) * 2, 16, 16);
+    }
 
     ctx.restore();
   }
@@ -3851,7 +3850,6 @@
       </div>
       <div class="pet-canvas-wrap" id="petCanvasWrap">
         <canvas class="pet-canvas" id="petCanvas" width="580" height="430"></canvas>
-        <div class="pet-fx-layer" id="petFxLayer"></div>
       </div>
       <div class="pet-tree-bar" id="petTreeBar"></div>
       <div class="pet-wardrobe-bar" id="petWardrobeBar"></div>
@@ -3898,7 +3896,6 @@
     const bubbleEl = stageBox.querySelector('#petBubble');
     const syncPillEl = stageBox.querySelector('#petSyncPill');
     const wxPillEl = stageBox.querySelector('#petWxPill');
-    const fxLayer = stageBox.querySelector('#petFxLayer');
     const cv = stageBox.querySelector('#petCanvas');
     const ctx = cv.getContext('2d');
     // 요즘 폰 화면에 맞춰 또렷하게: 좌표는 580×430 그대로 두고 실제 점만 늘린다
@@ -4156,17 +4153,11 @@
       });
     }
 
-    function spawnParticles(emojis) {
-      for (let i = 0; i < emojis.length; i++) {
-        const sp = document.createElement('span');
-        sp.className = 'pet-float-item';
-        sp.textContent = emojis[i];
-        sp.style.left = `${26 + Math.random() * 48}%`;
-        sp.style.top = `${32 + Math.random() * 26}%`;
-        sp.style.animationDelay = `${i * 0.08}s`;
-        fxLayer.appendChild(sp);
-        setTimeout(() => sp.remove(), 1100);
-      }
+    // 580×430 장면 속 한 점에서 효과를 낸다 (그림은 fx.js, 이모지를 뿌리지 않는다)
+    function sceneFx(kind, x, y, opts) {
+      if (!window.FX) return;
+      const r = cv.getBoundingClientRect(), k = r.width / 580, side = 90 * k;
+      FX.play(kind, { left: r.left + x * k - side / 2, top: r.top + y * k - side / 2, width: side, height: side }, opts);
     }
 
     wxPillEl.addEventListener('click', (e) => {
@@ -4228,7 +4219,8 @@
 
       renderTreeBar();
       if (typeof beep === 'function') beep(784, 0.09);
-      spawnParticles(['🎄', orn.emoji, '⭐', '✨']);
+      const hung = TREE_SLOTS[nextSlot] || TREE_SLOTS[0];
+      sceneFx('ornament', TREE_POS.x + hung.dx, TREE_POS.y + hung.dy, { color: orn.color });
       triggerJumpBoth();
       const doneCnt = sharedTreeState.items.length;
       say(
@@ -4521,7 +4513,8 @@
               lastEventSeq = act.seq;
               if (act.by !== myId) {
                 if (typeof beep === 'function') beep(580, 0.05);
-                spawnParticles(['❤️', '✨']);
+                const friend = chars[act.by];
+                sceneFx('love', friend ? friend.x : 290, 235, { count: 4 });
                 say(`👟 ${act.by}님이 광장에서 함께 활동 중이에요!`, 2600);
               }
             }
@@ -4581,7 +4574,7 @@
       }
 
       if (typeof beep === 'function') beep(580, 0.05);
-      spawnParticles(['✨', '❤️', '🐾']);
+      sceneFx('love', clickX, clickY, { count: 3 });
       walkClickCount++;
       say(WALK_LINES[walkClickCount % WALK_LINES.length]);
       pushSharedAction({ kind: 'walk' });
@@ -4814,9 +4807,10 @@
       const heartAlpha = heartRoom * Math.min(revealById['610708']?.alpha ?? 1, revealById['691105']?.alpha ?? 1);
       ctx.save();
       ctx.globalAlpha = heartAlpha;
-      ctx.font = '24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('❤️', midX, midY + (1 - heartAlpha) * 6);
+      if (window.FX_ART && heartAlpha > 0.01) {
+        const beat = 34 + Math.max(0, Math.sin(t * 3.4)) * 4;
+        ctx.drawImage(FX_ART.heart('#F2487A').pic, midX - beat / 2, midY - 9 - beat / 2 + (1 - heartAlpha) * 6, beat, beat);
+      }
       ctx.restore();
 
       const compOrder = ['mutul', 'puppy'].sort((a, b) => chars[a].z - chars[b].z);

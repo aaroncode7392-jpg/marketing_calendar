@@ -88,7 +88,7 @@
 
   /**
    * @param {{ body: HTMLElement, padHtml: () => string, setPress: (fn: Function|null) => void, animate: (dir: string) => Promise<void>,
-   *           flash: (t: string) => void, beep: (hz: number, sec: number) => void, setProgress: (text: string) => void, alive: () => boolean }} t
+   *           praise: () => void, beep: (hz: number, sec: number) => void, setProgress: (text: string) => void, alive: () => boolean }} t
    */
   async function run(t) {
     injectStyle();
@@ -132,7 +132,7 @@
           t.setPress(null);
           if (!misses) firstOk++;
           done++; progress();
-          t.beep(880, 0.12); t.flash('👍');
+          t.beep(880, 0.12); t.praise();
           box.classList.replace('do-soft', 'do-good');
           small.textContent = '맞아요!';
           box.querySelector('.do-ans').innerHTML = pairText(base);

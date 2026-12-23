@@ -1413,7 +1413,6 @@
       .wr-item-act.wear{background:#3B82F6;color:#FFF;}
       .wr-item-act.off{background:#10B981;color:#FFF;}
       .wr-item-act.lock{background:#E2E8F0;color:#64748B;}
-      .wr-confetti-top{position:fixed;top:-10px;font-size:24px;pointer-events:none;z-index:130;animation:fall linear forwards;}
 
       /* 일요일 완주 특별 선물: 예쁜 패딩 3종 선택 모달 */
       .wr-gift-stage{position:relative;margin:8px auto;width:190px;height:212px;border-radius:22px;background:linear-gradient(180deg,#E0F2FE 0%,#FEF3C7 100%);border:2.5px solid #FDE68A;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 24px rgba(251,191,36,.32);animation:wrCardEaseIn .44s cubic-bezier(.22,1,.36,1) .08s both;}
@@ -1457,22 +1456,11 @@
     });
   }
 
-  function burstCelebrationConfetti(waves = 2) {
-    const emojis = ['🎉', '🎊', '✨', '👑', '🌟', '🧢', '🧣'];
-    for (let w = 0; w < waves; w++) {
-      setTimeout(() => {
-        for (let i = 0; i < 24; i++) {
-          const el = document.createElement('div');
-          el.className = 'wr-confetti-top';
-          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-          el.style.left = `${Math.random() * 100}%`;
-          el.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
-          el.style.animationDelay = `${Math.random() * 0.35}s`;
-          document.body.appendChild(el);
-          setTimeout(() => el.remove(), 3400);
-        }
-      }, w * 450);
-    }
+  // 선물 축하: 종이 꽃가루 + 아바타 뒤에서 퍼지는 빛 (그림은 fx.js)
+  function celebrateGift(stage) {
+    if (!window.FX) return;
+    FX.party(9);
+    if (stage) setTimeout(() => { if (stage.isConnected) FX.play('reveal', stage, { rays: false }); }, 220);
   }
 
   // ==========================================================
@@ -1493,7 +1481,6 @@
     const nextHint = opts.nextIntervalDays ? `다음 특별 선물까지 ${opts.nextIntervalDays}일 뒤!` : '3~4일 1회 특별 선물!';
 
     playFanfareSound();
-    burstCelebrationConfetti(2);
 
     const ov = document.createElement('div');
     ov.className = 'wr-celeb-ov';
@@ -1533,6 +1520,7 @@
     document.body.appendChild(ov);
 
     const cv = ov.querySelector('#wrCelebCanvas');
+    celebrateGift(cv.parentElement);
     const celebTracker = createLookRevealTracker(item.id, 380, 0);
     let rafId = null;
     const animatePreview = (now) => {
@@ -1834,7 +1822,6 @@
       : '일요일 주간 측정 역대급 만점과 완주까지 정말 대단하세요! 👏';
 
     playFanfareSound();
-    burstCelebrationConfetti(2);
 
     const ov = document.createElement('div');
     ov.id = 'wrSundayGiftOverlay';
@@ -1870,6 +1857,7 @@
     document.body.appendChild(ov);
 
     const previewCv = ov.querySelector('#wrGiftPadPreview');
+    celebrateGift(previewCv.parentElement);
     const infoEl = ov.querySelector('#wrGiftSelectedInfo');
     const gridEl = ov.querySelector('#wrGiftPadGrid');
     let rafId = null;
@@ -1952,7 +1940,7 @@
         equipItem(sel.id, m);
       }
       playFanfareSound();
-      burstCelebrationConfetti(2);
+      celebrateGift(previewCv.parentElement);
       const actEl = ov.querySelector('#wrGiftPadActions');
       actEl.innerHTML = `<div class="wr-done-toast">✨ '${sel.name}' 입기 완료! 광장에서 바로 확인해 보세요!</div>`;
       setTimeout(() => finish(sel), 750);
