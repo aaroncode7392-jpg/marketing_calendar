@@ -442,7 +442,7 @@
   const COMMIT_RATIO = 0.16, FLICK_PX = 36, FLICK_SPEED = 0.28;
   let drag = null, bound = false, suppressClickUntil = 0, peekEl = null, cleanupTimer = null;
   const busy = () => document.getElementById('nwReader') || document.querySelector('.gl-canvas');
-  const onHome = () => !!document.getElementById('startBtn') && !document.querySelector('.overlay') && !busy();
+  const onHome = () => !!document.getElementById('startBtn') && !document.querySelector('.overlay, .rw, .xm, .wr-celeb-ov, .wr-inv-ov') && !busy();   // 선물·트리·옷장 화면이 떠 있으면 뒤의 홈은 밀리지 않는다
   const onFeed = () => !!document.getElementById('nwBack') && !busy();
   const allowed = dx => (onHome() ? true : onFeed() ? (feedDir === 'right' ? dx > 0 : dx < 0) : false);
   const movers = () => [document.getElementById('app'), document.querySelector('.gl-pane')].filter(Boolean);

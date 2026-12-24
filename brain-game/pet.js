@@ -4723,7 +4723,9 @@
       const midY = 202 + Math.sin(t * 1.5) * 3.5;
       // 두 분이 가까이 붙어 있으면 하트가 얼굴을 가리므로 살며시 숨긴다
       const heartRoom = drawn3d ? Math.max(0, Math.min(1, (Math.abs(chars['610708'].x - chars['691105'].x) - 105) / 30)) : 1;
-      const heartAlpha = heartRoom * Math.min(revealById['610708']?.alpha ?? 1, revealById['691105']?.alpha ?? 1);
+      // 트리 꼭대기에 예수님 스티커가 있으면 하트가 얼굴을 가리지 않게 트리 앞에서는 숨긴다
+      const treeRoom = window.XMAS && XMAS.covers(0, -117) ? Math.max(0, Math.min(1, (Math.abs(midX - TREE_POS.x) - 42) / 14)) : 1;
+      const heartAlpha = treeRoom * heartRoom * Math.min(revealById['610708']?.alpha ?? 1, revealById['691105']?.alpha ?? 1);
       ctx.save();
       ctx.globalAlpha = heartAlpha;
       if (window.FX_ART && heartAlpha > 0.01) {

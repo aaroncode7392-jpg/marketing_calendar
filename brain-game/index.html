@@ -2516,7 +2516,7 @@
             afterCb();
             return;
           }
-          if (!force && isGlassReadyToBreak() && !window.__glassAutoShownOnHome) {
+          if (!force && isGlassReadyToBreak() && !window.__glassAutoShownOnHome && !(window.XMAS && XMAS.due())) {   // 받을 성탄절 선물이 있으면 선물부터
             window.__glassAutoShownOnHome = true;
             GLASS.track('glass_auto_after_reward');
             NEWS.openFeed('right');
@@ -6173,8 +6173,8 @@
   <script src="reward3d_models.js?v=1"></script>
   <script src="reward3d.js?v=1"></script>
   <script src="reward2d.js?v=1"></script>
-  <script src="reward.js?v=2"></script>
-  <script src="xmas.js?v=1"></script>
+  <script src="reward.js?v=3"></script>
+  <script src="xmas.js?v=2"></script>
   <script src="benchmark.js?v=9"></script>
   <script src="coop.js?v=7"></script>
   <script src="recall.js?v=3"></script>
@@ -6185,7 +6185,7 @@
   <script src="pet3d_props.js?v=1"></script>
   <script src="pet3d_people.js?v=1"></script>
   <script src="pet3d.js?v=1"></script>
-  <script src="pet.js?v=26"></script>
+  <script src="pet.js?v=27"></script>
   <script src="video.js?v=5"></script>
   <script src="clean.js?v=9"></script>
   <script src="why.js?v=13"></script>
@@ -6199,7 +6199,7 @@
   <script src="direction_opposite.js?v=3"></script>
   <script src="direction.js?v=13"></script>
   <script src="context.js?v=4"></script>
-  <script src="news.js?v=18"></script>
+  <script src="news.js?v=19"></script>
   <script src="pwa.js?v=3"></script>
 </body>
 

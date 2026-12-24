@@ -78,16 +78,17 @@
   const covers = (x, y) => (view && view.root.isConnected && view.choosing() ? SPOTS.map((_, slot) => ({ slot })) : placed()).some(({ slot }) => Math.hypot(SPOTS[slot][0] - x, SPOTS[slot][1] - y) < COVER);
 
   // ---------------- 상품: 상자에서 나온 스티커 ----------------
-  /** reward.js가 상자를 열 때 부른다. trial은 관리자 미리 보기(저장하지 않음) */
-  async function prize({ trial = null, today = true } = {}) {
-    const gift = trial ? { id: trial } : due({ today }) || due(); if (!gift) return null; if (!trial) give(gift);
+  /** reward.js가 상자를 열 때 부른다. trial은 관리자 미리 보기(저장하지 않음), promised는 상자 화면을 띄울 때 정해 둔 것(자정을 넘겨도 약속한 스티커를 드린다) */
+  async function prize({ trial = null, today = true, promised = null } = {}) {
+    const kept = promised && !received(currentMember)[promised.day] ? promised : null;
+    const gift = trial ? { id: trial } : kept || due({ today }) || due(); if (!gift) return null; if (!trial) give(gift);
     const { id } = gift, im = await loaded(id), art = document.createElement('canvas'); art.width = art.height = 512; if (im) art.getContext('2d').drawImage(im, 0, 0, 512, 512);
     const node = el(`<div class="xm-pic"><img src="${src(id)}" alt="${STICKERS[id]} 스티커"></div>`);
     return {
       id, node, art, aspect: 1, tall: 0.32, centerY: 0.43, autoSec: 0, load: [src(id)], sound: window.REWARD ? REWARD.sound.grand : () => {}, party: 10,
       head: '<h2>예수님 스티커를<br>받으셨어요!</h2><p>성탄절을 맞아 드리는 선물이에요</p>', foot: `${STICKERS[id]}<small>우리 집 트리에 달 수 있어요</small>`,
       action: `<button type="button" class="rw-go gold">${icon('tree', 40)}<span>트리에 달러 가기<small>거실에 있는 우리 집 트리예요</small></span></button><div class="rw-hint">화면 아무 곳이나 눌러도 돼요</div>`,
-      open: from => land(node, from), after: next => openTree({ hangId: id, trial: Boolean(trial), next }),
+      open: from => land(node, from), after: next => (trial || active() ? openTree({ hangId: id, trial: Boolean(trial), next }) : next()),
     };
   }
   async function land(node, from) {
@@ -102,16 +103,16 @@
     busy = true; showGift(next).catch(() => { }).then(() => { busy = false; }); return true;
   }
   async function showGift(next) {
-    const box = window.REWARD ? await REWARD.openGift({ kicker: '메리 크리스마스', title: '성탄절 선물이<br>도착했어요!', sub: '상자를 눌러 열어 보세요', id: 'xmGift' }) : null;
+    const promised = due(), box = window.REWARD ? await REWARD.openGift({ kicker: '메리 크리스마스', title: '성탄절 선물이<br>도착했어요!', sub: '상자를 눌러 열어 보세요', id: 'xmGift' }) : null;
     if (box === false) return;                                                  // 여는 동안 다른 화면으로 가셨으면 다음에 다시 드린다
-    const p = await prize({ today: false }); if (!p) { if (box) box.close(next); return; }
+    const p = await prize({ today: false, promised }); if (!p) { if (box) box.close(next); else next(); return; }
     const root = box ? box.root : el('<div class="reward-overlay rw done"><div class="rw-veil"></div><div class="rw-prize"></div></div>'), slot = root.querySelector('.rw-prize');
     if (!box) document.body.appendChild(root);
     slot.innerHTML = `<div class="rw-ph">${p.head}</div><div class="rw-obj"></div><div class="rw-pc">${p.foot}</div><div class="rw-act">${p.action}</div>`; slot.querySelector('.rw-obj').appendChild(p.node); slot.style.cursor = 'pointer';
     if (!calm && p.node.animate) p.node.animate([{ transform: 'scale(.2) rotate(-8deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(3deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.3,.8,.3,1)' });
     requestAnimationFrame(() => slot.classList.add('shown')); p.sound(); if (window.FX) FX.party(p.party);
     await new Promise(done => setTimeout(() => slot.addEventListener('click', done, { once: true }), TAP_GUARD_MS));
-    const go = () => p.after(next); if (box) box.close(go); else { root.remove(); go(); }
+    p.after(next); if (box) box.close(); else root.remove();                     // 트리를 먼저 띄운 뒤 선물 화면을 걷는다: 두 번 누른 손가락이 뒤쪽 거실에 닿지 않게
   }
 
   // ---------------- 트리 크게 보기 · 스티커 달기 ----------------
@@ -147,12 +148,16 @@
 
   /** @param {{ hangId?: string|null, trial?: boolean, next?: Function }} o hangId가 있으면 자리를 눌러 단다 */
   function openTree({ hangId = null, trial = false, next = () => { } } = {}) {
+    if (!hangId && due()) { openGiftIfDue(); return; }                             // 게임은 끝내셨는데 아직 못 받으셨으면 선물부터
     if (view && view.root.isConnected) return; injectStyle(); const id = hangId || waiting(), root = el('<div class="xm" role="dialog" aria-modal="true" aria-label="우리 집 트리"><canvas class="xm-cv"></canvas><div class="xm-head"></div><div class="xm-spots"></div><div class="xm-foot"></div></div>');
     const q = s => root.querySelector(s), cv = q('.xm-cv'), g = cv.getContext('2d'), place = { x: 0, y: 0, k: 1 }; let raf = 0, last = 0, mode = id ? 'hang' : 'look';
+    const openedAt = performance.now(), early = () => performance.now() - openedAt < TAP_GUARD_MS;   // 앞 화면에서 두 번 누른 손가락이 자리를 대신 고르지 않게
+    ['touchstart', 'mousedown'].forEach(ev => root.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
     const flakes = Array.from({ length: 34 }, (_, i) => ({ x: (i * 0.618) % 1, y: (i * 0.377) % 1, r: 1.2 + (i % 5) * 0.55, v: 0.014 + (i % 7) * 0.003, a: i * 1.3 }));
-    const layout = () => {
-      const W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2), top = q('.xm-head').getBoundingClientRect().bottom + 14, bottom = q('.xm-foot').getBoundingClientRect().top - 12;
-      cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); place.k = Math.min((W - 14) / 168, (bottom - top) / 206, 3.4); place.x = W / 2; place.y = top + (bottom - top) / 2 + 93 * place.k;
+    const layout = keep => {                                                       // keep === true: 트리는 그 자리에 두고 동그라미만 다시 놓는다
+      const W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (keep !== true) { const top = q('.xm-head').getBoundingClientRect().bottom + 14, bottom = q('.xm-foot').getBoundingClientRect().top - 12; place.k = Math.min((W - 14) / 168, (bottom - top) / 206, 3.4); place.x = W / 2; place.y = top + (bottom - top) / 2 + 93 * place.k; }
       root.querySelectorAll('.xm-spot').forEach(b => { const s = SPOTS[b.dataset.slot]; b.style.left = `${place.x + s[0] * place.k}px`; b.style.top = `${place.y + s[1] * place.k}px`; });
     };
     const draw = ms => {
@@ -162,34 +167,36 @@
     };
     const close = after => { if (root.dataset.leaving) return; root.dataset.leaving = '1'; smoothRemove(root, () => { cancelAnimationFrame(raf); window.removeEventListener('resize', layout); view = null; preview = null; if (window.PET && PET.refreshTree) PET.refreshTree(); if (after) after(); }, 230); };
     const button = () => { const ice = window.REWARD && REWARD.isGlassReadyToBreak() && next === REWARD.goGlass; return `<button type="button" class="rw-go ${ice ? 'ice' : 'gold'}" id="xmDone">${ice ? icon('ice', 40) : ''}<span>${ice ? '얼음 깨러 가기<small>깨면 뉴스·라디오·유튜브가 열려요</small>' : '확인'}</span></button>`; };
-    const lookMode = (title, sub) => { mode = 'look'; q('.xm-head').innerHTML = `<h2>${title}</h2><p>${sub}</p>`; q('.xm-foot').innerHTML = button(); q('.xm-spots').innerHTML = placed().map(p => `<button type="button" class="xm-spot xm-seen" data-slot="${p.slot}" data-id="${p.id}" data-by="${p.by}" aria-label="${STICKERS[p.id]} 크게 보기"></button>`).join(''); q('#xmDone').addEventListener('click', () => close(next)); layout(); };
+    const lookMode = (title, sub, keep) => { mode = 'look'; q('.xm-head').innerHTML = `<h2>${title}</h2><p>${sub}</p>`; q('.xm-foot').innerHTML = button(); q('.xm-spots').innerHTML = placed().map(p => `<button type="button" class="xm-spot xm-seen" data-slot="${p.slot}" data-id="${p.id}" data-by="${p.by}" aria-label="${STICKERS[p.id]} 크게 보기"></button>`).join(''); q('#xmDone').addEventListener('click', () => { if (!early()) close(next); }); layout(keep); };
     const hangMode = () => {
       const used = new Set(placed().map(p => p.slot)); q('.xm-head').innerHTML = '<h2>어디에 달까요?</h2><p>트리에서 마음에 드는<br>동그라미를 눌러 주세요</p>';
       q('.xm-foot').innerHTML = `<div class="xm-tray"><img src="${src(id)}" alt=""><span>${STICKERS[id]}</span></div><button type="button" class="xm-later">나중에 달기</button>`;
-      q('.xm-spots').innerHTML = SPOTS.map((s, i) => (used.has(i) ? '' : `<button type="button" class="xm-spot" data-slot="${i}" aria-label="${s[2]} 자리에 달기"></button>`)).join(''); q('.xm-later').addEventListener('click', () => close(next)); layout();
+      q('.xm-spots').innerHTML = SPOTS.map((s, i) => (used.has(i) ? '' : `<button type="button" class="xm-spot" data-slot="${i}" aria-label="${s[2]} 자리에 달기"></button>`)).join(''); q('.xm-later').addEventListener('click', () => { if (!early()) close(next); }); layout();
     };
     const putOn = async slot => {
       mode = 'flying'; const from = q('.xm-tray img').getBoundingClientRect(), side = SIZE * place.k, x = place.x + SPOTS[slot][0] * place.k, y = place.y + SPOTS[slot][1] * place.k, fly = el(`<img class="xm-fly" alt="" src="${src(id)}" style="width:${side}px;height:${side}px;left:${x - side / 2}px;top:${y - side / 2}px;">`);
       if (typeof beep === 'function') beep(660, 0.12); q('.xm-spots').innerHTML = ''; q('.xm-foot').style.visibility = 'hidden'; root.appendChild(fly); const dx = from.left + from.width / 2 - x, dy = from.top + from.height / 2 - y;
       if (!calm && fly.animate) await fly.animate([{ transform: `translate(${dx}px,${dy}px) scale(${from.width / side})` }, { transform: `translate(${dx * 0.45}px,${dy * 0.5 - 30}px) scale(1.35) rotate(7deg)`, offset: 0.5 }, { transform: 'scale(1.14)', offset: 0.88 }, { transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.35,.1,.3,1)', fill: 'backwards' }).finished.catch(() => { });
-      hang(id, slot, trial); if (!root.isConnected) return; fly.remove(); q('.xm-foot').style.visibility = ''; lookMode('트리에 예쁘게 달았어요!', '메리 크리스마스!');
+      hang(id, slot, trial); if (!root.isConnected) return; fly.remove(); q('.xm-foot').style.visibility = ''; lookMode('트리에 예쁘게 달았어요!', '메리 크리스마스!', true);
       if (window.REWARD) REWARD.sound.soft(); if (window.FX) { FX.play('ornament', { left: x - side / 2, top: y - side / 2, width: side, height: side }, { color: '#FFD66B' }); FX.party(5); }
     };
     root.addEventListener('click', e => {
-      const b = e.target.closest('.xm-spot'); if (!b) return; if (mode === 'hang') { putOn(Number(b.dataset.slot)); return; } if (mode !== 'look') return;
+      const b = e.target.closest('.xm-spot'); if (!b || early()) return; if (mode === 'hang') { putOn(Number(b.dataset.slot)); return; } if (mode !== 'look') return;
       const big = el(`<div class="xm-big"><img class="xm-pic" src="${src(b.dataset.id)}" alt=""><div>${STICKERS[b.dataset.id]}${WHO[b.dataset.by] ? `<small>${WHO[b.dataset.by]}가 달았어요</small>` : ''}</div><small>화면을 누르면 닫혀요</small></div>`); big.addEventListener('click', ev => { ev.stopPropagation(); big.remove(); }); root.appendChild(big);
     });
-    document.body.appendChild(root); view = { root, choosing: () => mode !== 'look', refresh: () => { if (mode === 'look') lookMode(q('.xm-head h2').textContent, stickerLine(placed().length)); else if (mode === 'hang') hangMode(); } };
+    document.body.appendChild(root); view = { root, choosing: () => mode !== 'look', refresh: () => { if (mode === 'look') lookMode(q('.xm-head h2').textContent, stickerLine(placed().length), true); else if (mode === 'hang') hangMode(); } };
     if (id) hangMode(); else lookMode('우리 집 트리', note()); window.addEventListener('resize', layout); raf = requestAnimationFrame(draw); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root.isConnected) layout(); });
   }
 
   // ---------------- 거실 트리 칸 · 라이브러리 · 관리자 ----------------
   const todayLeft = () => active() && isParent(currentMember) && !received(currentMember)[ymd(now())];
   const note = () => (todayLeft() ? '오늘 게임을 끝내면<br>예수님 스티커가 나와요' : stickerLine(placed().length));
-  /** 홈의 트리 칸에 쓸 말. 이틀이 아니면 null (pet.js가 원래 말을 쓴다) */
+  /** 홈의 트리 칸에 쓸 말. 이틀이 아니면 null (pet.js가 원래 말을 쓴다). 칸이 좁아 360폭에서도 낱말 하나만 남지 않는 길이로 쓴다 */
   function barText() {
-    if (!active()) return null; if (waiting()) return { title: '예수님 스티커가 있어요', sub: '트리에 달아 주세요', button: '스티커 달기', ready: true };
-    return { title: placed().length ? '메리 크리스마스!' : '트리 완성!', sub: note(), button: '트리 보기', ready: false };
+    if (!active()) return null; if (due()) return { title: '성탄절 선물', sub: '상자가 왔어요', button: '선물 받기', ready: true };
+    if (waiting()) return { title: '예수님 스티커', sub: '아직 안 달았어요', button: '스티커 달기', ready: true };
+    const n = placed().length, sub = todayLeft() ? '게임을 끝내면<br>스티커가 나와요' : n ? `스티커 ${n}장이<br>달려 있어요` : '메리 크리스마스!';
+    return { title: n ? '메리 크리스마스!' : '트리 완성!', sub, button: '트리 보기', ready: false };
   }
   /** 라이브러리에 놓을 칸: 트리가 사라진 뒤에도 받은 스티커를 볼 수 있게 */
   function libraryPanel() {
