@@ -1,8 +1,8 @@
 // ==========================================================
-// 유리막 잠금: 오늘의 두뇌운동을 한 번 마치면 뉴스·라디오·영상이 열린다.
-//  - 운동 전: 소식 화면이 반투명한 유리막으로 막혀 있고, 누르면 두뇌운동을 하라고 안내한다.
-//  - 운동 후: 유리막을 탭하면 산산조각으로 깨지며(금, 파편, 충격파, 소리, 진동) 소식이 열린다.
-// 하루에 한 번만 깨며, 매일 오전 6시에 다시 유리막이 생긴다.
+// 얼음 잠금: 오늘의 두뇌운동을 한 번 마치면 뉴스·라디오·영상이 열린다.
+//  - 운동 전: 소식 화면이 반투명한 얼음으로 막혀 있고, 누르면 두뇌운동을 하라고 안내한다.
+//  - 운동 후: 얼음을 탭하면 산산조각으로 깨지며(금, 파편, 충격파, 소리, 진동) 소식이 열린다.
+// 하루에 한 번만 깨며, 매일 오전 6시에 다시 얼음이 생긴다.
 // ==========================================================
 (function () {
   const GATE_START = '2026-10-15'; // 이 날(오전 6시)부터 잠금이 적용된다 (그 전에는 모두 열려 있다)
@@ -41,7 +41,7 @@
     const bd = String((m && (m.birthdate || m.id)) || '');
     return bd === '941128' || bd === '1128';
   }
-  // 'open' 열림 · 'locked' 두뇌운동 전 · 'ready' 두뇌운동 끝, 유리를 깰 차례
+  // 'open' 열림 · 'locked' 두뇌운동 전 · 'ready' 두뇌운동 끝, 얼음을 깰 차례
   function state(m = currentMember) {
     if (today() < api.gateStart) return 'open';
     if (brokenToday(m)) return 'open';
@@ -95,7 +95,7 @@
       noise('highpass', 3500, t0, 0.12, 0.9);
       // 와사삭: 금이 퍼지는 소리
       for (let i = 0; i < 16; i++) noise('highpass', rand(2500, 6000), t0 + 0.02 + i * 0.022 + rand(0, 0.012), rand(0.03, 0.08), rand(0.15, 0.55));
-      // 촤르르: 쏟아지는 유리 조각 소리
+      // 촤르르: 쏟아지는 얼음 조각 소리
       for (let i = 0; i < 55; i++) {
         const when = t0 + 0.14 + Math.pow(Math.random(), 1.5) * 1.7;
         const o = ac.createOscillator(); const g = ac.createGain();
@@ -303,13 +303,16 @@
       .gl-pane.gl-thud{animation:glThud .45s ease;}
       @keyframes glThud{0%,100%{transform:none;}15%{transform:translateX(-9px) rotate(-.4deg);}35%{transform:translateX(8px) rotate(.4deg);}55%{transform:translateX(-5px);}75%{transform:translateX(3px);}}
       .gl-home{position:absolute;left:14px;top:14px;z-index:2;border:0;border-radius:12px;background:rgba(242,244,246,.92);color:#4E5968;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:700;font-size:17px;padding:10px 14px;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1);}
+      .gl-home{display:flex;align-items:center;gap:5px;min-height:48px;color:#2F3B47;background:#fff;box-shadow:0 2px 8px rgba(30,60,90,.2);}
+      .gl-home .ico+span{margin-left:0;}
+      .gl-plate{padding:24px 24px 26px;border-radius:28px;background:rgba(255,255,255,.93);box-shadow:0 12px 34px rgba(30,70,110,.26);text-wrap:balance;}
       .gl-home:active{transform:scale(.95);}
       .gl-center{position:relative;z-index:1;text-align:center;padding:0 24px;max-width:420px;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#191F28;text-shadow:0 1px 8px rgba(255,255,255,.9);}
       .gl-lock{font-size:76px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25));animation:glFloat 2.4s ease-in-out infinite;}
       @keyframes glFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
-      .gl-sub{font-size:19px;font-weight:600;margin-top:8px;opacity:.85;}
-      .gl-title{font-family:'Jua';font-size:34px;line-height:1.25;margin:6px 0 8px;}
-      .gl-tap{font-size:22px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(49,130,246,.9),0 0 3px rgba(0,0,0,.35);animation:glPulse 1.3s ease-in-out infinite;}
+      .gl-sub{font-size:19px;font-weight:600;margin-top:8px;color:#3B4A58;}
+      .gl-title{font-family:'Jua';font-size:29px;line-height:1.35;margin:12px 0 8px;}
+      .gl-tap{font-size:23px;line-height:1.4;font-weight:800;color:#125A94;text-shadow:none;animation:glPulse 1.3s ease-in-out infinite;}
       @keyframes glPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
       .gl-hand{font-size:64px;display:block;margin-top:10px;animation:glTap 1.2s ease-in-out infinite;}
       @keyframes glTap{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-14px) scale(.92);}}
@@ -333,7 +336,7 @@
     setTimeout(() => t.remove(), 3000);
   }
 
-  // 유리막 하나를 만든다. opts: { paper, homeLabel, onHome, onGo, onBroken, demo }
+  // 얼음 하나를 만든다. opts: { paper, homeLabel, onHome, onGo, onBroken, demo }
   function dismissPane(pane, after) {
     if (!pane || !pane.isConnected) { if (after) after(); return; }
     if (pane.classList.contains('is-closing')) return;
@@ -349,13 +352,13 @@
     document.querySelectorAll('.gl-pane').forEach(p => p.remove());
     const pane = document.createElement('div');
     pane.className = opts.noAnim ? 'gl-pane is-instant' : 'gl-pane';
-    pane.innerHTML = `<button class="gl-home" type="button">${opts.homeLabel || '← 홈'}</button><div class="gl-center"></div>`;
+    pane.innerHTML = `<button class="gl-home" type="button">${opts.homeLabel || `${ICON('prev', 22)}<span>홈</span>`}</button><div class="gl-center"></div>`;
     document.body.appendChild(pane);
     const center = pane.querySelector('.gl-center');
     pane.querySelector('.gl-home').addEventListener('click', e => { e.stopPropagation(); opts.onHome(); });
 
     if (mode === 'locked') {
-      center.innerHTML = '<div class="gl-lock">🔒</div><div class="gl-sub">유리막으로 잠겨 있어요<br>탭해 보세요</div>';
+      center.innerHTML = `<div class="gl-plate"><div class="gl-lock">${ICON.game(['lock', '#3B6FA8'], 76)}</div><div class="gl-title">얼음으로 잠겨 있어요</div><div class="gl-sub">화면을 눌러 보세요</div></div>`;
       let asked = false;
       pane.addEventListener('click', () => {
         pane.classList.remove('gl-thud'); void pane.offsetWidth; pane.classList.add('gl-thud');
@@ -364,7 +367,7 @@
         asked = true;
         if (!opts.demo) track('glass_locked_tap');
         center.innerHTML = `<div class="gl-card">
-          <h3>💪 두뇌운동을 먼저 해 주세요!</h3>
+          <h3>두뇌운동을<br>먼저 해 주세요</h3>
           <p>오늘의 두뇌운동을 한 번만 마치면<br>뉴스·라디오·유튜브·날씨가 열려요.</p>
           <button class="gl-btn" id="glGo" type="button">두뇌운동 하러 가기</button>
           <button class="gl-btn sub" id="glBack" type="button">다음에 할게요</button>
@@ -374,7 +377,7 @@
       });
     } else {
       const freePass = !opts.demo && isFreeBreakUser() && !sessionDoneToday();
-      center.innerHTML = `<div class="gl-lock">🧊🔨</div><div class="gl-title">${freePass ? '❄️ 얼음을 바로 깰 수 있어요!' : '🎉 오늘의 두뇌운동 완료!'}</div><div class="gl-tap">화면을 톡 눌러서 얼음(유리)을 깨 보세요!</div><div class="gl-sub" style="margin-top:8px;">깨면 오늘의 뉴스 · 라디오 · 유튜브가 열려요</div><span class="gl-hand">👆</span>`;
+      center.innerHTML = `<div class="gl-plate"><div class="gl-lock">${ICON.game(['hammer', '#2E7FB8'], 76)}</div><div class="gl-title">${freePass ? '얼음을 바로<br>깰 수 있어요!' : '오늘의 두뇌운동을<br>다 하셨어요!'}</div><div class="gl-tap">화면을 톡 눌러서<br>얼음을 깨 보세요</div><div class="gl-sub">깨면 뉴스·라디오·유튜브가 열려요</div></div><span class="gl-hand">${ICON('hand', 54)}</span>`;
       let broken = false;
       pane.addEventListener('click', e => {
         if (broken) return;
@@ -386,7 +389,7 @@
         pane.querySelector('.gl-home').style.display = 'none';
         shatter(ix, iy, pane, opts.paper, () => {
           if (opts.paper) opts.paper.classList.remove('gl-reveal');
-          toast(opts.demo ? '🧪 테스트 완료! 기록은 남지 않았어요' : '🔓 열렸어요! 마음껏 즐기세요');
+          toast(opts.demo ? '테스트 완료! 기록은 남지 않았어요' : '열렸어요! 마음껏 즐기세요');
         });
       });
     }
@@ -398,12 +401,12 @@
     if (st === 'open') return '';
     const freePass = isFreeBreakUser() && !sessionDoneToday();
     const body = st === 'locked'
-      ? '<div class="gl-lock">🔒</div><div class="gl-sub">유리막으로 잠겨 있어요<br>탭해 보세요</div>'
-      : `<div class="gl-lock">🧊🔨</div><div class="gl-title">${freePass ? '❄️ 얼음을 바로 깰 수 있어요!' : '🎉 오늘의 두뇌운동 완료!'}</div><div class="gl-tap">화면을 톡 눌러서 얼음(유리)을 깨 보세요!</div><div class="gl-sub" style="margin-top:8px;">깨면 오늘의 뉴스 · 라디오 · 유튜브가 열려요</div><span class="gl-hand">👆</span>`;
-    return `<div class="gl-peek"><button class="gl-home" type="button">← 홈</button><div class="gl-center">${body}</div></div>`;
+      ? `<div class="gl-plate"><div class="gl-lock">${ICON.game(['lock', '#3B6FA8'], 76)}</div><div class="gl-title">얼음으로 잠겨 있어요</div><div class="gl-sub">화면을 눌러 보세요</div></div>`
+      : `<div class="gl-plate"><div class="gl-lock">${ICON.game(['hammer', '#2E7FB8'], 76)}</div><div class="gl-title">${freePass ? '얼음을 바로<br>깰 수 있어요!' : '오늘의 두뇌운동을<br>다 하셨어요!'}</div><div class="gl-tap">화면을 톡 눌러서<br>얼음을 깨 보세요</div><div class="gl-sub">깨면 뉴스·라디오·유튜브가 열려요</div></div><span class="gl-hand">${ICON('hand', 54)}</span>`;
+    return `<div class="gl-peek"><button class="gl-home" type="button">${ICON('prev', 22)}<span>홈</span></button><div class="gl-center">${body}</div></div>`;
   }
 
-  // 소식 화면(wrap)에 유리막을 씌운다
+  // 소식 화면(wrap)에 얼음을 씌운다
   function mount(wrap, mountOpts = {}) {
     const st = state();
     if (st === 'open' || !wrap) return;
@@ -418,21 +421,21 @@
       onGo: () => { clearInterval(timer); dismissPane(pane, () => { if (typeof window.startSession === 'function') window.startSession(); }); },
       onBroken: () => { clearInterval(timer); markBroken(); track('glass_break'); },
     });
-    // 화면을 떠나면 유리막도 함께 치운다
+    // 화면을 떠나면 얼음도 함께 치운다
     timer = setInterval(() => { if (!wrap.isConnected) { clearInterval(timer); dismissPane(pane); } }, 300);
   }
 
-  // 관리자용: 두뇌게임 없이 지금 화면 위에서 유리막을 띄워 본다 (기록은 남기지 않는다)
+  // 관리자용: 두뇌게임 없이 지금 화면 위에서 얼음을 띄워 본다 (기록은 남기지 않는다)
   function demo(mode) {
     const pane = createPane(mode, {
       demo: true,
-      homeLabel: '✕ 닫기',
+      homeLabel: `${ICON('close', 22)}<span>닫기</span>`,
       onHome: () => dismissPane(pane),
       onGo: () => { dismissPane(pane, () => toast('미리보기라서 이동하지 않아요')); },
     });
   }
 
-  // 두뇌운동 중 안내: 처음과 마지막 스테이지 앞에서 "하루 한 번 유리를 깨서 보세요"
+  // 두뇌운동 중 안내: 처음과 마지막 스테이지 앞에서 "하루 한 번 얼음을 깨서 보세요"
   function injectSessionTip(view, idx, total, isFirst) {
     if (!view || state() === 'open' || isFreeBreakUser()) return;
     if (!isFirst && idx !== total - 1) return;
@@ -444,7 +447,7 @@
     const btn = view.querySelector('#malaNextBtn, #goNext');
     if (btn && btn.parentNode) btn.parentNode.insertBefore(tip, btn); else view.appendChild(tip);
   }
-  // 결과 화면 맨 위에 "유리 깨러 가기" 버튼
+  // 결과 화면 맨 위에 "얼음 깨러 가기" 버튼
   function injectResultButton(view) {
     if (!view || state() !== 'ready' || !(window.NEWS && NEWS.openFeed)) return;
     const b = document.createElement('button');
@@ -454,7 +457,7 @@
     view.insertBefore(b, view.firstChild);
   }
 
-  const EV_TEXT = { feed_open: '소식 화면 열기', glass_seen_locked: '잠긴 유리 봄', glass_locked_tap: '잠긴 유리 누름', glass_seen_ready: '깰 수 있는 유리 봄', glass_auto_after_reward: '보상 후 유리화면 자동열림', glass_auto_after_measure: '측정 후 유리화면 열림', glass_break: '유리 깸', glass_btn_result: '결과화면 유리 버튼', article: '기사 읽기', video_play: '유튜브 영상', radio_play: '라디오 듣기', tab_weather: '날씨 보기' };
+  const EV_TEXT = { feed_open: '소식 화면 열기', glass_seen_locked: '잠긴 얼음 봄', glass_locked_tap: '잠긴 얼음 누름', glass_seen_ready: '깰 수 있는 얼음 봄', glass_auto_after_reward: '보상 후 얼음화면 자동열림', glass_auto_after_measure: '측정 후 얼음화면 열림', glass_break: '얼음 깸', glass_btn_result: '결과화면 얼음 버튼', article: '기사 읽기', video_play: '유튜브 영상', radio_play: '라디오 듣기', tab_weather: '날씨 보기' };
   function usageHtml(member) {
     const since = Date.now() - 7 * 86400e3;
     const recent = (member.usageLog || []).filter(r => new Date(r.ts).getTime() >= since);
@@ -464,32 +467,32 @@
     return `<div style="font-size:14px;margin-bottom:10px;line-height:1.7;"><b>최근 7일 사용</b><br>${Object.keys(EV_TEXT).filter(k => cnt[k]).map(k => `${EV_TEXT[k]} ${cnt[k]}회`).join(' · ')}</div>`;
   }
 
-  const STATE_TEXT = { open: '🔓 열림', locked: '🔒 두뇌운동 전 (잠김)', ready: '🎁 두뇌운동 완료, 유리 깰 차례' };
+  const STATE_TEXT = { open: '열림', locked: '두뇌운동 전 (잠김)', ready: '두뇌운동 완료, 얼음 깰 차례' };
   function injectAdminPanel(detailView, member) {
     const before = today() < api.gateStart;
     const st = state(member);
     const stText = (st === 'ready' && isFreeBreakUser(member) && !sessionDoneToday(member))
-      ? '🧊 바로 깨기 가능 (1128 패스)'
+      ? '바로 깨기 가능 (1128 패스)'
       : STATE_TEXT[st];
     const panel = document.createElement('div');
     panel.className = 'admin-panel';
     panel.innerHTML = `
-      <div class="section-title">🧊 유리막 잠금 (매일 오전 6시에 새로 잠겨요)</div>
+      <div class="section-title">얼음 잠금 (매일 오전 6시에 새로 잠겨요)</div>
       <div style="font-size:15px;margin-bottom:12px;line-height:1.6;">
         ${before ? `${api.gateStart} 오전 6시부터 적용돼요. 지금은 모두 열려 있어요.<br>` : ''}
         오늘 상태: <b>${stText}</b>${member.glassDay === today() ? ' · 오늘 깸' : ''}
       </div>
       ${usageHtml(member)}
-      <button class="btn" data-gl="ready" style="margin:0 0 8px;font-size:17px;padding:12px;">🧪 유리 깨기 테스트 (두뇌게임 없이)</button>
-      <button class="btn btn-ghost" data-gl="locked" style="margin:0 0 8px;font-size:16px;padding:11px;">🔒 잠긴 화면 미리보기</button>
-      ${member.glassDay === today() ? '<button class="btn btn-ghost" data-gl="reset" style="margin:0;font-size:16px;padding:11px;">🔄 이 회원 오늘 유리 다시 씌우기</button>' : ''}`;
+      <button class="btn" data-gl="ready" style="margin:0 0 8px;font-size:17px;padding:12px;">얼음 깨기 테스트 (두뇌게임 없이)</button>
+      <button class="btn btn-ghost" data-gl="locked" style="margin:0 0 8px;font-size:16px;padding:11px;">잠긴 화면 미리보기</button>
+      ${member.glassDay === today() ? '<button class="btn btn-ghost" data-gl="reset" style="margin:0;font-size:16px;padding:11px;">이 회원 오늘 얼음 다시 씌우기</button>' : ''}`;
     panel.addEventListener('click', async e => {
       const b = e.target.closest('[data-gl]'); if (!b) return;
       if (b.dataset.gl !== 'reset') { demo(b.dataset.gl); return; }
       member.glassDay = null;
       try { localStorage.removeItem(memberKey(member)); } catch (err) { /* 무시 */ }
       if (currentMember && currentMember.birthdate === member.birthdate) currentMember.glassDay = null;
-      try { await saveMemberRaw(member); b.textContent = '✅ 다시 씌웠어요'; b.disabled = true; } catch (err) { b.textContent = '저장 실패, 다시 눌러 주세요'; }
+      try { await saveMemberRaw(member); b.textContent = '다시 씌웠어요'; b.disabled = true; } catch (err) { b.textContent = '저장 실패, 다시 눌러 주세요'; }
     });
     const anchor = detailView.querySelector('#back2');
     if (anchor) anchor.parentNode.insertBefore(panel, anchor); else detailView.appendChild(panel);

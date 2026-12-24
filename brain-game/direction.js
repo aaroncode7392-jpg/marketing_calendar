@@ -149,7 +149,7 @@
   }
   function explainHtml(q, idx, pressed, reason) {
     const step = q.steps[idx], seg = step.seg, exp = step.dir;
-    const open = pickOne(['아이고, 괜찮아요! 틀려도 돼요. 뜻부터 천천히 같이 알아볼까요? 😊', '조금 헷갈리셨죠? 누구나 그래요. 방향의 뜻을 천천히 같이 봐요 😊', '괜찮아요, 괜찮아요! 방향 감각을 익히는 연습이니까 천천히 이해해 봐요 🌷']);
+    const open = pickOne(['아이고, 괜찮아요! 틀려도 돼요. 뜻부터 천천히 같이 알아볼까요?', '조금 헷갈리셨죠? 누구나 그래요. 방향의 뜻을 천천히 같이 봐요', '괜찮아요, 괜찮아요! 방향 감각을 익히는 연습이니까 천천히 이해해 봐요']);
     const lines = [];
     if (q.steps.length > 1) {
       lines.push(`이 문제는 <b>${q.steps.length}번</b> 이어서 움직이는 길이에요. 지금은 <b>${idx + 1}번째</b> 차례였어요.`);
@@ -171,13 +171,13 @@
     }
     lines.push(MEANING[exp]);
     if (reason === 'timeout') {
-      lines.push('⏰ 시간이 조금 부족했어요. 천천히 방향을 떠올려 보고 다시 해 봐요.');
+      lines.push('시간이 조금 부족했어요. 천천히 방향을 떠올려 보고 다시 해 봐요.');
     } else if (pressed === OPP[exp]) {
       lines.push(`방금은 <b>${eulReul(NAME[pressed])}</b> 고르셨어요. 딱 정반대 방향이었어요! 왼손·오른손(또는 앞·뒤)이 헷갈릴 때가 제일 많으니 정말 괜찮아요.`);
     } else if (pressed) {
       lines.push(`방금은 <b>${NAME[pressed]}</b> 방향을 고르셨는데, 이 뜻은 <b>${NAME[exp]}</b> 방향이에요.`);
     }
-    return `<div class="dr-ex-open">${open}</div>${bodyMapHtml(exp, pressed)}${lines.map(l => `<div class="dr-ex-line">${l}</div>`).join('')}<div class="dr-ex-close">방향 뜻이 조금 더 또렷해지셨죠? 다음 문제도 같이 해봐요! 💪</div>`;
+    return `<div class="dr-ex-open">${open}</div>${bodyMapHtml(exp, pressed)}${lines.map(l => `<div class="dr-ex-line">${l}</div>`).join('')}<div class="dr-ex-close">방향 뜻이 조금 더 또렷해지셨죠? 다음 문제도 같이 해봐요!</div>`;
   }
 
   // ---------------- 카메라 움직임 (한 번 누를 때 걷는 한 걸음) ----------------
@@ -336,7 +336,7 @@
       <div class="fade">${bar}
         <div class="panel dr-panel${bar ? ' in-course' : ''}${L >= 4 ? ' many' : ''}">
           <div class="dr-hud">
-            <span class="dr-badge">🏪 편의점 가기 · ${L}단계</span>
+            <span class="dr-badge">${L}단계</span>
             <span class="dr-streak" id="drStreak"></span>
           </div>
           <div class="dr-view" id="drView">
@@ -388,7 +388,7 @@
           <div class="dr-how"><i>2</i><span><b class="l">파란색은 왼쪽</b>, <b class="r">주황색은 오른쪽</b>이에요.</span></div>
           <div class="dr-how"><i>3</i><span>연속으로 맞혀 별 ${STREAK_GOAL}개 ${starSvg(true)}를 모으면 편의점에 도착해요.</span></div>
         </div>
-        <button class="btn btn-primary" type="button" id="drStart" style="margin-top:12px;font-size:22px;padding:16px;">${practiceFirst ? '"반대편" 연습부터 하기 →' : '시작하기 →'}</button>
+        <button class="btn btn-primary ic" type="button" id="drStart" style="margin-top:12px;font-size:22px;padding:16px;"><span>${practiceFirst ? '"반대편" 연습부터 하기' : '시작하기'}</span>${ICON('next', 24)}</button>
         ${canPractice && !practiceFirst ? '<button class="btn btn-ghost" type="button" id="drPrac" style="margin-top:10px;font-size:19px;padding:13px;">"반대편" 연습 한 번 더 하기</button>' : ''}`;
       drawScene(cv, 'up', 3);
       body.querySelector('#drStart').addEventListener('click', () => (practiceFirst ? practiceOpposite() : begin()));
@@ -448,7 +448,7 @@
       cv.style.transform = 'none'; setSurfaceStyle(cv, 'none', '1');
       const sec = (TIMER_SEC[qL] || 0) * (isRedo ? RETRY_BONUS : 1);
       body.innerHTML = `
-        <div class="dr-text dr-q-in"><small>${isRedo ? '🌷 같은 문제를 다시 보여 드려요. 천천히 읽어 봐요' : (q.steps.length > 1 ? `차례대로 ${q.steps.length}번 눌러요` : '안내문을 읽고 눌러요')}</small>${esc(q.text)}</div>
+        <div class="dr-text dr-q-in"><small>${isRedo ? '같은 문제를 다시 보여 드려요. 천천히 읽어 봐요' : (q.steps.length > 1 ? `차례대로 ${q.steps.length}번 눌러요` : '안내문을 읽고 눌러요')}</small>${esc(q.text)}</div>
         <div class="dr-dots${q.steps.length > 1 ? '' : ' one'}">${q.steps.map(() => '<span class="dr-dot"></span>').join('')}</div>
         ${sec ? '<div class="dr-timer"><i id="drTimerI"></i></div>' : ''}
         ${padHtml()}`;
@@ -475,11 +475,11 @@
       body.innerHTML = `
         <div class="dr-text" style="border-color:#7DD3FC;background:#F0F9FF;"><small>이 문제였어요</small>${esc(q.text)}</div>
         <div class="dr-ex" style="border-color:#7DD3FC;background:#F0F9FF;">
-          <div class="dr-ex-open" style="color:#075985;">⏰ 괜찮아요, 천천히 다시 해봐요 😊</div>
+          <div class="dr-ex-open" style="color:#075985;">괜찮아요, 천천히 다시 해봐요</div>
           <div class="dr-ex-line">시간이 조금 부족했어요. 틀린 게 아니에요! 지금까지 맞힌 것도 그대로 남아 있어요.</div>
           <div class="dr-ex-line">같은 문제를 <b>다시 보여 드릴게요.</b> 이번엔 시간을 조금 더 드릴게요. 급하게 하지 않아도 돼요.</div>
         </div>
-        <button class="btn btn-primary" type="button" id="drRetry" style="margin-top:10px;font-size:21px;padding:15px;">네, 천천히 다시 해볼게요 →</button>`;
+        <button class="btn btn-primary ic" type="button" id="drRetry" style="margin-top:10px;font-size:21px;padding:15px;"><span>네, 천천히 다시 해볼게요</span>${ICON('next', 24)}</button>`;
       body.querySelector('#drRetry').addEventListener('click', () => ask(true));
     }
 
@@ -597,8 +597,8 @@
       body.innerHTML = `
         <div class="dr-text" style="border-color:#FDA4AF;background:#FFF1F2;"><small>이 문제였어요</small>${esc(q.text)}</div>
         <div class="dr-ex">${explainHtml(q, idx, pressed, reason)}</div>
-        <button class="btn btn-ghost" type="button" id="drReplay" style="margin-top:10px;font-size:19px;padding:13px;">👀 정답은 이렇게 걸어가요 (다시 보기)</button>
-        <button class="btn btn-primary" type="button" id="drNext" style="margin-top:8px;font-size:21px;padding:15px;">알겠어요, 다시 해볼게요 →</button>`;
+        <button class="btn btn-ghost ic" type="button" id="drReplay" style="margin-top:10px;font-size:19px;padding:13px;">${ICON('eye', 24)}<span>걸어가는 모습 다시 보기</span></button>
+        <button class="btn btn-primary ic" type="button" id="drNext" style="margin-top:8px;font-size:21px;padding:15px;"><span>알겠어요, 다시 해볼게요</span>${ICON('next', 24)}</button>`;
       body.querySelector('#drReplay').addEventListener('click', async e => {
         const b = e.currentTarget; if (b.disabled) return; b.disabled = true;
         showArrow(exp); await animate(exp); b.disabled = false;
@@ -641,23 +641,23 @@
           : `포기하지 않고 ${STREAK_GOAL}연속 성공! 오늘의 간식 <b>${eulReul(tName)}</b> 챙겼어요!`;
         body.innerHTML = `
           <div class="dr-win">
-            <div class="dr-win-badge">🔔 띠링~ 어서 오세요! 24시 편의점 도착!</div>
+            <div class="dr-win-badge">띠링~ 어서 오세요! 24시 편의점 도착!</div>
             <div class="dr-win-treat">${tIco}</div>
-            <div class="dr-win-title">🎉 편의점에 무사히 도착했어요!</div>
+            <div class="dr-win-title">편의점에 무사히 도착했어요!</div>
             <div class="dr-win-sub">${subMsg}</div>
             <div class="dr-win-chips">
-              <span class="dr-win-chip">⭐ ${STREAK_GOAL}연속 정답</span>
-              <span class="dr-win-chip">⏱️ ${secTotal}초 완료</span>
-              ${nextLv > L ? `<span class="dr-win-chip up">🚀 ${nextLv}단계 열림!</span>` : '<span class="dr-win-chip up">👑 최고 단계 완료!</span>'}
+              <span class="dr-win-chip">${ICON('star', 20)}<span>${STREAK_GOAL}번 이어서 맞힘</span></span>
+              <span class="dr-win-chip">${ICON('timer', 20)}<span>${secTotal}초 걸림</span></span>
+              ${nextLv > L ? `<span class="dr-win-chip up">다음에는 ${nextLv}단계</span>` : '<span class="dr-win-chip up">가장 높은 단계예요</span>'}
             </div>
           </div>
           ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">아직 게임이 남았어요. 다음 게임으로 넘어가요!</div>' : ''}
-          <button class="btn btn-primary" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '간식 챙기고 나가기 🛍️'}</button>`;
+          <button class="btn btn-primary ic" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;"><span>${inCourse ? '다음 게임 하러 가기' : '간식 챙기고 나가기'}</span>${ICON('next', 24)}</button>`;
       } else {
         body.innerHTML = `
-          <div class="dr-intro" style="text-align:center;">천천히 잘 해 보셨어요. 😊 연습할수록 점점 쉬워져요!<br><small style="font-size:15px;color:#475569;">틀린 횟수 ${wrong}번 · 푼 문제 ${asked}개</small></div>
+          <div class="dr-intro" style="text-align:center;">천천히 잘 해 보셨어요. 연습할수록 점점 쉬워져요!<br><small style="font-size:15px;color:#475569;">틀린 횟수 ${wrong}번 · 푼 문제 ${asked}개</small></div>
           ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">아직 게임이 남았어요. 다음 게임으로 넘어가요!</div>' : ''}
-          <button class="btn btn-primary" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '연습 마치기'}</button>`;
+          <button class="btn btn-primary ic" type="button" id="drDone" style="margin-top:10px;font-size:21px;padding:16px;"><span>${inCourse ? '다음 게임 하러 가기' : '연습 마치기'}</span>${ICON('next', 24)}</button>`;
       }
       const doneBtn = body.querySelector('#drDone');
       doneBtn.addEventListener('click', () => { if (onDone) onDone(score); });
@@ -681,7 +681,7 @@
     const opp = (member.dirOppLog || []).slice(-1)[0];
     const panel = document.createElement('div');
     panel.className = 'admin-panel';
-    panel.innerHTML = `<div class="section-title">🏪 편의점 가기 (${log.length}회 · 지금 ${Math.min(MAX_LV, Math.max(1, member.dirLevel || 1))}단계)</div>
+    panel.innerHTML = `<div class="section-title">편의점 가기 (${log.length}회 · 지금 ${Math.min(MAX_LV, Math.max(1, member.dirLevel || 1))}단계)</div>
       ${top.length ? `<div style="font-size:14px;margin-bottom:4px;">자주 틀린 유형: ${top.join(' · ')}</div>` : ''}
       ${pairs.length ? `<div style="font-size:14px;margin-bottom:6px;">자주 헷갈린 방향: ${pairs.join(' · ')}</div>` : ''}
       ${opp ? `<div style="font-size:14px;margin-bottom:6px;">"반대편" 연습 ${member.dirOppLog.length}회 · 최근 ${d(opp.ts)}: ${opp.q}문제 중 ${opp.firstOk}개를 한 번에 맞힘</div>` : ''}

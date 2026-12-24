@@ -66,32 +66,32 @@
   }
   const header = (pair) => `
     <div class="topbar">
-      <div class="brand" style="font-size:22px;">👫 둘이 함께 맞히기</div>
-      <button class="iconbtn" id="coopExit">✕</button>
+      <div class="brand cp-brand">둘이 함께 맞히기</div>
+      <button class="iconbtn" id="coopExit" aria-label="닫기">${ICON('close', 26)}</button>
     </div>
-    <div style="font-size:14px;color:var(--ink-soft);margin:-8px 0 12px;">
+    <div class="cp-role">
       ${pair.role === 'describer' ? '나는 <b>설명하는 사람</b>' : '나는 <b>맞히는 사람</b>'} · 짝꿍 ${fmtBd(pair.partner)}
     </div>`;
-  const panel = inner => `<div class="panel" style="text-align:center;padding:26px 20px;">${inner}</div>`;
+  const panel = inner => `<div class="panel cp-panel">${inner}</div>`;
 
   function viewLobby(pair, room) {
     const partnerOn = isOnline(room, pair.partner);
     if (!partnerOn) {
       return panel(`
-        <div style="font-size:48px;">📱📱</div>
-        <div style="font-family:'Jua';font-size:22px;margin:10px 0;">짝꿍을 기다리는 중이에요</div>
-        <div style="font-size:16px;color:var(--ink-soft);line-height:1.6;">${fmtBd(pair.partner)}님도 <b>자기 폰</b>으로<br>'둘이 함께 맞히기'를 눌러주세요.</div>
-        <div style="font-family:'Jua';font-size:21px;line-height:1.5;margin-top:16px;padding:14px;background:#FFF3F7;border-radius:16px;color:#C2456E;">${CALL[pair.partner] || fmtBd(pair.partner) + '님'}에게도<br>합동게임을 누르라고 해보세요 💕</div>`);
+        ${ICON.game(['phone', '#B8456B'], 72)}
+        <div style="font-family:'Jua';font-size:22px;margin:10px 0;">짝꿍을 기다리고 있어요</div>
+        <div style="font-size:18px;color:var(--ink-soft);line-height:1.6;">${fmtBd(pair.partner)}님도 <b>자기 폰</b>으로<br>'둘이 함께 맞히기'를<br>눌러 주세요.</div>
+        <div style="font-family:'Jua';font-size:21px;line-height:1.5;margin-top:16px;padding:14px;background:#FFF3F7;border-radius:16px;color:#C2456E;">${CALL[pair.partner] || fmtBd(pair.partner) + '님'}에게도<br>함께 하자고 말해 보세요</div>`);
     }
     if (pair.role === 'describer') {
       return panel(`
-        <div style="font-family:'Jua';font-size:22px;margin-bottom:8px;">둘 다 들어왔어요! 🎉</div>
-        <div style="font-size:16px;color:var(--ink-soft);line-height:1.6;">내 폰에 나오는 그림을<br><b>말로 설명</b>해주면, 짝꿍이 맞혀요.<br>그림 이름은 말하면 안 돼요!</div>
+        <div style="font-family:'Jua';font-size:22px;margin-bottom:8px;">둘 다 들어왔어요!</div>
+        <div style="font-size:18px;color:var(--ink-soft);line-height:1.6;">내 폰에 나오는 그림을<br><b>말로 설명</b>해주면, 짝꿍이 맞혀요.<br>그림 이름은 말하면 안 돼요!</div>
         <button class="btn btn-primary" id="coopStart" style="margin-top:18px;font-size:22px;padding:18px;">시작하기 (${ROUNDS}문제)</button>`);
     }
     return panel(`
-      <div style="font-family:'Jua';font-size:22px;margin-bottom:8px;">둘 다 들어왔어요! 🎉</div>
-      <div style="font-size:16px;color:var(--ink-soft);line-height:1.6;">${fmtBd(pair.partner)}님이 설명하는 걸 잘 듣고<br>무엇인지 맞혀보세요.<br><br>${fmtBd(pair.partner)}님이 시작하면 바로 시작돼요.</div>`);
+      <div style="font-family:'Jua';font-size:22px;margin-bottom:8px;">둘 다 들어왔어요!</div>
+      <div style="font-size:18px;color:var(--ink-soft);line-height:1.6;">${fmtBd(pair.partner)}님이 설명하는 걸 잘 듣고<br>무엇인지 맞혀보세요.<br><br>${fmtBd(pair.partner)}님이 시작하면 바로 시작돼요.</div>`);
   }
 
   function viewDescribe(pair, room) {
@@ -99,54 +99,54 @@
     const again = room.wrong > 0;
     if (pair.role === 'describer') {
       return panel(`
-        <div style="font-size:15px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째 · 나만 보는 화면</div>
+        <div style="font-size:17px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째 · 나만 보는 화면</div>
         ${again ? `<div style="font-family:'Jua';font-size:18px;color:var(--warn);margin-top:6px;">짝꿍이 헷갈려해요. 한 번 더 설명해주세요!</div>` : ''}
         <div style="font-size:90px;line-height:1.2;margin-top:6px;">${EMOJI[item.w]}</div>
         <div id="coopWord" style="font-family:'Jua';font-size:32px;">${item.w}</div>
-        <div style="font-size:14px;color:var(--warn);margin:4px 0 12px;">'${item.w}'라고 말하면 안 돼요</div>
-        <div style="text-align:left;background:#FFF7EC;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.9;">
-          ${HINTS.map(h => `💬 ${h}`).join('<br>')}
-        </div>
-        <button class="btn btn-primary" id="coopDescribed" style="margin-top:16px;font-size:21px;padding:16px;">다 설명했어요 →</button>`);
+        <div style="font-size:17px;color:var(--warn);margin:4px 0 12px;">'${item.w}'라고 말하면 안 돼요</div>
+        <ul class="cp-hints">
+          ${HINTS.map(h => `<li>${h}</li>`).join('')}
+        </ul>
+        <button class="btn btn-primary ic" id="coopDescribed" style="margin-top:16px;font-size:21px;padding:16px;"><span>다 설명했어요</span>${ICON('next', 26)}</button>`);
     }
     return panel(`
-      <div style="font-size:15px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째</div>
-      <div style="font-size:70px;margin:10px 0;">👂</div>
+      <div style="font-size:17px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째</div>
+      <div class="cp-pic">${ICON.game(['people', '#2E6FB7'], 76)}</div>
       <div style="font-family:'Jua';font-size:22px;line-height:1.5;">${fmtBd(pair.partner)}님 설명을<br>잘 들어보세요</div>
-      <div style="font-size:15px;color:var(--ink-soft);margin-top:10px;line-height:1.6;">궁금한 건 물어봐도 돼요!<br>"무슨 색이야?" "어디에 있어?"</div>`);
+      <div style="font-size:17px;color:var(--ink-soft);margin-top:10px;line-height:1.6;">궁금한 건 물어봐도 돼요!<br>"무슨 색이야?" "어디에 있어?"</div>`);
   }
 
   function viewGuess(pair, room) {
     const item = room.items[room.round - 1];
     if (pair.role === 'describer') {
       return panel(`
-        <div style="font-size:15px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째</div>
-        <div style="font-size:70px;margin:10px 0;">🤔</div>
+        <div style="font-size:17px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째</div>
+        <div class="cp-pic">${ICON.game(['question', '#6B45C6'], 76)}</div>
         <div style="font-family:'Jua';font-size:22px;line-height:1.5;">${fmtBd(pair.partner)}님이<br>고르는 중이에요</div>
-        <div style="font-size:15px;color:var(--ink-soft);margin-top:10px;">더 설명해도 괜찮아요</div>`);
+        <div style="font-size:17px;color:var(--ink-soft);margin-top:10px;">더 설명해도 괜찮아요</div>`);
     }
     const removed = room.removed || [];
     const opts = item.opts.filter(w => !removed.includes(w));
     return panel(`
-      <div style="font-size:15px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째</div>
+      <div style="font-size:17px;color:var(--ink-soft);">${room.total}문제 중 ${room.round}번째</div>
       <div style="font-family:'Jua';font-size:22px;margin:6px 0 14px;">설명한 것은 무엇일까요?</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         ${opts.map(w => `<button class="choice" data-pick="${w}" style="padding:14px 0;"><div style="font-size:52px;line-height:1.1;">${EMOJI[w]}</div><div style="font-family:'Jua';font-size:20px;">${w}</div></button>`).join('')}
       </div>
-      <button class="btn btn-ghost" id="coopMore" style="margin-top:14px;font-size:17px;padding:12px;">더 설명해 주세요 🙏</button>`);
+      <button class="btn btn-ghost" id="coopMore" style="margin-top:14px;font-size:17px;padding:12px;">더 설명해 주세요</button>`);
   }
 
   function viewDone(pair, room) {
     const n = room.correct || 0;
-    const msg = n === room.total ? '완벽해요! 찰떡 호흡이에요 💕' : n >= 3 ? '잘했어요! 둘이 함께라 든든해요' : '수고했어요! 다음엔 더 잘 맞을 거예요';
+    const msg = n === room.total ? '완벽해요! 찰떡 호흡이에요' : n >= 3 ? '잘했어요! 둘이 함께라 든든해요' : '함께 해서 더 즐거웠어요';
     return panel(`
-      <div style="font-size:56px;">🎉</div>
+      ${ICON.game(['trophy', '#C98A12'], 72)}
       <div style="font-family:'Jua';font-size:24px;margin:8px 0;">둘이 함께 ${room.total}개 중 ${n}개 맞혔어요!</div>
       <div style="font-size:17px;color:var(--ink-soft);">${msg}</div>
-      <div style="font-size:30px;margin:12px 0;letter-spacing:4px;">${(room.results || []).map(r => (r === 'ok' ? '⭕' : '❌')).join('')}</div>
+      <div class="cp-marks">${(room.results || []).map(r => (r === 'ok' ? ICON.game(['check', '#12806C'], 36) : ICON.game(['minus', '#8A7C6E'], 36))).join('')}</div>
       ${pair.role === 'describer'
         ? `<button class="btn btn-primary" id="coopStart" style="margin-top:8px;font-size:21px;padding:16px;">한 판 더</button>`
-        : `<div style="font-size:15px;color:var(--ink-soft);margin-top:8px;">${fmtBd(pair.partner)}님이 '한 판 더'를 누르면 이어서 해요</div>`}
+        : `<div style="font-size:17px;color:var(--ink-soft);margin-top:8px;">${fmtBd(pair.partner)}님이 '한 판 더'를 누르면 이어서 해요</div>`}
       <button class="btn btn-ghost" id="coopHome" style="margin-top:10px;font-size:18px;padding:13px;">홈으로</button>`);
   }
 
@@ -155,7 +155,7 @@
     ov.className = 'overlay';
     ov.style.zIndex = '95';
     ov.innerHTML = `<div class="modal fade" style="text-align:center;padding:26px;">
-      <div style="font-size:60px;">${pick.ok ? '⭕' : '❌'}</div>
+      ${ICON.game(pick.ok ? ['check', '#12806C'] : ['heart', '#C0567A'], 68)}
       <div style="font-family:'Jua';font-size:24px;margin-top:6px;">${pick.ok ? `정답! ${pick.w}` : pick.reveal ? `정답은 '${pick.reveal}'였어요` : '아쉬워요! 한 번 더 들어봐요'}</div>
     </div>`;
     document.body.appendChild(ov);
@@ -275,9 +275,9 @@
   // 짝이 둘 이상인 사람(941128, 그리고 그 짝이 된 부모님)은 누구와 할지 먼저 고른다
   function choosePartner(pairs) {
     const v = render(`
-      <div class="topbar"><div class="brand" style="font-size:22px;">👫 둘이 함께 맞히기</div><button class="iconbtn" id="coopExit">✕</button></div>
+      <div class="topbar"><div class="brand cp-brand">둘이 함께 맞히기</div><button class="iconbtn" id="coopExit" aria-label="닫기">${ICON('close', 26)}</button></div>
       ${panel(`<div style="font-family:'Jua';font-size:22px;margin-bottom:14px;">누구와 함께 할까요?</div>
-        ${pairs.map((p, i) => `<button class="btn btn-primary" data-pair="${i}" style="margin-top:10px;font-size:22px;padding:18px;">${CALL[p.partner] || fmtBd(p.partner)}와 함께 <span style="font-size:15px;opacity:.9;">(${p.role === 'describer' ? '내가 설명' : '내가 맞히기'})</span></button>`).join('')}`)}`);
+        ${pairs.map((p, i) => `<button class="btn btn-primary" data-pair="${i}" style="margin-top:10px;font-size:22px;padding:18px;">${CALL[p.partner] || fmtBd(p.partner)} 함께<small class="cp-small">(${p.role === 'describer' ? '내가 설명' : '내가 맞히기'})</small></button>`).join('')}`)}`);
     v.querySelector('#coopExit').addEventListener('click', () => renderHome());
     v.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => open(pairs[+b.dataset.pair])));
   }
@@ -317,7 +317,7 @@
     const panelEl = document.createElement('div');
     panelEl.className = 'admin-panel';
     panelEl.innerHTML = `
-      <div class="section-title">👫 둘이 함께 맞히기 (${log.length}판)</div>
+      <div class="section-title">둘이 함께 맞히기 (${log.length}판)</div>
       ${log.length ? log.slice(0, 15).map(r => `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;">
           <span>${d(r.ts)} · ${r.role === 'describer' ? '설명' : '맞히기'}</span><span>${r.correct}/${r.total} · 보기 ${r.options}개</span></div>`).join('')
         : '<div style="font-size:14px;color:var(--ink-soft);">아직 기록이 없어요</div>'}`;

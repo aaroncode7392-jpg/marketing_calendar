@@ -2256,7 +2256,7 @@
   </style>
   <link rel="stylesheet" href="theme.css?v=4">
   <link rel="stylesheet" href="parts.css?v=2">
-  <link rel="stylesheet" href="games.css?v=1">
+  <link rel="stylesheet" href="games.css?v=2">
   <link rel="stylesheet" href="reward.css?v=1">
   <script src="icons.js?v=2"></script>
 </head>
@@ -5671,7 +5671,7 @@
       clear();
       const v = el(`
     <div class="fade">
-      <div class="topbar"><div class="brand">📚 라이브러리</div><button class="iconbtn" id="back" aria-label="홈으로">‹</button></div>
+      <div class="topbar"><div class="brand">라이브러리</div><button class="iconbtn" id="back" aria-label="홈으로">${ICON('prev', 26)}</button></div>
       <div class="panel lib-head">
         <div class="lib-count">카드 ${cardIndex.length}장 가운데<br><b>${mine}장</b>을 모으셨어요</div>
         <div class="lib-bar"><i style="width:${cardIndex.length ? Math.round(mine / cardIndex.length * 100) : 0}%"></i></div>
@@ -6075,7 +6075,7 @@
     <div class="fade">
       <div class="topbar">
         <div class="brand" style="font-size:22px;">${fmt} 님</div>
-        <button class="iconbtn" id="back">‹</button>
+        <button class="iconbtn" id="back">${ICON('prev', 26)}</button>
       </div>
       <div class="panel" style="margin-bottom:14px;text-align:left;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;">
@@ -6119,7 +6119,7 @@
       cardIndex = await loadCardIndex();
       const v = el(`
     <div class="fade">
-      <div class="topbar"><div class="brand">📚 카드 라이브러리</div><button class="iconbtn" id="back">‹</button></div>
+      <div class="topbar"><div class="brand">카드 라이브러리</div><button class="iconbtn" id="back">${ICON('prev', 26)}</button></div>
       <div class="panel" style="margin-bottom:14px;">
         <div style="font-family:'Jua';font-size:20px;">등록된 카드 ${cardIndex.length}종</div>
         <div style="font-size:14px;color:var(--ink-soft);margin-top:4px;">카드를 누르면 획득 연출을 미리 볼 수 있어요<br>🔗 아이콘을 누르면 그 카드를 선물하는 링크가 복사돼요</div>
@@ -6171,30 +6171,30 @@
   <script src="reward2d.js?v=1"></script>
   <script src="reward.js?v=1"></script>
   <script src="benchmark.js?v=9"></script>
-  <script src="coop.js?v=6"></script>
+  <script src="coop.js?v=7"></script>
   <script src="recall.js?v=3"></script>
-  <script src="radio.js?v=5"></script>
-  <script src="glass.js?v=14"></script>
+  <script src="radio.js?v=6"></script>
+  <script src="glass.js?v=15"></script>
   <script src="weather.js?v=8"></script>
-  <script src="wardrobe.js?v=6"></script>
+  <script src="wardrobe.js?v=7"></script>
   <script src="pet3d_props.js?v=1"></script>
   <script src="pet3d_people.js?v=1"></script>
   <script src="pet3d.js?v=1"></script>
   <script src="pet.js?v=25"></script>
-  <script src="video.js?v=4"></script>
+  <script src="video.js?v=5"></script>
   <script src="clean.js?v=9"></script>
-  <script src="why.js?v=12"></script>
-  <script src="train.js?v=3"></script>
+  <script src="why.js?v=13"></script>
+  <script src="train.js?v=4"></script>
   <script src="course.js?v=1"></script>
   <script src="monster_models.js?v=1"></script>
   <script src="monster3d.js?v=1"></script>
   <script src="direction_scene.js?v=2"></script>
   <script src="direction_props.js?v=1"></script>
   <script src="direction_3d.js?v=2"></script>
-  <script src="direction_opposite.js?v=2"></script>
-  <script src="direction.js?v=12"></script>
+  <script src="direction_opposite.js?v=3"></script>
+  <script src="direction.js?v=13"></script>
   <script src="context.js?v=4"></script>
-  <script src="news.js?v=17"></script>
+  <script src="news.js?v=18"></script>
   <script src="pwa.js?v=3"></script>
 </body>
 

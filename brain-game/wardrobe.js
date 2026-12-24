@@ -1543,16 +1543,15 @@
     ov.className = 'wr-inv-ov';
 
     const countBy = (cat) => CLOSET_ITEMS.filter((it) => it.cat === cat && w.owned.includes(it.id)).length;
-    const regularOwnedCount = ALL_ITEMS.filter((it) => w.owned.includes(it.id)).length;
 
     ov.innerHTML = `
       <div class="wr-inv-modal" role="dialog" aria-modal="true">
         <div class="wr-inv-head">
           <div>
-            <div style="font-family:'Jua';font-size:21px;color:#0F172A;">🎒 내 아바타 옷장</div>
-            <div style="font-size:12.5px;color:#92400E;font-weight:700;">모자 ${countBy('hat')}/20 · 머플러 ${countBy('muffler')}/20 · 패딩 ${countBy('padding')}종</div>
+            <div class="wr-h">내 옷장</div>
+            <div class="wr-hs">모자 ${countBy('hat')}개 · 머플러 ${countBy('muffler')}개 · 패딩 ${countBy('padding')}벌</div>
           </div>
-          <button type="button" class="iconbtn" id="wrInvCloseTop" style="width:40px;height:40px;font-size:18px;">✕</button>
+          <button type="button" class="iconbtn" id="wrInvCloseTop" aria-label="닫기">${ICON('close', 26)}</button>
         </div>
         <div class="wr-inv-body">
           <div class="wr-mirror-card">
@@ -1561,17 +1560,17 @@
           </div>
 
           <div class="wr-tabs" id="wrTabsBox">
-            <button type="button" class="wr-tab active" data-tab="all">전체 (${regularOwnedCount}/${ALL_ITEMS.length})</button>
-            <button type="button" class="wr-tab" data-tab="padding">🧥 패딩 (${countBy('padding')})</button>
-            <button type="button" class="wr-tab" data-tab="hat">🧢 모자 (${countBy('hat')}/20)</button>
-            <button type="button" class="wr-tab" data-tab="muffler">🧣 머플러 (${countBy('muffler')}/20)</button>
-            <button type="button" class="wr-tab" data-tab="owned">✨ 보유품 (${w.owned.length})</button>
+            <button type="button" class="wr-tab active" data-tab="all">전체</button>
+            <button type="button" class="wr-tab" data-tab="padding">패딩</button>
+            <button type="button" class="wr-tab" data-tab="hat">모자</button>
+            <button type="button" class="wr-tab" data-tab="muffler">머플러</button>
+            <button type="button" class="wr-tab" data-tab="owned">내 옷만</button>
           </div>
 
           <div class="wr-grid" id="wrGridBox"></div>
         </div>
         <div style="padding:10px 14px;border-top:1px solid #E2E8F0;background:#F8FAFC;">
-          <button type="button" class="btn btn-primary" id="wrInvCloseBottom" style="margin:0;padding:12px;font-size:18px;">다 고르셨나요? 닫기</button>
+          <button type="button" class="btn btn-primary" id="wrInvCloseBottom" style="margin:0;padding:12px 12px 16px;font-size:22px;">다 골랐어요</button>
         </div>
       </div>`;
 
@@ -1599,26 +1598,26 @@
       slotsBox.innerHTML = `
         <div class="wr-slot-row">
           <div style="min-width:0;">
-            <div style="font-size:11px;color:#64748B;font-weight:700;">🧥 착용 중인 패딩</div>
-            <div class="wr-slot-name">${pad ? pad.name : '날씨 자동 복장'}</div>
+            <div class="wr-sl">패딩</div>
+            <div class="wr-slot-name">${pad ? pad.name : '날씨에 맞춰 입어요'}</div>
           </div>
           ${pad ? `<button type="button" class="wr-unequip-btn" data-unequip="padding">벗기</button>` : ''}
         </div>
         <div class="wr-slot-row">
           <div style="min-width:0;">
-            <div style="font-size:11px;color:#64748B;font-weight:700;">🧢 착용 중인 모자</div>
-            <div class="wr-slot-name">${hat ? hat.name : '착용 안 함'}</div>
+            <div class="wr-sl">모자</div>
+            <div class="wr-slot-name">${hat ? hat.name : '안 했어요'}</div>
           </div>
           ${hat ? `<button type="button" class="wr-unequip-btn" data-unequip="hat">벗기</button>` : ''}
         </div>
         <div class="wr-slot-row">
           <div style="min-width:0;">
-            <div style="font-size:11px;color:#64748B;font-weight:700;">🧣 착용 중인 머플러</div>
-            <div class="wr-slot-name">${muf ? muf.name : '착용 안 함'}</div>
+            <div class="wr-sl">머플러</div>
+            <div class="wr-slot-name">${muf ? muf.name : '안 했어요'}</div>
           </div>
           ${muf ? `<button type="button" class="wr-unequip-btn" data-unequip="muffler">벗기</button>` : ''}
         </div>
-        <div style="font-size:11.5px;color:#64748B;line-height:1.4;">카드를 누르면 바로 끼거나 입을 수 있어요!</div>`;
+        `;
       slotsBox.querySelectorAll('[data-unequip]').forEach((b) => {
         b.addEventListener('click', () => {
           unequipSlot(b.dataset.unequip, m);
@@ -1649,15 +1648,15 @@
       if (!list.length) {
         if (activeTab === 'padding' && shouldOfferSundayPaddingGift(m)) {
           gridBox.innerHTML = `
-            <div style="grid-column:1/-1;text-align:center;padding:22px 12px;color:#475569;font-size:14.5px;line-height:1.6;">
-              🎁 일요일 완주 특별 선물이 기다리고 있어요!
-              <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="wrOpenGiftFromInv" style="font-size:16px;padding:12px 18px;">🧥 예쁜 패딩 3종 고르러 가기</button></div>
+            <div style="grid-column:1/-1;text-align:center;padding:22px 12px;color:#3B4654;font-size:18px;line-height:1.6;">
+              일요일 특별 선물이<br>기다리고 있어요!
+              <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="wrOpenGiftFromInv" style="font-size:20px;padding:12px 16px 16px;">패딩 고르러 가기</button></div>
             </div>`;
           const gb = gridBox.querySelector('#wrOpenGiftFromInv');
           if (gb) gb.addEventListener('click', () => { closeModal(); showSundayPaddingGiftModal({ member: m }); });
           return;
         }
-        gridBox.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#64748B;font-size:14.5px;line-height:1.6;">아직 모은 의상 아이템이 없어요.<br>오늘의 두뇌운동을 클리어하면 3~4일마다 선물로 도착해요!</div>`;
+        gridBox.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#3B4654;font-size:18px;line-height:1.6;">아직 모은 옷이 없어요.<br>두뇌운동을 하시면<br>3~4일마다 선물로 와요.</div>`;
         return;
       }
 
@@ -1677,20 +1676,18 @@
             : `${MAT_LABELS[it.material]} · ${SIZE_LABELS[it.size]} · ${LEN_LABELS[it.length]}`;
 
         const actionLabel = isEquipped
-          ? '✔️ 착용 중 (누르면 벗기)'
+          ? '벗기'
           : owned
             ? (it.cat === 'padding' ? '입기' : '착용하기')
-            : '미보유';
+            : '';
 
         card.innerHTML = `
           <div style="width:100%;">
             <canvas class="wr-card-cv" width="96" height="76" style="width:82px;height:64px;display:block;margin:0 auto;${owned ? '' : 'filter:grayscale(1) contrast(.55) opacity(.45);'}"></canvas>
-            <div class="wr-item-nm">${owned ? it.name : `🔒 ${it.cat === 'hat' ? '미수집 모자' : '미수집 머플러'}`}</div>
-            <div class="wr-item-meta">${owned ? metaText : '클리어 시 3~4일 1회 랜덤 획득'}</div>
+            <div class="wr-item-nm">${owned ? it.name : it.cat === 'hat' ? '아직 없는 모자' : '아직 없는 머플러'}</div>
+            <div class="wr-item-meta">${owned ? metaText : '두뇌운동을 하시면 선물로 와요'}</div>
           </div>
-          <button type="button" class="wr-item-act ${isEquipped ? 'off' : owned ? 'wear' : 'lock'}">
-            ${actionLabel}
-          </button>`;
+          ${owned ? `<button type="button" class="wr-item-act ${isEquipped ? 'off' : 'wear'}">${actionLabel}</button>` : ''}`;
 
         gridBox.appendChild(card);
         renderItemIconCanvas(card.querySelector('.wr-card-cv'), it);

@@ -10,14 +10,14 @@
   const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
 
   const STATIONS = [
-    { id: 'febc', group: '기독교 방송', emoji: '✝️', name: '극동방송', desc: '서울 FM 106.9 · 찬양과 말씀', url: 'https://mlive3.febc.net/live5/seoulfm/playlist.m3u8' },
-    { id: 'cbs', group: '기독교 방송', emoji: '🙏', name: 'CBS 기독교방송', desc: '표준FM 98.1 · 뉴스와 말씀', url: 'https://m-aac.cbs.co.kr/mweb_cbs981/_definst_/cbs981.stream/playlist.m3u8' },
-    { id: 'cbsm', group: '기독교 방송', emoji: '🎼', name: 'CBS 음악FM', desc: '93.9 · 잔잔한 찬양과 음악', url: 'https://m-aac.cbs.co.kr/mweb_cbs939/_definst_/cbs939.stream/playlist.m3u8' },
-    { id: 'kbs1', group: '뉴스·교양', emoji: '📻', name: 'KBS 1라디오', desc: '뉴스, 시사, 건강 정보', kbs: 21 },
-    { id: 'ytn', group: '뉴스·교양', emoji: '🗞️', name: 'YTN 라디오', desc: '뉴스 전문', url: 'https://radiolive.ytn.co.kr/radio/_definst_/20211118_fmlive/playlist.m3u8' },
-    { id: 'kbs2', group: '음악', emoji: '🎤', name: 'KBS 해피FM', desc: '옛 노래와 트로트, 사연', kbs: 22 },
-    { id: 'kbsc', group: '음악', emoji: '🎻', name: 'KBS 클래식FM', desc: '편안한 클래식', kbs: 24 },
-    { id: 'gugak', group: '음악', emoji: '🥁', name: '국악방송', desc: '국악과 민요', url: 'https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8' },
+    { id: 'febc', group: '기독교 방송', emoji: 'cross', name: '극동방송', desc: '서울 FM 106.9 · 찬양과 말씀', url: 'https://mlive3.febc.net/live5/seoulfm/playlist.m3u8' },
+    { id: 'cbs', group: '기독교 방송', emoji: 'bible', name: 'CBS 기독교방송', desc: '표준FM 98.1 · 뉴스와 말씀', url: 'https://m-aac.cbs.co.kr/mweb_cbs981/_definst_/cbs981.stream/playlist.m3u8' },
+    { id: 'cbsm', group: '기독교 방송', emoji: 'note', name: 'CBS 음악FM', desc: '93.9 · 잔잔한 찬양과 음악', url: 'https://m-aac.cbs.co.kr/mweb_cbs939/_definst_/cbs939.stream/playlist.m3u8' },
+    { id: 'kbs1', group: '뉴스·교양', emoji: 'radio', name: 'KBS 1라디오', desc: '뉴스, 시사, 건강 정보', kbs: 21 },
+    { id: 'ytn', group: '뉴스·교양', emoji: 'news', name: 'YTN 라디오', desc: '뉴스 전문', url: 'https://radiolive.ytn.co.kr/radio/_definst_/20211118_fmlive/playlist.m3u8' },
+    { id: 'kbs2', group: '음악', emoji: 'mic', name: 'KBS 해피FM', desc: '옛 노래와 트로트, 사연', kbs: 22 },
+    { id: 'kbsc', group: '음악', emoji: 'violin', name: 'KBS 클래식FM', desc: '편안한 클래식', kbs: 24 },
+    { id: 'gugak', group: '음악', emoji: 'drum', name: '국악방송', desc: '국악과 민요', url: 'https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8' },
   ];
 
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -143,9 +143,9 @@
       .rd-txt{flex:1;min-width:0;}
       .rd-txt b{display:block;font-family:'Jua';font-size:21px;font-weight:400;}
       .rd-txt small{display:block;font-size:16px;color:var(--ink-soft);margin-top:2px;}
-      .rd-btn{flex:0 0 auto;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:700;font-size:17px;min-width:84px;text-align:center;padding:12px 14px;border-radius:14px;background:#3182F6;color:#fff;transition:background-color .24s cubic-bezier(.22,1,.36,1),transform .18s cubic-bezier(.22,1,.36,1);}
-      .rd-card.on .rd-btn{background:#F04452;}
-      .rd-card.err .rd-btn{background:#D9952A;}
+      .rd-btn{flex:0 0 auto;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:700;font-size:17px;min-width:84px;text-align:center;padding:12px 14px;border-radius:14px;background:#1F66C9;color:#fff;transition:background-color .24s cubic-bezier(.22,1,.36,1),transform .18s cubic-bezier(.22,1,.36,1);}
+      .rd-card.on .rd-btn{background:#C2303D;}
+      .rd-card.err .rd-btn{background:#94600C;}
       @keyframes rdMiniSlideUp{from{opacity:0;transform:translateY(100%);}to{opacity:1;transform:translateY(0);}}
       .rd-mini{position:fixed;left:0;right:0;bottom:0;z-index:250;display:flex;align-items:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#2F2A26;color:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.2);animation:rdMiniSlideUp .34s cubic-bezier(.22,1,.36,1) both;}
       .rd-mini .t{flex:1;min-width:0;font-family:'Jua';font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -173,12 +173,12 @@
             const mine = state.id === s.id;
             btn.classList.toggle('on', mine && state.status !== 'error');
             btn.classList.toggle('err', mine && state.status === 'error');
-            const label = !mine ? '▶ 듣기' : state.status === 'loading' ? '…' : state.status === 'error' ? '다시' : '■ 끄기';
+            const label = !mine ? `${ICON('play', 18)}<span>듣기</span>` : state.status === 'loading' ? '…' : state.status === 'error' ? '다시' : '끄기';
             const sub = mine && statusText() ? statusText() : s.desc;
             const smallEl = btn.querySelector('.rd-txt small');
             const btnEl = btn.querySelector('.rd-btn');
             if (smallEl && smallEl.textContent !== sub) smallEl.textContent = sub;
-            if (btnEl && btnEl.textContent !== label) btnEl.textContent = label;
+            if (btnEl && btnEl.innerHTML !== label) btnEl.innerHTML = label;
           });
           return;
         }
@@ -187,9 +187,9 @@
           if (s.group !== group) { group = s.group; html += `<div class="rd-group nw-enter" style="animation-delay:${Math.min(idx * 24, 180)}ms">${esc(group)}</div>`; }
           const mine = state.id === s.id;
           const cls = mine ? (state.status === 'error' ? 'err' : 'on') : '';
-          const label = !mine ? '▶ 듣기' : state.status === 'loading' ? '…' : state.status === 'error' ? '다시' : '■ 끄기';
+          const label = !mine ? `${ICON('play', 18)}<span>듣기</span>` : state.status === 'loading' ? '…' : state.status === 'error' ? '다시' : '끄기';
           const sub = mine && statusText() ? statusText() : s.desc;
-          html += `<button class="rd-card nw-enter ${cls}" style="animation-delay:${Math.min(idx * 26, 210)}ms" data-id="${esc(s.id)}"><span class="rd-emoji">${s.emoji}</span><span class="rd-txt"><b>${esc(s.name)}</b><small>${esc(sub)}</small></span><span class="rd-btn">${label}</span></button>`;
+          html += `<button class="rd-card nw-enter ${cls}" style="animation-delay:${Math.min(idx * 26, 210)}ms" data-id="${esc(s.id)}"><span class="rd-emoji">${ICON(s.emoji, 32)}</span><span class="rd-txt"><b>${esc(s.name)}</b><small>${esc(sub)}</small></span><span class="rd-btn">${label}</span></button>`;
           idx++;
         }
         el.innerHTML = html + '<div style="text-align:center;color:var(--ink-soft);font-size:16px;padding:6px 0 80px;">홈으로 돌아가면 라디오가 꺼져요.</div>';
@@ -211,7 +211,7 @@
       render() {
         const st = current();
         el.innerHTML = st
-          ? `<div class="rd-mini"><span class="t">${st.emoji} ${esc(st.name)} · ${state.status === 'playing' ? '<span class="rd-live">●</span> 재생 중' : state.status === 'error' ? '연결이 안 돼요' : '연결 중…'}</span><button id="rdStop">■ 끄기</button></div>`
+          ? `<div class="rd-mini"><span class="t">${esc(st.name)} · ${state.status === 'playing' ? '<span class="rd-live">●</span> 재생 중' : state.status === 'error' ? '연결이 안 돼요' : '연결 중…'}</span><button id="rdStop">■ 끄기</button></div>`
           : '';
         const b = el.querySelector('#rdStop');
         if (b) b.addEventListener('click', stop);

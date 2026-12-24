@@ -723,113 +723,9 @@
     return TASKS[rnd(TASKS.length)];
   }
 
-  function injectStyle() {
-    if (!document.getElementById('whyStyle')) {
-      const ws = document.createElement('style');
-      ws.id = 'whyStyle';
-      ws.textContent = `
-        .wy-panel{padding:10px!important;overflow:hidden;}
-        .wy-stage{position:relative;width:100%;min-height:370px;border-radius:20px;overflow:hidden;background:#2C3E50 center/cover no-repeat;box-shadow:0 8px 24px rgba(15,23,42,.18);display:flex;flex-direction:column;justify-content:space-between;transition:background-position .6s ease;}
-        .wy-stage.at-boss{background-position:32% center;}
-        .wy-stage.at-jr{background-position:68% center;}
-        .wy-stage::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.38) 0%,rgba(15,23,42,.04) 36%,rgba(15,23,42,.62) 100%);pointer-events:none;z-index:1;}
-        .wy-stage.shake{animation:wyShake .45s ease;}
-        .wy-hud{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px 0;flex-wrap:wrap;}
-        .wy-badge{background:rgba(15,23,42,.72);backdrop-filter:blur(6px);color:#fff;font-family:'Jua';font-size:15px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);}
-        .wy-badge.loc{background:rgba(255,255,255,.92);color:#191F28;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15);}
-        .wy-mysay{position:relative;z-index:4;align-self:flex-end;max-width:86%;margin:6px 12px 0;background:#FEE500;color:#191F28;border:2px solid #F5C400;border-radius:16px 16px 4px 16px;padding:8px 13px;font-size:17px;font-weight:700;line-height:1.4;word-break:keep-all;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.18);animation:pop .25s ease;}
-        .wy-mysay[hidden]{display:none;}
-        .wy-actor-layer{position:relative;z-index:2;height:225px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;margin-top:auto;}
-        .wy-char-img{height:245px;width:auto;max-width:78%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.38));transform-origin:bottom center;transition:transform .3s ease;}
-        .wy-char-img.enter{animation:wyCharIn .35s cubic-bezier(.2,.8,.2,1);}
-        .wy-char-img.talk{animation:wyTalk .4s ease;}
-        .wy-char-img.angry{animation:wyShake .45s ease;filter:drop-shadow(0 0 16px rgba(240,68,82,.75));}
-        .wy-char-img.happy{animation:wyHappy .6s ease;}
-        @keyframes wyCharIn{from{opacity:0;transform:translateY(18px) scale(.95);}to{opacity:1;transform:translateY(0) scale(1);}}
-        @keyframes wyTalk{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.02);}}
-        @keyframes wyHappy{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px) rotate(-2deg);}75%{transform:translateY(-5px) rotate(2deg);}}
-        .wy-mood{position:absolute;top:12px;right:18%;font-size:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.28));animation:pop .3s ease;}
-        .wy-mood[hidden]{display:none;}
-        .wy-dlg{position:relative;z-index:3;margin:-18px 8px 8px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border:3px solid #D0DDF0;border-radius:18px;padding:18px 14px 14px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.22);}
-        .wy-dlg.boss{border-color:#68A0FF;background:rgba(244,248,255,.97);}
-        .wy-dlg.angry{border-color:#F04452;background:#FFF0F1;}
-        .wy-dlg.happy{border-color:#2FA28E;background:#EEFAF6;}
-        .wy-dlg-who{position:absolute;top:-16px;left:14px;display:inline-flex;align-items:center;gap:6px;background:#1E56A0;color:#fff;font-family:'Jua';font-size:17px;padding:4px 14px;border-radius:999px;box-shadow:0 3px 8px rgba(0,0,0,.18);}
-        .wy-dlg.jr .wy-dlg-who{background:#1F7A68;}
-        .wy-dlg.angry .wy-dlg-who{background:#D92D3A;}
-        .wy-dlg-text{font-size:20px;line-height:1.5;font-weight:700;color:#191F28;word-break:keep-all;min-height:1.5em;}
-        .wy-dlg.angry .wy-dlg-text{color:#B0202E;}
-        .wy-ctx-strip{margin-top:8px;background:#F3F7FF;border:2px solid #BFD4FF;border-radius:14px;padding:10px 12px;text-align:left;font-size:17px;line-height:1.45;color:#1E3A6E;word-break:keep-all;}
-        .wy-ctx-strip b{font-family:'Jua';font-size:18px;color:#154291;display:block;margin-bottom:2px;}
-        .wy-help-bar{display:flex;gap:8px;margin-top:8px;}
-        .wy-help-btn{flex:1;border:2px solid #CBD5E1;background:#fff;border-radius:14px;padding:11px 10px;font-family:'Jua';font-size:17px;color:#1E293B;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.05);word-break:keep-all;line-height:1.3;}
-        .wy-help-btn.explain{background:#FFF9DB;border-color:#F59F00;color:#7C4A00;}
-        .wy-help-btn.explain.open{background:#F59F00;color:#fff;}
-        .wy-help-btn.restart{background:#EEF4FF;border-color:#68A0FF;color:#1E56A0;}
-        .wy-help-btn:active{transform:scale(.98);}
-        .wy-detail{margin-top:8px;background:#FFFDF5;border:3px solid #F59F00;border-radius:18px;padding:14px;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:pop .25s ease;}
-        .wy-detail[hidden]{display:none;}
-        .wy-detail-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px dashed #FCD34D;}
-        .wy-detail-title{font-family:'Jua';font-size:20px;color:#7C4A00;}
-        .wy-detail-close{border:0;background:#FDE68A;color:#7C4A00;font-family:'Jua';font-size:16px;padding:5px 12px;border-radius:999px;cursor:pointer;}
-        .wy-detail-sec{background:#fff;border:1px solid #F3E8C8;border-radius:14px;padding:11px 12px;margin-bottom:8px;font-size:18px;line-height:1.5;color:#191F28;word-break:keep-all;}
-        .wy-detail-sec:last-child{margin-bottom:0;}
-        .wy-detail-sec-hd{font-family:'Jua';font-size:18px;color:#92400E;margin-bottom:4px;}
-        .wy-detail-step{padding:5px 0;border-top:1px dashed #E5E7EB;font-size:17px;}
-        .wy-detail-step:first-of-type{border-top:0;}
-        .wy-log-wrap{margin-top:12px;border-top:1px dashed #D5DCE2;padding-top:8px;}
-        .wy-log-wrap summary{cursor:pointer;font-family:'Jua';font-size:16px;color:#4E5968;padding:6px 4px;text-align:left;user-select:none;}
-        .wy-chat{background:#B2C7DA;border-radius:18px;padding:14px 10px;min-height:160px;max-height:36vh;overflow-y:auto;margin-top:6px;}
-        .wy-chat.shake{animation:wyShake .45s ease;}
-        @keyframes wyShake{0%,100%{transform:translateX(0);}20%{transform:translateX(-9px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(4px);}}
-        .wy-row{display:flex;gap:8px;margin:8px 0;align-items:flex-start;}
-        .wy-row.me{justify-content:flex-end;}
-        .wy-face{flex:0 0 42px;width:42px;height:42px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;}
-        .wy-name{font-size:13px;color:#3A4A5A;margin-bottom:2px;text-align:left;}
-        .wy-b{max-width:78%;background:#fff;border-radius:4px 16px 16px 16px;padding:10px 13px;font-size:19px;line-height:1.5;color:#191F28;word-break:keep-all;text-align:left;animation:pop .25s ease;}
-        .wy-row.me .wy-b{background:#FEE500;border-radius:16px 4px 16px 16px;}
-        .wy-row.boss .wy-b{background:#EEF4FF;border:2px solid #9EC1FF;}
-        .wy-row.angry .wy-b{background:#FFECEC;border:2px solid #F04452;color:#B0202E;font-weight:700;}
-        .wy-row.happy .wy-b{background:#E8F7F2;border:2px solid #8FD3C2;}
-        .wy-move{text-align:center;font-size:14px;color:#3A4A5A;margin:12px 0 6px;font-weight:700;}
-        .wy-move span{background:rgba(255,255,255,.6);border-radius:999px;padding:4px 12px;}
-        .wy-tip{margin:10px 2px 0;background:#FFF4E5;border:2px solid #FFC56B;border-radius:14px;padding:10px 12px;font-family:'Jua';font-size:18px;line-height:1.5;color:#8A5300;text-align:left;}
-        .wy-tip.good{background:#E8F7F2;border-color:#8FD3C2;color:#1E6B5C;}
-        .wy-tip.bad{background:#FFECEC;border-color:#F04452;color:#B0202E;}
-        .wy-ask{font-family:'Jua';font-size:18px;margin:12px 2px 8px;text-align:left;color:#333D4B;}
-        .wy-opt{display:block;width:100%;text-align:left;border:2px solid #D0D8E2;background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:9px;font-size:19px;line-height:1.45;color:#191F28;cursor:pointer;word-break:keep-all;box-shadow:0 2px 6px rgba(0,0,0,.04);}
-        .wy-opt:active{transform:scale(.98);}
-        .wy-opt.gone{opacity:.35;pointer-events:none;}
-        .wy-report{display:block;width:100%;border:0;border-radius:16px;background:#3182F6;color:#fff;font-weight:700;font-size:19px;padding:15px;margin-top:6px;cursor:pointer;}
-        .wy-report.pulse{animation:wyPulse 1.2s ease-in-out infinite;}
-        @keyframes wyPulse{0%,100%{box-shadow:0 0 0 0 rgba(49,130,246,.5);}50%{box-shadow:0 0 0 8px rgba(49,130,246,0);}}
-      `;
-      document.head.appendChild(ws);
-    }
-    if (document.getElementById('trainStyle')) return;
-    const st = document.createElement('style');
-    st.id = 'trainStyle';
-    st.textContent = `
-      .stage-bar.train-bar{background:linear-gradient(135deg,#E67E22,#D35400);}
-      .tr-step-list{margin:10px 0;display:flex;flex-direction:column;gap:8px;}
-      .tr-step-card{display:flex;align-items:center;gap:10px;background:#FFFDF7;border:2px solid #F59F00;border-radius:14px;padding:12px 14px;font-size:19px;font-weight:700;color:#191F28;text-align:left;line-height:1.4;word-break:keep-all;box-shadow:0 2px 6px rgba(0,0,0,.04);animation:pop .25s ease;}
-      .tr-step-num{flex:0 0 32px;height:32px;border-radius:999px;background:#F59F00;color:#fff;font-family:'Jua';font-size:18px;display:flex;align-items:center;justify-content:center;}
-      .tr-step-ico{font-size:26px;flex:0 0 32px;text-align:center;}
-      .tr-progress-box{margin:10px 0 6px;background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:16px;padding:10px 12px;text-align:left;}
-      .tr-progress-hd{font-family:'Jua';font-size:16px;color:#475569;margin-bottom:6px;}
-      .tr-progress-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#fff;border:1px solid #E2E8F0;margin-bottom:5px;font-size:17px;font-weight:700;color:#1E293B;}
-      .tr-progress-row:last-child{margin-bottom:0;}
-      .tr-progress-row.ok{background:#ECFDF5;border-color:#6EE7B7;color:#065F46;}
-      .tr-progress-row.bad{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B;}
-      .tr-mode-switch{display:flex;gap:6px;margin-top:8px;}
-      .tr-mode-pill{flex:1;border:2px solid #CBD5E1;background:#F8FAFC;border-radius:12px;padding:9px 8px;font-family:'Jua';font-size:16px;color:#475569;cursor:pointer;}
-      .tr-mode-pill.active{background:#FFF4E6;border-color:#F59F00;color:#B45309;}
-    `;
-    document.head.appendChild(st);
-  }
+  const EXPLAIN = `${ICON('book', 24)}<span>상황 자세히<br>알려주기</span>`;
 
   function play({ onDone, mode } = {}) {
-    injectStyle();
     clear();
     const initialMode = mode || (hasPendingTeach() ? 'teach' : 'learn');
     const task = pickTaskForToday(initialMode);
@@ -854,15 +750,7 @@
       const srCharUrl = pickChar(task.sr, 'sr');
       const jrCharUrl = pickChar(task.jr, 'jr', srCharUrl);
       const bar = typeof stageBar === 'function' && typeof session !== 'undefined' && session ? stageBar() : '';
-      const catBadge = task.cat === 'cook' ? '🍳 요리·레시피' : '🛎️ 고객 응대 순서';
-
-      // whyStyle이 아직 없으면 기본 주입
-      if (!document.getElementById('whyStyle')) {
-        const s = document.createElement('style');
-        s.id = 'whyStyleFallback';
-        s.textContent = `.wy-panel{padding:10px!important;overflow:hidden;}.wy-stage{position:relative;width:100%;min-height:360px;border-radius:20px;overflow:hidden;background:#2C3E50 center/cover no-repeat;display:flex;flex-direction:column;justify-content:space-between;}`;
-        document.head.appendChild(s);
-      }
+      const catBadge = task.cat === 'cook' ? '요리 순서' : '손님 맞이 순서';
 
       const v = el(`
         <div class="fade">
@@ -871,7 +759,7 @@
             <div class="wy-stage at-boss" id="trStage" style="background-image:url('${bgUrl}')">
               <div class="wy-hud">
                 <span class="wy-badge">${catBadge} · ${esc(task.place)}</span>
-                <span class="wy-badge loc" id="trLoc">👩‍🍳 ${esc(srName)}</span>
+                <span class="wy-badge loc" id="trLoc">${esc(srName)}</span>
               </div>
               <div class="wy-mysay" id="trMySay" hidden></div>
               <div class="wy-actor-layer">
@@ -879,30 +767,30 @@
                 <div class="wy-mood" id="trMood" hidden></div>
               </div>
               <div class="wy-dlg boss" id="trDlg">
-                <div class="wy-dlg-who" id="trDlgWho">${srFace} ${esc(srName)}</div>
+                <div class="wy-dlg-who" id="trDlgWho">${esc(srName)}</div>
                 <div class="wy-dlg-text" id="trDlgText"></div>
               </div>
             </div>
             <div class="wy-ctx-strip" id="trCtxStrip">
-              <b>📌 오늘의 과제: [${esc(task.place)}] ${esc(task.title)}</b>
+              <b>오늘의 과제: ${esc(task.title)}</b>
               ${mode === 'learn'
-          ? `${srFace} ${esc(srName)}이 알려주신 4단계 순서를 기억해서 맞을 때까지 직접 해 보세요!`
-          : `어제 ${srFace} ${esc(srName)}께 배운 [${esc(task.title)}] 순서를 ${jrFace} ${esc(jrName)}에게 그대로 가르쳐 주세요!`}
+          ? `${esc(srName)}이 알려주신 4단계 순서를 기억해서 맞을 때까지 직접 해 보세요!`
+          : `어제 ${esc(srName)}께 배운 '${esc(task.title)}' 순서를 ${esc(jrName)}에게 그대로 가르쳐 주세요!`}
             </div>
             <div class="wy-help-bar">
-              <button type="button" class="wy-help-btn explain" id="trExplainBtn">📖 상황 자세히 알려주기</button>
-              <button type="button" class="wy-help-btn restart" id="trRestartBtn">🎬 처음부터 상황극 시작</button>
+              <button type="button" class="wy-help-btn explain" id="trExplainBtn">${EXPLAIN}</button>
+              <button type="button" class="wy-help-btn restart" id="trRestartBtn">${ICON('retry', 24)}<span>처음부터<br>상황극 시작</span></button>
             </div>
             <div class="tr-mode-switch">
-              <button type="button" class="tr-mode-pill ${mode === 'learn' ? 'active' : ''}" id="trModeLearn">👩‍🍳 선배님께 일 배우기</button>
-              <button type="button" class="tr-mode-pill ${mode === 'teach' ? 'active' : ''}" id="trModeTeach">👩‍🏫 후배에게 교육 시키기</button>
+              <button type="button" class="tr-mode-pill ${mode === 'learn' ? 'active' : ''}" id="trModeLearn">선배님께<br>일 배우기</button>
+              <button type="button" class="tr-mode-pill ${mode === 'teach' ? 'active' : ''}" id="trModeTeach">후배에게<br>교육 시키기</button>
             </div>
             <div class="wy-detail" id="trDetail" hidden></div>
             <div id="trProgress"></div>
             <div id="trTip"></div>
             <div id="trArea"></div>
             <details class="wy-log-wrap">
-              <summary>📜 지금까지 나눈 대화 다시 보기</summary>
+              <summary>지금까지 나눈 대화 다시 보기</summary>
               <div class="wy-chat" id="trChat"></div>
             </details>
           </div>
@@ -928,17 +816,17 @@
       let lastSpeaker = 'sr';
 
       const scroll = () => { chat.scrollTop = chat.scrollHeight; };
-      const tip = (html, cls) => { tipEl.innerHTML = html ? `<div class="wy-tip ${cls || ''}">${html}</div>` : ''; };
+      const tip = (html, cls) => { tipEl.innerHTML = html ? `<div class="wy-tip ${cls || ''}">${ICON(cls === 'good' ? 'check' : 'hint', 26)}<span>${ICON.plain(html)}</span></div>` : ''; };
 
       function say(who, text, mood) {
         const isSr = who === 'sr';
         chat.insertAdjacentHTML('beforeend', who === 'me'
           ? `<div class="wy-row me"><div class="wy-b">${esc(text)}</div></div>`
-          : `<div class="wy-row ${isSr ? 'boss' : ''} ${mood || ''}"><div class="wy-face">${isSr ? srFace : jrFace}</div><div><div class="wy-name">${esc(isSr ? srName : jrName)}</div><div class="wy-b">${esc(text)}</div></div></div>`);
+          : `<div class="wy-row ${isSr ? 'boss' : ''} ${mood || ''}"><div class="wy-face">${ICON('user', 26)}</div><div><div class="wy-name">${esc(isSr ? srName : jrName)}</div><div class="wy-b">${esc(text)}</div></div></div>`);
         scroll();
         if (who === 'me') {
           mySayEl.hidden = false;
-          mySayEl.textContent = `🗣️ 나: "${text}"`;
+          mySayEl.textContent = `나: ${text}`;
           return;
         }
         const targetUrl = isSr ? srCharUrl : jrCharUrl;
@@ -951,31 +839,29 @@
         charImgEl.className = 'wy-char-img';
         void charImgEl.offsetWidth;
         charImgEl.classList.add(mood === 'angry' ? 'angry' : mood === 'happy' ? 'happy' : switched ? 'enter' : 'talk');
-        if (mood === 'angry') { moodEl.hidden = false; moodEl.textContent = '😠'; }
-        else if (mood === 'happy') { moodEl.hidden = false; moodEl.textContent = '😊'; }
-        else if (!isSr) { moodEl.hidden = false; moodEl.textContent = '📝'; }
-        else { moodEl.hidden = true; }
+        moodEl.hidden = mood !== 'happy';
+        if (mood === 'happy') moodEl.innerHTML = ICON.game(['heart', '#D14A72'], 46);
         dlgEl.className = `wy-dlg ${isSr ? 'boss' : 'jr'} ${mood || ''}`;
-        dlgWhoEl.textContent = `${isSr ? srFace : jrFace} ${isSr ? srName : jrName}`;
+        dlgWhoEl.textContent = `${isSr ? srName : jrName}`;
         dlgTextEl.textContent = text;
       }
 
       function renderDetail() {
         if (detailEl.hidden) return;
         const roleHtml = mode === 'learn'
-          ? `👩‍🍳 여기는 <b>${esc(task.place)}</b>이에요.<br>선배인 <b>${esc(srName)}</b>이 <b>[${esc(task.title)}]</b> 순서를 한 번 알려주시면, 그 순서를 잘 외웠다가 틀리지 않고 끝까지 해 보는 역할이에요.<br>오늘 잘 배워 두면 <b>내일 새로 오는 후배(${esc(jrName)})</b>에게 그대로 가르쳐 주게 돼요!`
-          : `👩‍🏫 여기는 <b>${esc(task.place)}</b>이에요.<br>어제 <b>${esc(srName)}</b>께 배운 <b>[${esc(task.title)}]</b> 순서를 기억해서 오늘 신입 후배 <b>${esc(jrName)}</b>에게 차례대로 알려주는 역할이에요.<br>내가 알려준 대로 후배가 선배님께 가서 <b>검토(심사)</b>를 받으니 정확히 알려줘야 해요!`;
+          ? `여기는 <b>${esc(task.place)}</b>이에요.<br>선배인 <b>${esc(srName)}</b>이 <b>'${esc(task.title)}'</b> 순서를 한 번 알려주시면, 그 순서를 잘 외웠다가 틀리지 않고 끝까지 해 보는 역할이에요.<br>오늘 잘 배워 두면 <b>내일 새로 오는 후배(${esc(jrName)})</b>에게 그대로 가르쳐 주게 돼요!`
+          : `여기는 <b>${esc(task.place)}</b>이에요.<br>어제 <b>${esc(srName)}</b>께 배운 <b>'${esc(task.title)}'</b> 순서를 기억해서 오늘 신입 후배 <b>${esc(jrName)}</b>에게 차례대로 알려주는 역할이에요.<br>내가 알려준 대로 후배가 선배님께 가서 <b>검토(심사)</b>를 받으니 정확히 알려줘야 해요!`;
         const nowHtml = phase === 'study'
-          ? `화면 아래에 적힌 <b>1번부터 ${task.steps.length}번까지의 순서</b>를 눈으로 천천히 읽고 외우신 뒤, 파란 시작 버튼을 눌러 주세요.`
+          ? `화면 아래에 적힌 <b>1번부터 ${task.steps.length}번까지의 순서</b>를 눈으로 천천히 읽고 외우신 뒤, 초록 버튼을 눌러 주세요.`
           : phase === 'do'
-            ? `방금 선배님께 배운 순서 중 <b>${stepIdx + 1}번째로 해야 할 일</b>을 보기에서 골라 눌러 주세요. 틀리면 선배님께 혼나고 다시 배울 수 있어요!`
+            ? `방금 선배님께 배운 순서 중 <b>${stepIdx + 1}번째로 해야 할 일</b>을 보기에서 골라 눌러 주세요. 틀려도 다시 배울 수 있어요.`
             : phase === 'teach'
-              ? `후배 <b>${esc(jrName)}</b>에게 <b>${stepIdx + 1}번째로 해야 할 일</b>을 골라 알려주세요. 기억이 안 나면 [💡 선배님께 다시 여쭤보기]를 누르셔도 돼요.`
+              ? `후배 <b>${esc(jrName)}</b>에게 <b>${stepIdx + 1}번째로 해야 할 일</b>을 골라 알려주세요. 기억이 안 나면 [선배님께 다시 여쭤보기]를 누르셔도 돼요.`
               : `모든 과정을 잘 마치셨어요! 아래 버튼을 눌러 다음으로 넘어가세요.`;
         detailEl.innerHTML = `
           <div class="wy-detail-head">
-            <span class="wy-detail-title">📖 이번 상황 쉽게 이해하기</span>
-            <button type="button" class="wy-detail-close" id="trDetailClose">닫기 ✕</button>
+            <span class="wy-detail-title">이번 상황 쉽게 이해하기</span>
+            <button type="button" class="wy-detail-close" id="trDetailClose">${ICON('close', 20)}<span>닫기</span></button>
           </div>
           <div class="wy-detail-sec">
             <div class="wy-detail-sec-hd">① 어디서 무슨 역할을 하나요?</div>
@@ -983,11 +869,11 @@
           </div>
           <div class="wy-detail-sec">
             <div class="wy-detail-sec-hd">② 등장인물 소개</div>
-            <div><b>${srFace} ${esc(srName)}(선배님):</b> 나에게 일을 가르쳐 주시고, 후배가 잘하는지 검토해 칭찬하거나 꾸중하시는 분</div>
-            <div style="margin-top:5px;"><b>${jrFace} ${esc(jrName)}(신입 후배):</b> 나에게 일하는 순서를 배워서 선배님께 검사받는 후배</div>
+            <div><b>${esc(srName)}(선배님):</b> 나에게 일을 가르쳐 주시고, 후배가 잘하는지 검토해 칭찬하거나 꾸중하시는 분</div>
+            <div style="margin-top:5px;"><b>${esc(jrName)}(신입 후배):</b> 나에게 일하는 순서를 배워서 선배님께 검사받는 후배</div>
           </div>
-          <div class="wy-detail-sec" style="background:#EEF4FF;border-color:#9EC1FF;">
-            <div class="wy-detail-sec-hd" style="color:#1E56A0;">③ 지금 어떻게 하면 되나요?</div>
+          <div class="wy-detail-sec" data-now>
+            <div class="wy-detail-sec-hd">③ 지금 어떻게 하면 되나요?</div>
             ${nowHtml}
           </div>`;
         const cBtn = detailEl.querySelector('#trDetailClose');
@@ -998,7 +884,7 @@
         const open = typeof forceOpen === 'boolean' ? forceOpen : detailEl.hidden;
         detailEl.hidden = !open;
         explainBtn.classList.toggle('open', open);
-        explainBtn.textContent = open ? '📖 상황 설명 접기 ▲' : '📖 상황 자세히 알려주기';
+        explainBtn.innerHTML = open ? `${ICON('close', 24)}<span>상황 설명<br>접기</span>` : EXPLAIN;
         if (open) renderDetail();
       }
       explainBtn.addEventListener('click', () => toggleDetail());
@@ -1011,13 +897,13 @@
         pickedSteps = [];
         progEl.innerHTML = '';
         mySayEl.hidden = true;
-        locEl.textContent = `👩‍🍳 ${srName}의 시범`;
+        locEl.textContent = `${srName}의 시범`;
         say('sr', isRetry
-          ? `다시 한 번 [${task.title}] 순서를 처음부터 알려드릴게요! 이번엔 순서가 헷갈리지 않게 꼭 외워 보세요!`
-          : `잘 오셨어요! 오늘 배울 일은 [${task.title}]예요. 제가 딱 한 번 순서를 알려드릴 테니 잘 기억했다가 똑같이 해 보세요. 내일 후배가 오면 그대로 알려주셔야 해요!`);
-        tip('👀 <b>1번부터 4번까지 순서</b>를 눈으로 천천히 읽고 기억한 뒤 아래 버튼을 눌러 주세요.');
+          ? `다시 한 번 '${task.title}' 순서를 처음부터 알려드릴게요! 이번엔 순서가 헷갈리지 않게 꼭 외워 보세요!`
+          : `잘 오셨어요! 오늘 배울 일은 '${task.title}'예요. 제가 딱 한 번 순서를 알려드릴 테니 잘 기억했다가 똑같이 해 보세요. 내일 후배가 오면 그대로 알려주셔야 해요!`);
+        tip('<b>1번부터 4번까지 순서</b>를 눈으로 천천히 읽고 기억한 뒤 아래 버튼을 눌러 주세요.');
         area.innerHTML = `
-          <div class="wy-ask">📋 ${esc(srName)}이 알려주시는 [${esc(task.title)}] 순서</div>
+          <div class="wy-ask">${esc(srName)}이 알려주시는 '${esc(task.title)}' 순서</div>
           <div class="tr-step-list">
             ${task.steps.map(([ico, txt], i) => `
               <div class="tr-step-card">
@@ -1026,9 +912,7 @@
                 <div>${esc(txt)}</div>
               </div>`).join('')}
           </div>
-          <button class="wy-report pulse" type="button" id="trStartDo" style="margin-top:10px;">
-            ${task.cat === 'cook' ? '🍳 다 외웠어요! 순서대로 만들어 보기 →' : '🛎️ 다 외웠어요! 순서대로 해 보기 →'}
-          </button>`;
+          <button class="btn btn-primary ic wy-go" type="button" id="trStartDo"><span>${task.cat === 'cook' ? '다 외웠어요' : '다 외웠어요'}</span>${ICON('next', 26)}</button>`;
         area.querySelector('#trStartDo').addEventListener('click', () => {
           stepIdx = 0;
           pickedSteps = [];
@@ -1043,28 +927,28 @@
         progEl.innerHTML = `
           <div class="tr-progress-box">
             <div class="tr-progress-hd">${esc(title)}</div>
-            ${list.map((s, i) => `<div class="tr-progress-row ${s.cls || 'ok'}"><span>${i + 1}단계:</span> <span>${s.ico} ${esc(s.txt)}</span></div>`).join('')}
+            ${list.map((s, i) => `<div class="tr-progress-row ${s.cls || 'ok'}"><span>${i + 1}번</span> <span>${s.ico} ${esc(s.txt)}</span></div>`).join('')}
           </div>`;
       }
 
       function askDoStep() {
         phase = 'do';
         renderDetail();
-        locEl.textContent = `🧪 실습 중 (${stepIdx + 1}/${task.steps.length}단계)`;
+        locEl.textContent = `${task.steps.length}가지 중 ${stepIdx + 1}번째`;
         if (stepIdx === 0) {
-          say('sr', `자, 설명을 가렸어요! [${task.title}] 1번째로 해야 할 일은 무엇인가요?`);
+          say('sr', `자, 설명을 가렸어요! '${task.title}' 1번째로 해야 할 일은 무엇인가요?`);
         } else {
           say('sr', `좋아요! 그럼 ${stepIdx + 1}번째로 해야 할 일은 무엇인가요?`);
         }
-        tip(`🤔 방금 배운 순서 중 <b>${stepIdx + 1}번째 할 일</b>을 골라 눌러 주세요.`);
+        tip(`방금 배운 순서 중 <b>${stepIdx + 1}번째 할 일</b>을 골라 눌러 주세요.`);
         const remaining = task.steps.slice(stepIdx).map(([ico, txt], idx) => ({ ico, txt, stepOrder: stepIdx + idx, isCorrect: idx === 0 }));
         const wrongPool = task.wrongs.map(([ico, txt]) => ({ ico, txt, stepOrder: -1, isCorrect: false }));
         const choices = shuffleArr([...remaining, ...shuffleArr(wrongPool).slice(0, 1)]);
 
         area.innerHTML = `
-          <div class="wy-ask">👉 ${stepIdx + 1}번째 순서로 알맞은 것을 고르세요</div>
+          <div class="wy-ask">${stepIdx + 1}번째 순서로 알맞은 것을 고르세요</div>
           ${choices.map((c, i) => `<button class="wy-opt" type="button" data-i="${i}">${c.ico} ${esc(c.txt)}</button>`).join('')}
-          <button class="wy-help-btn explain" type="button" id="trPeekStudy" style="width:100%;margin-top:4px;">💡 기억이 안 나요 · 선배님 설명 다시 보기</button>`;
+          <button class="alt-btn wy-peek" type="button" id="trPeekStudy">${ICON('hint', 26)}<span>기억이 안 나요<br>선배님 설명 다시 보기</span></button>`;
 
         area.querySelector('#trPeekStudy').addEventListener('click', () => {
           peekCount++;
@@ -1085,12 +969,12 @@
           later(() => {
             const correct = task.steps[stepIdx];
             const reason = picked.stepOrder > stepIdx
-              ? `그건 ${picked.stepOrder + 1}번째에 할 일이잖아요! 지금은 ${stepIdx + 1}번째인 '${correct[1]}'부터 해야죠!`
-              : `그런 건 제가 알려드린 적도 없잖아요! ${stepIdx + 1}번째는 '${correct[1]}' 순서예요!`;
-            say('sr', `😠 잠깐만요! 순서가 틀렸어요! ${reason} ${task.scold}`, 'angry');
+              ? `그건 ${picked.stepOrder + 1}번째에 할 일이에요. 지금은 ${stepIdx + 1}번째인 '${correct[1]}'부터예요.`
+              : `그건 순서에 없던 일이에요. ${stepIdx + 1}번째는 '${correct[1]}' 순서예요!`;
+            say('sr', `잠깐만요! 순서가 틀렸어요! ${reason} ${task.scold}`, 'angry');
             stageEl.classList.remove('shake'); void stageEl.offsetWidth; stageEl.classList.add('shake');
-            tip('😓 <b>순서가 틀려서 선배님께 꾸중을 들었어요.</b> 다시 한 번 순서를 배우고 처음부터 맞을 때까지 해 봐요!', 'bad');
-            area.innerHTML = `<button class="wy-report pulse" type="button" id="trRetryLearn">📖 선배님께 다시 배우고 처음부터 해 보기 →</button>`;
+            tip('<b>괜찮아요, 순서만 조금 달랐어요.</b> 다시 배우고 처음부터 해 봐요.', 'bad');
+            area.innerHTML = `<button class="btn btn-primary ic wy-go" type="button" id="trRetryLearn"><span>다시 배우고 해 보기</span>${ICON('next', 26)}</button>`;
             area.querySelector('#trRetryLearn').addEventListener('click', () => showStudyScreen(true));
           }, 500);
           return;
@@ -1099,7 +983,7 @@
         // 정답 단계!
         if (typeof beep === 'function') beep(660, 0.1);
         pickedSteps.push({ ico: picked.ico, txt: picked.txt, cls: 'ok' });
-        renderProgressBox(`✅ 지금까지 순서대로 잘 해낸 일`, pickedSteps);
+        renderProgressBox(`지금까지 순서대로 잘 해낸 일`, pickedSteps);
         stepIdx++;
 
         if (stepIdx < task.steps.length) {
@@ -1113,8 +997,8 @@
           renderDetail();
           if (typeof beep === 'function') beep(880, 0.15);
           if (typeof confetti === 'function') confetti(wrongCount === 0 ? 5 : 3);
-          say('sr', `😊 와, 한 번 알려드렸는데 1번부터 ${task.steps.length}번까지 순서 하나 안 틀리고 완벽해요! 오늘 배운 [${task.title}] 순서를 꼭 기억해 두셨다가, 내일 후배 ${jrName}가 오면 그대로 알려주세요!`, 'happy');
-          tip('🎉 <b>선배님께 크게 칭찬받았어요!</b> 오늘 배운 순서를 잘 기억해 두세요. 내일 신입 후배에게 알려주게 됩니다!', 'good');
+          say('sr', `와, 한 번 알려드렸는데 1번부터 ${task.steps.length}번까지 순서 하나 안 틀리고 완벽해요! 오늘 배운 '${task.title}' 순서를 꼭 기억해 두셨다가, 내일 후배 ${jrName}가 오면 그대로 알려주세요!`, 'happy');
+          tip('<b>선배님께 크게 칭찬받았어요!</b> 오늘 배운 순서를 잘 기억해 두세요. 내일 신입 후배에게 알려주게 됩니다!', 'good');
 
           // 내일 후배 교육용으로 회원 기록에 저장
           if (typeof currentMember !== 'undefined' && currentMember) {
@@ -1124,13 +1008,11 @@
 
           const inCourse = typeof session !== 'undefined' && session && session.stages[session.idx] && session.stages[session.idx].type === 'train';
           const leftNote = inCourse ? '<div class="wy-ask">오늘은 아직 끝나지 않았어요. 게임이 더 남았어요!<br>아래 버튼을 눌러 다음 게임으로 넘어가요.</div>' : '';
-          const nextLabel = inCourse ? '다음 게임 하러 가기 →' : '연습 마치기';
+          const nextLabel = inCourse ? '다음 게임 하러 가기' : '연습 마치기';
           area.innerHTML = `
-            <button class="wy-opt" type="button" id="trTryTeachNow" style="border-color:#F59F00;background:#FFF9DB;font-family:'Jua';text-align:center;">
-              👩‍🏫 방금 배운 걸 지금 바로 후배(${esc(jrName)})에게 가르쳐 보기
-            </button>
+            <button class="alt-btn wy-peek" type="button" id="trTryTeachNow">${ICON('teach', 26)}<span>배운 것을 후배에게<br>지금 가르쳐 보기</span></button>
             ${leftNote}
-            <button class="btn btn-primary" type="button" id="trNext" style="margin-top:6px;font-size:21px;padding:16px;">${nextLabel}</button>`;
+            <button class="btn btn-primary ic wy-go" type="button" id="trNext"><span>${nextLabel}</span>${ICON('next', 26)}</button>`;
           area.querySelector('#trTryTeachNow').addEventListener('click', () => render(task, 'teach'));
           area.querySelector('#trNext').addEventListener('click', finish);
         }, 550);
@@ -1146,9 +1028,9 @@
         mySayEl.hidden = true;
 
         if (showCheatSheetFirst) {
-          locEl.textContent = `👩‍🍳 ${srName}의 재설명`;
-          say('sr', `자, [${task.title}] 순서를 다시 한 번 보여드릴 테니 잘 보시고, 이번엔 후배 ${jrName}에게 정확히 가르쳐 주세요!`);
-          tip('👀 순서를 다시 확인하셨으면 아래 버튼을 눌러 후배에게 알려주세요.');
+          locEl.textContent = `${srName}의 재설명`;
+          say('sr', `자, '${task.title}' 순서를 다시 한 번 보여드릴 테니 잘 보시고, 이번엔 후배 ${jrName}에게 정확히 가르쳐 주세요!`);
+          tip('순서를 다시 확인하셨으면 아래 버튼을 눌러 후배에게 알려주세요.');
           area.innerHTML = `
             <div class="tr-step-list">
               ${task.steps.map(([ico, txt], i) => `
@@ -1158,9 +1040,7 @@
                   <div>${esc(txt)}</div>
                 </div>`).join('')}
             </div>
-            <button class="wy-report pulse" type="button" id="trGoTeachJr" style="margin-top:10px;">
-              🚶 ${esc(jrName)}에게 가서 순서 알려주기 →
-            </button>`;
+            <button class="btn btn-primary ic wy-go" type="button" id="trGoTeachJr"><span>${esc(jrName)}에게 가서 순서 알려주기</span>${ICON('next', 26)}</button>`;
           area.querySelector('#trGoTeachJr').addEventListener('click', () => {
             progEl.innerHTML = '';
             askTeachStep();
@@ -1176,22 +1056,22 @@
       function askTeachStep() {
         phase = 'teach';
         renderDetail();
-        locEl.textContent = `👩‍🏫 후배 교육 중 (${stepIdx + 1}/${task.steps.length}단계)`;
+        locEl.textContent = `${task.steps.length}가지 중 ${stepIdx + 1}번째`;
         if (stepIdx === 0) {
-          say('jr', `선배님! 어제 ${srName}께 [${task.title}] 배우셨죠? 저한테 순서를 알려주시면 그대로 배워서 ${srName}께 검사받을게요! 1번째로 뭘 해야 하나요?`);
+          say('jr', `선배님! 어제 ${srName}께 '${task.title}' 배우셨죠? 저한테 순서를 알려주시면 그대로 배워서 ${srName}께 검사받을게요! 1번째로 뭘 해야 하나요?`);
         } else {
           say('jr', `네, 적어 뒀어요! 그럼 ${stepIdx + 1}번째로는 무엇을 해야 하나요?`);
         }
-        tip(`👩‍🏫 <b>${esc(jrName)}</b>에게 <b>${stepIdx + 1}번째로 해야 할 일</b>을 골라 알려주세요. 다 알려주면 후배가 선배님께 검사받으러 가요!`);
+        tip(`<b>${esc(jrName)}</b>에게 <b>${stepIdx + 1}번째로 해야 할 일</b>을 골라 알려주세요. 다 알려주면 후배가 선배님께 검사받으러 가요!`);
 
         const remaining = task.steps.filter(([ico, txt]) => !pickedSteps.some(p => p.txt === txt)).map(([ico, txt]) => ({ ico, txt }));
         const wrongPool = task.wrongs.filter(([ico, txt]) => !pickedSteps.some(p => p.txt === txt)).map(([ico, txt]) => ({ ico, txt }));
         const choices = shuffleArr([...remaining, ...shuffleArr(wrongPool).slice(0, 1)]);
 
         area.innerHTML = `
-          <div class="wy-ask">👉 후배 ${esc(jrName)}에게 ${stepIdx + 1}번째로 알려줄 일은?</div>
+          <div class="wy-ask">후배 ${esc(jrName)}에게 ${stepIdx + 1}번째로 알려줄 일은?</div>
           ${choices.map((c, i) => `<button class="wy-opt" type="button" data-i="${i}">${c.ico} "${esc(c.txt)}"</button>`).join('')}
-          <button class="wy-help-btn explain" type="button" id="trPeekForTeach" style="width:100%;margin-top:4px;">💡 어제 배운 순서가 헷갈려요 · 선배님께 다시 여쭤보기</button>`;
+          <button class="alt-btn wy-peek" type="button" id="trPeekForTeach">${ICON('hint', 26)}<span>순서가 헷갈려요<br>선배님께 다시 여쭤보기</span></button>`;
 
         area.querySelector('#trPeekForTeach').addEventListener('click', () => {
           peekCount++;
@@ -1207,7 +1087,7 @@
         area.innerHTML = '';
         say('me', `${stepIdx + 1}번째는 "${picked.txt}" 해 주면 돼요.`);
         pickedSteps.push({ ico: picked.ico, txt: picked.txt, cls: 'ok' });
-        renderProgressBox(`📝 내가 후배(${jrName})에게 알려준 순서`, pickedSteps);
+        renderProgressBox(`내가 후배(${jrName})에게 알려준 순서`, pickedSteps);
         stepIdx++;
         if (stepIdx < task.steps.length) {
           later(askTeachStep, 550);
@@ -1216,8 +1096,8 @@
         // 4단계 모두 후배에게 알려줌 -> 선배님 검토(심사) 장면으로!
         later(() => {
           say('jr', `감사합니다 선배님! 알려주신 4가지 순서 그대로 ${srName}께 가서 검토받아 볼게요!`);
-          tip('🔎 이제 후배가 내가 알려준 대로 선배님 앞에서 시연하고 검토를 받습니다!');
-          area.innerHTML = `<button class="wy-report pulse" type="button" id="trGoReview">🔎 ${esc(srName)}께 검토받으러 가기 →</button>`;
+          tip('이제 후배가 내가 알려준 대로 선배님 앞에서 시연하고 검토를 받습니다!');
+          area.innerHTML = `<button class="btn btn-primary ic wy-go" type="button" id="trGoReview"><span>${esc(srName)}께 검토받으러 가기</span>${ICON('next', 26)}</button>`;
           area.querySelector('#trGoReview').addEventListener('click', runSeniorReview);
         }, 550);
       }
@@ -1227,8 +1107,8 @@
         phase = 'review';
         renderDetail();
         area.innerHTML = '';
-        locEl.textContent = `🔎 ${srName}의 검토 시간`;
-        say('sr', `어디 보자, ${jrName}가 어제 제가 알려준 [${task.title}] 순서를 제대로 배웠는지 하나씩 검토해 볼게요!`);
+        locEl.textContent = `${srName}의 검토 시간`;
+        say('sr', `어디 보자, ${jrName}가 어제 제가 알려준 '${task.title}' 순서를 제대로 배웠는지 하나씩 검토해 볼게요!`);
 
         let wrongIdx = -1;
         for (let i = 0; i < task.steps.length; i++) {
@@ -1248,8 +1128,8 @@
             renderDetail();
             if (typeof beep === 'function') beep(880, 0.15);
             if (typeof confetti === 'function') confetti(wrongCount === 0 ? 5 : 3);
-            say('sr', `😊 합격이에요! ${jrName}가 순서 하나 안 틀리고 완벽하게 해내네요! 어제 배운 걸 잊지 않고 오늘 후배 교육까지 완벽하게 시켜 주셔서 정말 고맙고 든든합니다! 최고예요! 👍`, 'happy');
-            tip('🎉 <b>후배가 선배님 검토를 완벽히 통과해서 내가 큰 칭찬을 받았어요!</b>', 'good');
+            say('sr', `합격이에요! ${jrName}가 순서 하나 안 틀리고 완벽하게 해내네요! 어제 배운 걸 잊지 않고 오늘 후배 교육까지 완벽하게 시켜 주셔서 정말 고맙고 든든합니다! 최고예요! `, 'happy');
+            tip('<b>후배가 선배님 검토를 완벽히 통과해서 내가 큰 칭찬을 받았어요!</b>', 'good');
 
             if (typeof currentMember !== 'undefined' && currentMember && currentMember.trainMemory) {
               const wasPendingTeach = hasPendingTeach(currentMember);
@@ -1263,13 +1143,11 @@
 
             const inCourse = typeof session !== 'undefined' && session && session.stages[session.idx] && session.stages[session.idx].type === 'train';
             const leftNote = inCourse ? '<div class="wy-ask">오늘은 아직 끝나지 않았어요. 게임이 더 남았어요!<br>아래 버튼을 눌러 다음 게임으로 넘어가요.</div>' : '';
-            const nextLabel = inCourse ? '다음 게임 하러 가기 →' : '연습 마치기';
+            const nextLabel = inCourse ? '다음 게임 하러 가기' : '연습 마치기';
             area.innerHTML = `
-              <button class="wy-opt" type="button" id="trLearnNewNext" style="border-color:#3182F6;background:#EEF4FF;font-family:'Jua';text-align:center;">
-                🍳 내일 후배에게 알려줄 새로운 업무도 하나 배워 두기
-              </button>
+              <button class="alt-btn wy-peek" type="button" id="trLearnNewNext">${ICON('teach', 26)}<span>내일 알려줄 새 일도<br>하나 배워 두기</span></button>
               ${leftNote}
-              <button class="btn btn-primary" type="button" id="trNext" style="margin-top:6px;font-size:21px;padding:16px;">${nextLabel}</button>`;
+              <button class="btn btn-primary ic wy-go" type="button" id="trNext"><span>${nextLabel}</span>${ICON('next', 26)}</button>`;
             area.querySelector('#trLearnNewNext').addEventListener('click', () => {
               const nextTask = TASKS[(task.id + 1) % TASKS.length];
               render(nextTask, 'learn');
@@ -1280,15 +1158,15 @@
           // 후배 검토 탈락 -> 내가 선배님께 혼남!
           wrongCount++;
           pickedSteps[wrongIdx].cls = 'bad';
-          renderProgressBox(`❌ 선배님 검토 중 ${wrongIdx + 1}단계에서 걸렸어요!`, pickedSteps);
+          renderProgressBox(`선배님 검토 중 ${wrongIdx + 1}번째가 달랐어요`, pickedSteps);
           later(() => {
             if (typeof beep === 'function') beep(220, 0.15);
             const rightStep = task.steps[wrongIdx][1];
             const taughtStep = pickedSteps[wrongIdx].txt;
-            say('sr', `😠 스톱! 아니, 후배한테 왜 순서를 잘못 가르쳐 주셨어요! ${wrongIdx + 1}번째는 '${rightStep}' 순서인데 '${taughtStep}' 하라고 알려주시면 어떡해요! ${task.scold} 제가 다시 알려드릴 테니 잘 기억해서 후배한테 다시 제대로 가르쳐 주세요!`, 'angry');
+            say('sr', `잠깐만요! 순서가 달라요. ${wrongIdx + 1}번째는 '${rightStep}' 순서인데 '${taughtStep}' 하라고 알려주셨네요. ${task.scold} 제가 다시 알려드릴 테니 잘 기억해서 후배한테 다시 제대로 가르쳐 주세요!`, 'angry');
             stageEl.classList.remove('shake'); void stageEl.offsetWidth; stageEl.classList.add('shake');
-            tip(`😓 <b>후배가 선배님 검토에서 떨어져서 내가 혼났어요!</b> 선배님께 순서를 다시 확인하고 후배가 통과할 때까지 다시 가르쳐 주세요.`, 'bad');
-            area.innerHTML = `<button class="wy-report pulse" type="button" id="trReLearnForJr">📖 선배님께 다시 배워서 후배 다시 교육시키기 →</button>`;
+            tip(`<b>괜찮아요, 순서가 하나 달랐어요.</b> 순서를 다시 보고 한 번 더 가르쳐 주세요.`, 'bad');
+            area.innerHTML = `<button class="btn btn-primary ic wy-go" type="button" id="trReLearnForJr"><span>순서 다시 보러 가기</span>${ICON('next', 26)}</button>`;
             area.querySelector('#trReLearnForJr').addEventListener('click', () => startTeachMode(true));
           }, 900);
         }
@@ -1324,8 +1202,8 @@
     const d = iso => { const t = new Date(iso); return `${t.getMonth() + 1}/${t.getDate()}`; };
     const panel = document.createElement('div');
     panel.className = 'admin-panel';
-    panel.innerHTML = `<div class="section-title">👩‍🍳 선배에게 배우고 후배 가르치기 (${log.length}회)</div>
-      ${log.length ? log.slice(0, 12).map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:8px;"><span>${d(r.ts)} · ${r.mode === 'teach' ? '후배교육' : '선배배움'} · ${esc(r.title || '')}</span><span>${r.wrong === 0 ? '⭕ 한 번에 통과' : `실수 ${r.wrong}회`} · ${r.score}점</span></div>`).join('')
+    panel.innerHTML = `<div class="section-title">선배에게 배우고 후배 가르치기 (${log.length}회)</div>
+      ${log.length ? log.slice(0, 12).map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:8px;"><span>${d(r.ts)} · ${r.mode === 'teach' ? '후배교육' : '선배배움'} · ${esc(r.title || '')}</span><span>${r.wrong === 0 ? '한 번에 통과' : `실수 ${r.wrong}회`} · ${r.score}점</span></div>`).join('')
         : '<div style="font-size:14px;color:var(--ink-soft);">아직 기록이 없어요</div>'}`;
     const anchor = detailView.querySelector('#back2');
     if (anchor) anchor.parentNode.insertBefore(panel, anchor); else detailView.appendChild(panel);

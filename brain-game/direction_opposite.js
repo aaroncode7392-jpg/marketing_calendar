@@ -103,7 +103,7 @@
     });
 
     const lesson = ([a, b]) => card(
-      `<div class="do-title">${pairText(a)}</div>${bodySvg([a, b])}<div class="do-sub">${BODY[a]}과 ${BODY[b]},<br>서로 <b>정반대</b>예요.</div>`, '알겠어요, 해 볼게요 →');
+      `<div class="do-title">${pairText(a)}</div>${bodySvg([a, b])}<div class="do-sub">${BODY[a]}과 ${BODY[b]},<br>서로 <b>정반대</b>예요.</div>`, '알겠어요, 해 볼게요');
 
     function ask({ base, guided }) {
       const exp = OPP[base];
@@ -149,12 +149,12 @@
     for (const step of plan) {
       if (!t.alive()) return null;
       if (step.kind === 'lesson') await lesson(step.axis);
-      else if (step.kind === 'ready') await card('<div class="do-title">두 짝을 모두 익히셨어요 👏</div><div class="do-sub">이번에는 노란 테두리 없이 해 봐요.<br>헷갈리면 다시 보여 드릴게요.</div>', '네, 해 볼게요 →');
+      else if (step.kind === 'ready') await card('<div class="do-title">두 짝을 모두 익히셨어요</div><div class="do-sub">이번에는 노란 테두리 없이 해 봐요.<br>헷갈리면 다시 보여 드릴게요.</div>', '네, 해 볼게요');
       else await ask(step);
     }
     if (!t.alive()) return null;
     const result = { q: total, firstOk, wrong, sec: Math.round((Date.now() - startedAt) / 1000) };
-    await card('<div class="do-title">이제 편의점으로 가 봐요! 🏪</div><div class="do-sub">이번에는 <b>시간 막대</b>가 나와요.<br>막대가 다 줄어도 괜찮아요.<br>같은 문제를 다시 보여 드려요.</div>', '편의점 가러 가기 →');
+    await card('<div class="do-title">이제 편의점으로 가 봐요!</div><div class="do-sub">이번에는 <b>시간 막대</b>가 나와요.<br>막대가 다 줄어도 괜찮아요.<br>같은 문제를 다시 보여 드려요.</div>', '편의점 가러 가기');
     return result;
   }
 

@@ -10,7 +10,7 @@
   const CATS = ['전체', '건강', '반려동물', '문화·생활', '스포츠', '정치', '경제', '기독교'];
   // 회원별로 맨 앞에 두고 먼저 보여줄 뉴스 분야
   const FIRST_CAT_BY_MEMBER = { '691105': '반려동물' };
-  const TABS = [['news', '📰', '뉴스'], ['radio', '📻', '라디오'], ['video', '▶️', '유튜브'], ['weather', '☀️', '날씨']];
+  const TABS = [['news', 'news', '뉴스'], ['radio', 'radio', '라디오'], ['video', 'video', '유튜브'], ['weather', 'sun', '날씨']];
   const CAT_COLOR = { '건강': '#2FA28E', '문화·생활': '#D9779B', '스포츠': '#EE7B5B', '정치': '#3F6FB5', '경제': '#B7791F', '기독교': '#6B5B95', '반려동물': '#6E9E3F', '지식·시사': '#3F6FB5', '추억·예능': '#D9779B', '요리': '#B7791F' };
 
   const CACHE_TTL = 3600e3;
@@ -71,13 +71,15 @@
       .nw-paper{background:#fff;border:2px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.08);overflow:hidden;margin-bottom:14px;}
       .nw-mast{position:relative;padding:14px 16px 10px;border-bottom:4px double var(--ink);text-align:center;}
       .nw-back{position:absolute;left:12px;top:12px;border:0;background:#F2F4F6;font-family:var(--tds);font-weight:700;font-size:17px;border-radius:12px;padding:10px 14px;cursor:pointer;color:#4E5968;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
+      .nw-back{display:flex;align-items:center;gap:4px;min-height:48px;color:#2F3B47;}
+      .nw-back .ico+span{margin-left:0;}
       .nw-back:active,.nw-chip:active,.nw-tab:active{transform:scale(.95);}
       .nw-logo{font-family:'Jua';font-size:34px;line-height:1.1;letter-spacing:2px;padding-top:36px;white-space:nowrap;}
       .nw-date{font-size:16px;color:var(--ink-soft);margin-top:4px;}
       .nw-tabs{position:relative;display:flex;gap:4px;margin:14px 14px 4px;padding:4px;background:#F2F4F6;border-radius:18px;}
       .nw-tab-ind{position:absolute;top:4px;bottom:4px;left:0;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.10);pointer-events:none;z-index:0;opacity:0;transition:transform .28s cubic-bezier(.33,1,.68,1),width .28s cubic-bezier(.33,1,.68,1),opacity .18s ease;}
       .nw-tabs.has-ind .nw-tab-ind{opacity:1;}
-      .nw-tab{position:relative;z-index:1;flex:1;min-width:0;border:0;background:transparent;font-family:var(--tds);font-weight:700;font-size:16px;height:62px;border-radius:14px;color:#8B95A1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .24s cubic-bezier(.33,1,.68,1),transform .18s cubic-bezier(.33,1,.68,1);}
+      .nw-tab{position:relative;z-index:1;flex:1;min-width:0;border:0;background:transparent;font-family:var(--tds);font-weight:700;font-size:17px;height:64px;border-radius:14px;color:#55606C;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .24s cubic-bezier(.33,1,.68,1),transform .18s cubic-bezier(.33,1,.68,1);}
       .nw-tab .ic{font-size:22px;line-height:1;transition:transform .24s cubic-bezier(.33,1,.68,1);}
       .nw-tab.on{background:#fff;color:#191F28;box-shadow:0 2px 8px rgba(0,0,0,.12);}
       .nw-tabs.has-ind .nw-tab.on{background:transparent;box-shadow:none;}
@@ -85,7 +87,7 @@
       .nw-chips{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 6px;}
       .nw-chip-ind{position:absolute;top:0;left:0;border-radius:999px;background:#191F28;box-shadow:0 2px 8px rgba(25,31,40,.16);pointer-events:none;z-index:0;opacity:0;transition:transform .28s cubic-bezier(.33,1,.68,1),width .28s cubic-bezier(.33,1,.68,1),height .24s ease,opacity .18s ease;}
       .nw-chips.has-ind .nw-chip-ind{opacity:1;}
-      .nw-chip{position:relative;z-index:1;flex:0 0 auto;border:0;background:#F2F4F6;color:#4E5968;font-family:var(--tds);font-weight:600;font-size:18px;height:46px;padding:0 18px;border-radius:999px;cursor:pointer;transition:background-color .22s ease,color .22s cubic-bezier(.33,1,.68,1),transform .18s cubic-bezier(.33,1,.68,1);}
+      .nw-chip{position:relative;z-index:1;flex:0 0 auto;border:0;background:#F2F4F6;color:#4E5968;font-family:var(--tds);font-weight:600;font-size:18px;height:48px;padding:0 18px;border-radius:999px;cursor:pointer;transition:background-color .22s ease,color .22s cubic-bezier(.33,1,.68,1),transform .18s cubic-bezier(.33,1,.68,1);}
       .nw-chip.on{background:#191F28;color:#fff;}
       .nw-chips.has-ind .nw-chip.on{background:transparent;color:#fff;}
       @keyframes nwElemIn{from{opacity:0;transform:translate3d(0,12px,0);}to{opacity:1;transform:translate3d(0,0,0);}}
@@ -102,10 +104,10 @@
       .nw-row:last-of-type{border-bottom:0;}
       .nw-txt{flex:1;min-width:0;}
       .nw-thumb{flex:0 0 96px;width:96px;height:96px;border-radius:10px;object-fit:cover;background:#EFE6D3;align-self:center;}
-      .nw-tag{display:inline-block;font-family:'Jua';font-size:14px;color:#fff;border-radius:6px;padding:2px 8px;margin-right:6px;vertical-align:1px;}
+      .nw-tag{display:inline-block;font-family:'Jua';font-size:16px;color:#fff;border-radius:6px;padding:2px 8px;margin-right:6px;vertical-align:1px;}
       .nw-title{font-family:'Jua';font-size:21px;line-height:1.38;margin:5px 0 6px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
       .nw-lead .nw-title{-webkit-line-clamp:4;}
-      .nw-meta{font-size:15px;color:var(--ink-soft);}
+      .nw-meta{font-size:16px;color:var(--ink-soft);}
       .nw-card.read .nw-title{color:#A29688;}
       .nw-card.read .nw-thumb,.nw-card.read .nw-img{opacity:.55;}
       .nw-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;padding-left:5px;pointer-events:none;}
@@ -116,12 +118,12 @@
       .nw-video{background:#111;}
       .nw-vbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#111;}
       .nw-vbar button,.nw-vbar a{font-family:var(--tds);font-weight:700;font-size:17px;padding:11px 16px;border-radius:12px;border:0;background:#333D4B;color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap;}
-      .nw-vbar .sp{flex:1;min-width:0;font-size:14px;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      .nw-vbar .sp{flex:1;min-width:0;font-size:16px;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
       .nw-vframe{width:100%;aspect-ratio:16/9;border:0;background:#000;display:block;}
       .nw-vinfo{flex:1;overflow:auto;background:#fff;padding:16px;}
       .nw-vinfo .nw-title{font-size:23px;-webkit-line-clamp:unset;display:block;}
-      .nw-vbtn{display:block;text-align:center;font-family:var(--tds);font-weight:700;font-size:20px;background:#3182F6;color:#fff;border-radius:16px;padding:16px;margin-top:14px;text-decoration:none;}
-      .nw-note{text-align:center;color:var(--ink-soft);font-size:16px;padding:12px 0 4px;}
+      .nw-vbtn{display:block;text-align:center;font-family:var(--tds);font-weight:700;font-size:20px;background:#1F66C9;color:#fff;border-radius:16px;padding:16px;margin-top:14px;text-decoration:none;}
+      .nw-note{text-align:center;color:var(--ink-soft);font-size:17px;line-height:1.5;padding:12px 0 4px;text-wrap:balance;}
       .nw-from-r{animation:nwInR .42s cubic-bezier(.22,.85,.35,1) both;} .nw-from-l{animation:nwInL .42s cubic-bezier(.22,.85,.35,1) both;}
       @keyframes nwInR{from{opacity:0;transform:translate3d(48px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
       @keyframes nwInL{from{opacity:0;transform:translate3d(-48px,0,0);}to{opacity:1;transform:translate3d(0,0,0);}}
@@ -133,9 +135,9 @@
       .nw-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--cream);}
       .nw-bar button,.nw-bar a{font-family:var(--tds);font-weight:700;font-size:17px;padding:11px 16px;border-radius:12px;border:0;background:#F2F4F6;color:#333D4B;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .18s cubic-bezier(.22,1,.36,1);}
       .nw-bar button:active,.nw-bar a:active{transform:scale(.95);}
-      .nw-bar .sp{flex:1;min-width:0;font-size:14px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      .nw-bar .sp{flex:1;min-width:0;font-size:16px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
       .nw-frame{flex:1;width:100%;border:0;background:#fff;}
-      .nw-tip{font-size:14px;color:var(--ink-soft);text-align:center;padding:6px 10px;background:var(--cream);}
+      .nw-tip{font-size:16px;color:var(--ink-soft);text-align:center;padding:6px 10px;background:var(--cream);}
     `;
     document.head.appendChild(st);
   }
@@ -208,11 +210,11 @@
       <div class="nw-peek-inner">
         <div class="nw-paper${isGated ? ' gl-blur' : ''}" style="animation:none;">
           <div class="nw-mast">
-            <button class="nw-back" type="button">← 홈</button>
+            <button class="nw-back" type="button">${ICON('prev', 22)}<span>홈</span></button>
             <div class="nw-logo">오늘의 소식</div>
             <div class="nw-date">${esc(todayText())}</div>
           </div>
-          <div class="nw-tabs">${TABS.map(([t, ic, label]) => `<button class="nw-tab${t === 'news' ? ' on' : ''}" type="button"><span class="ic">${ic}</span>${label}</button>`).join('')}</div>
+          <div class="nw-tabs">${TABS.map(([t, ic, label]) => `<button class="nw-tab${t === 'news' ? ' on' : ''}" type="button"><span class="ic">${ICON(ic, 25)}</span>${label}</button>`).join('')}</div>
           <div class="nw-body">${bodyHtml}</div>
         </div>
       </div>
@@ -248,11 +250,11 @@
     wrap.innerHTML = `
       <div class="nw-paper">
         <div class="nw-mast">
-          <button class="nw-back" id="nwBack">← 홈</button>
+          <button class="nw-back" id="nwBack">${ICON('prev', 22)}<span>홈</span></button>
           <div class="nw-logo">오늘의 소식</div>
           <div class="nw-date">${esc(todayText())}</div>
         </div>
-        <div class="nw-tabs"><div class="nw-tab-ind" aria-hidden="true"></div>${TABS.map(([t, ic, label]) => `<button class="nw-tab${t === 'news' ? ' on' : ''}" data-t="${t}"><span class="ic">${ic}</span>${label}</button>`).join('')}</div>
+        <div class="nw-tabs"><div class="nw-tab-ind" aria-hidden="true"></div>${TABS.map(([t, ic, label]) => `<button class="nw-tab${t === 'news' ? ' on' : ''}" data-t="${t}"><span class="ic">${ICON(ic, 25)}</span>${label}</button>`).join('')}</div>
         <div class="nw-chips" id="nwChips"></div>
         <div class="nw-body" id="nwList"><div class="nw-note">불러오는 중이에요…</div></div>
       </div>
@@ -333,7 +335,7 @@
       if (!data) return;
       const items = cats.news === '전체' ? interleave(data.items) : data.items.filter(it => it.cat === cats.news);
       const stale = Date.now() - Date.parse(data.updated) > STALE_DAYS * 86400e3;
-      list.innerHTML = (stale ? '<div class="nw-note">⚠️ 며칠째 새 소식이 오지 않았어요.</div>' : '')
+      list.innerHTML = (stale ? '<div class="nw-note">며칠째 새 소식이 오지 않았어요.</div>' : '')
         + (items.length ? listHtml(items) : '<div class="nw-note">지금은 보여드릴 소식이 없어요.</div>')
         + '<div class="nw-note nw-enter">누르면 앱 안에서 기사가 열려요. 소식은 매일 아침 새로 바뀌어요.</div>';
     };
@@ -413,7 +415,7 @@
     r.className = 'nw-reader';
     r.innerHTML = `
       <div class="nw-bar">
-        <button id="nwClose">← 닫기</button>
+        <button id="nwClose">${ICON('prev', 22)}<span>닫기</span></button>
         <div class="sp">${esc(it.src)}</div>
         <a href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">새 창 ↗</a>
       </div>

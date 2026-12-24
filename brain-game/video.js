@@ -109,7 +109,7 @@
   function cardHtml(it, seen) {
     const dur = durText(it.dur);
     return `<a class="nw-card nw-vcard${seen ? ' read' : ''}" draggable="false" data-vid="${esc(it.id)}" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
-      <div class="nw-vthumb"><img draggable="false" src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="nw-play">▶</span>${dur ? `<span class="vd-dur">${dur}</span>` : ''}</div>
+      <div class="nw-vthumb"><img draggable="false" src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="nw-play">${ICON('play', 26)}</span>${dur ? `<span class="vd-dur">${dur}</span>` : ''}</div>
       <div class="nw-vtxt"><div class="nw-title">${esc(it.title)}</div><div class="nw-meta">${tagHtml(it)}${esc(it.src)}${it.views ? ` · ${viewsText(it.views)}` : ''} · ${agoText(it.ts)}${seen ? ' · 본 영상' : ''}</div></div>
     </a>`;
   }
@@ -119,12 +119,12 @@
     const st = document.createElement('style');
     st.id = 'videoStyle';
     st.textContent = `
-      .vd-dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font-family:var(--tds,sans-serif);font-weight:700;font-size:14px;padding:3px 7px;border-radius:6px;}
+      .vd-dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font-family:var(--tds,sans-serif);font-weight:700;font-size:16px;padding:2px 8px;border-radius:6px;}
       .nw-vcard .nw-title{margin:8px 0 4px;}
       .nw-vcard.read .nw-vthumb img{opacity:.6;}
       .vd-more{display:block;width:100%;border:0;border-radius:14px;background:#F2F4F6;color:#4E5968;font-family:var(--tds,sans-serif);font-weight:700;font-size:17px;padding:14px;margin:6px 0 10px;cursor:pointer;}
-      .vd-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px;color:#6B7684;font-family:var(--tds,sans-serif);font-size:15px;}
-      .vd-head button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:15px;padding:8px 14px;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
+      .vd-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px;color:#4E5968;font-family:var(--tds,sans-serif);font-size:16px;gap:8px;}
+      .vd-head button{border:0;border-radius:999px;background:#F2F4F6;color:#333D4B;font-family:inherit;font-weight:700;font-size:17px;min-height:48px;padding:8px 14px;flex:none;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
       .vd-head button:active,.vd-more:active{transform:scale(.96);}
       .vd-more{transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s ease;}
       .vd-player{width:100%;aspect-ratio:16/9;background:#000;}
@@ -142,7 +142,7 @@
       const pool = cat === '전체' ? data.items : data.items.filter(it => it.cat === cat);
       if (!pool.length) { el.innerHTML = '<div class="nw-note">지금은 보여드릴 영상이 없어요.</div>'; return; }
       let order = rank(pool), shown = 0, observer = null;
-      el.innerHTML = `<div class="vd-head"><span>영상 ${pool.length}개 · 볼 때마다 새로 섞여요</span><button type="button" class="vd-shuffle">🔄 새로 섞기</button></div><div class="vd-list"></div>`;
+      el.innerHTML = `<div class="vd-head"><span>영상 ${pool.length}개</span><button type="button" class="vd-shuffle">${ICON('retry', 20)}<span>새로 섞기</span></button></div><div class="vd-list"></div>`;
       const listEl = el.querySelector('.vd-list');
       const more = () => {
         const watched = readJson(WATCH_KEY);
@@ -162,7 +162,7 @@
           }
         } else {
           if (observer) observer.disconnect();
-          listEl.insertAdjacentHTML('beforeend', '<div class="nw-note">여기까지 다 봤어요 👏 "새로 섞기"를 누르면 처음부터 다시 섞어요.</div>');
+          listEl.insertAdjacentHTML('beforeend', '<div class="nw-note">여기까지 다 봤어요 "새로 섞기"를 누르면 처음부터 다시 섞어요.</div>');
         }
       };
       el.addEventListener('click', e => {
@@ -209,7 +209,7 @@
     r.className = 'nw-reader nw-video';
     r.innerHTML = `
       <div class="nw-vbar">
-        <button id="nwClose" type="button">← 닫기</button>
+        <button id="nwClose" type="button">${ICON('prev', 22)}<span>닫기</span></button>
         <div class="sp">${esc(it.src)}</div>
         <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>
       </div>
@@ -236,7 +236,7 @@
     // 채널 주인이 앱 안 재생을 막아 둔 영상이면 유튜브로 보내는 버튼을 보여준다
     const blocked = () => {
       const p = r.querySelector('.vd-player'); if (p) p.remove();
-      r.querySelector('#vdBlocked').innerHTML = `<div class="nw-note">이 영상은 앱 안에서 볼 수 없어요.</div><a class="nw-vbtn" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 보기</a>`;
+      r.querySelector('#vdBlocked').innerHTML = `<div class="nw-note">이 영상은 앱 안에서 볼 수 없어요.</div><a class="nw-vbtn" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>`;
     };
     const plainIframe = () => {
       const holder = r.querySelector('#vdPlayer'); if (!holder) return;
