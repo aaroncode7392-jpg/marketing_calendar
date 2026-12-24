@@ -2255,7 +2255,8 @@
     }
   </style>
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="parts.css?v=1">
+  <link rel="stylesheet" href="parts.css?v=2">
+  <link rel="stylesheet" href="games.css?v=1">
   <link rel="stylesheet" href="reward.css?v=1">
   <script src="icons.js?v=2"></script>
 </head>
@@ -3705,6 +3706,17 @@
       else if (stage.type === 'direction') { if (window.DIR) DIR.play({ onDone }); else if (window.TRAIN) TRAIN.play({ onDone, mode: 'learn' }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
       else if (stage.type === 'context') { if (window.CTX) CTX.play({ onDone }); else if (window.WHY) WHY.play({ onDone }); else playSeq({ lv: domainLevel('seq'), mode: 'color', onDone }); }
     }
+    // 아래쪽 말풍선: 아직 맞힌 것이 없을 때는 0이라고 쓰지 않는다
+    const gotText = n => (n ? `지금까지 ${n}개 맞혔어요` : '천천히 하세요');
+    // 문제를 한 줄에 크게: 폭에 맞을 때까지 글씨를 줄인다
+    function fitLine(box, max = 54, min = 26) {
+      let size = max;
+      box.style.fontSize = size + 'px';
+      while (box.scrollWidth > box.clientWidth && size > min) box.style.fontSize = (size -= 2) + 'px';
+    }
+    // 답을 내는 단추: 아빠는 몬스터 공격, 엄마는 강아지 간식
+    const sendLabel = () => (currentMember?.birthdate === '691105' ? `${ICON('paw', 28)}<span>간식 주기</span>` : `${ICON('bolt', 28)}<span>공격</span>`);
+
     // ==========================================================
     // GAME 1: 순간 포착
     // ==========================================================
@@ -3716,7 +3728,7 @@
       let round = 0, totalScore = 0, flash = s0.flash;
       const totalRounds = rounds;
       const maxScore = totalRounds * findCount;
-      const emojiFs = size === 3 ? '38px' : '30px';
+      const emojiFs = size === 3 ? '50px' : '38px';
       let hp = 100; const dmgPerMissile = 100 / (maxScore * 3);
 
       function frame(inner) {
@@ -3724,7 +3736,7 @@
         const v = el(`
       <div class="fade">
         ${stageBar()}
-        <div class="scoreline"><span class="pill">⚡ ${totalRounds}번 중 ${round}번째</span></div>
+        <div class="scoreline"><span class="pill">${totalRounds}번 중 ${round}번째</span></div>
         <div class="panel" style="position:relative;">
           <div class="typing-boss-wrap" style="height:110px; margin-top:-10px; margin-bottom:5px;">
              <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBarPig" style="width:${hp}%"></div><div class="boss-hp-text" id="bossHpTextPig">${Math.round(hp)} / 100</div></div>
@@ -3732,7 +3744,7 @@
           </div>
           <div id="stage">${inner}</div>
         </div>
-        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide" id="sc">맞춘 칸 ${totalScore}</div></div>
+        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide" id="sc">${gotText(totalScore)}</div></div>
       </div>`);
         app.appendChild(v);
         return v.querySelector('#stage');
@@ -3755,7 +3767,7 @@
           cells += `<div class="cell" data-i="${i}" style="font-size:${emojiFs}">${pi >= 0 ? `<span>${emojis[pi]}</span>` : ''}</div>`;
         }
         const stage = frame(`
-      <div id="label" style="font-family:'Jua';font-size:22px;margin-bottom:10px;">잘 보세요! <span style="color:var(--speed)">${findCount}개</span></div>
+      <div id="label" class="gm-ask">잘 보세요! <em>그림 ${findCount}개</em></div>
       <div class="flashgrid" style="grid-template-columns:repeat(${size},1fr);max-width:${size === 3 ? '360px' : '340px'};">${cells}</div>`);
         const grid = stage.querySelector('.flashgrid');
         positions.forEach(p => grid.querySelector(`[data-i="${p}"]`).classList.add('lit'));
@@ -3767,7 +3779,7 @@
       function askWhere(grid, targets) {
         const label = document.querySelector('#label');
         const targetSet = new Set(targets); const selected = new Set(); let done = false;
-        label.innerHTML = `어디에 있었나요?<br><span id="cnt" style="color:var(--speed)">${findCount}개 중 0개 눌렀어요</span>`;
+        label.innerHTML = `어디에 있었나요?<br><em id="cnt">${findCount}개를 눌러 주세요</em>`;
         const cnt = label.querySelector('#cnt');
         grid.querySelectorAll('.cell').forEach(c => {
           c.style.cursor = 'pointer';
@@ -3784,7 +3796,7 @@
             }
             selected.add(i);
             c.classList.add('selected');
-            c.innerHTML = '<span style="font-size:26px;animation:pop .25s ease;">✓</span>';
+            c.innerHTML = `<span class="gm-tick">${ICON('check', 40)}</span>`;
             juiceTap(c);
             fx('pick', c);
             beep(660, 0.08);
@@ -3868,16 +3880,16 @@
               beep(220, 0.15);
             }
             totalScore += roundScore;
-            const sc = document.querySelector('#sc'); if (sc) sc.textContent = '맞춘 칸 ' + totalScore;
+            const sc = document.querySelector('#sc'); if (sc) sc.textContent = gotText(totalScore);
             if (allRight) flash = Math.max(350, flash - 90); else flash = Math.min(1700, flash + 130);
             if (allRight) confetti(2);
 
             if (round === totalRounds && Math.round(hp) > 0) {
-              feedback(allRight ? `${pick(PRAISE)} (${findCount}개 모두 맞았어요)` : `${roundScore}개 맞았어요!`, allRight);
+              feedback(allRight ? `${pick(PRAISE)}<br>${findCount}개 모두 맞혔어요!` : (roundScore ? `${roundScore}개 맞혔어요!` : '괜찮아요, 다음 그림을 잘 보세요'), allRight);
               return;
             }
 
-            feedback(allRight ? `${pick(PRAISE)} (${findCount}개 모두 맞았어요)` : `${roundScore}개 맞았어요!`, allRight);
+            feedback(allRight ? `${pick(PRAISE)}<br>${findCount}개 모두 맞혔어요!` : (roundScore ? `${roundScore}개 맞혔어요!` : '괜찮아요, 다음 그림을 잘 보세요'), allRight);
           }
 
           if (round === 1 && allRight) {
@@ -3891,7 +3903,7 @@
       }
       function feedback(text, good) {
         const stage = document.querySelector('#stage');
-        const fb = el(`<div class="fx-text" style="margin-top:14px;font-family:'Jua';font-size:21px;color:${good ? 'var(--ok)' : 'var(--warn)'}">${text}</div>`);
+        const fb = el(`<div class="fx-text gm-msg ${good ? 'good' : ''}">${text}</div>`);
         stage.appendChild(fb); setTimeout(next, 1100);
       }
       next();
@@ -3909,7 +3921,7 @@
       const deck = shuffle([...faces, ...faces]);
       let first = null, lock = true, moves = 0, matched = 0;
       const cols = 4;
-      const cw = pairs <= 4 ? '80px' : pairs <= 6 ? '68px' : '60px';
+      const cw = pairs <= 4 ? 80 : pairs <= 6 ? 70 : 62;
       clear();
       let cards = '';
       deck.forEach((f, i) => {
@@ -3919,15 +3931,15 @@
     <div class="fade">
       ${stageBar()}
       <div class="scoreline">
-        <span class="pill">짝 ${pairs}쌍</span>
-        <span class="pill" id="mv">뒤집기 0</span>
+        <span class="pill">모두 ${pairs}쌍</span>
+        <span class="pill" id="mv">0번 뒤집음</span>
       </div>
       <div class="typing-boss-wrap" style="height:110px; margin-top:-10px; margin-bottom:5px;">
          <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBarMem" style="width:${hp}%"></div><div class="boss-hp-text" id="bossHpTextMem">${Math.round(hp)} / 100</div></div>
          <div class="typing-boss bat" id="bossMem"></div>
       </div>
-      <div class="memgrid" style="grid-template-columns:repeat(${cols},${cw});">${cards}</div>
-      <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide" id="stMsg" style="color:var(--memory);">🎴 카드 분배 중...</div></div>
+      <div class="memgrid" style="grid-template-columns:repeat(${cols},minmax(0,${cw}px));--fs:${Math.round(cw * .56)}px;">${cards}</div>
+      <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide" id="stMsg">카드를 놓고 있어요</div></div>
     </div>`);
       app.appendChild(v);
 
@@ -3964,8 +3976,7 @@
       if (session) session.memPeek = Math.max(session.memPeek || 0, peekMs);
       const startPlay = () => {
         lock = false;
-        stMsg.textContent = '시작! 짝을 찾아보세요';
-        stMsg.style.color = 'var(--ok)';
+        stMsg.innerHTML = '같은 그림<br>두 장을 찾아보세요';
         fx('ready', grid);
         beep(784, 0.15);
       };
@@ -3976,8 +3987,7 @@
         });
         if (peekMs > 0) {
           cardEls.forEach(c => c.classList.add('flipped'));
-          stMsg.textContent = '👀 잘 보고 위치를 외워보세요!';
-          stMsg.style.color = 'var(--memory)';
+          stMsg.innerHTML = '잘 보고<br>자리를 외워 보세요';
           setTimeout(() => { cardEls.forEach(c => c.classList.remove('flipped')); setTimeout(startPlay, 450); }, peekMs);
         } else {
           startPlay();
@@ -3991,7 +4001,7 @@
           fx('flip', card);
           beep(700 + Math.random() * 200, 0.08);
           if (!first) { first = card; return; }
-          moves++; mv.textContent = '뒤집기 ' + moves;
+          moves++; mv.textContent = `${moves}번 뒤집음`;
           if (first.dataset.f === card.dataset.f) {
             const a = first, b = card;
             first.classList.add('matched'); card.classList.add('matched');
@@ -4094,7 +4104,7 @@
       const v = el(`
     <div class="fade">
       ${stageBar()}
-      <div class="scoreline"><span class="pill" id="lv">${startLen}단계</span></div>
+      <div class="scoreline"><span class="pill" id="lv">순서 ${startLen}개 외우기</span></div>
       ${!isSpecialUser ? `
       <div class="typing-boss-wrap" style="height:110px; margin-top:-10px; margin-bottom:5px;">
          <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBarSeq" style="width:100%"></div><div class="boss-hp-text" id="bossHpTextSeq">100 / 100</div></div>
@@ -4105,7 +4115,7 @@
         <div class="pad p0${icons ? ' pad-icon' : ''}" data-p="0">${icons ? icons[0] : '빨강'}</div><div class="pad p1${icons ? ' pad-icon' : ''}" data-p="1">${icons ? icons[1] : '초록'}</div>
         <div class="pad p2${icons ? ' pad-icon' : ''}" data-p="2">${icons ? icons[2] : '파랑'}</div><div class="pad p3${icons ? ' pad-icon' : ''}" data-p="3">${icons ? icons[3] : '노랑'}</div>
       </div>
-      <div id="seqHint" style="min-height:26px;text-align:center;font-family:'Jua';font-size:19px;color:var(--ink-soft);margin-top:8px;letter-spacing:2px;"></div>
+      <div id="seqHint" class="sq-hint"></div>
       <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide" id="st">잘 보세요</div></div>
     </div>`);
       app.appendChild(v);
@@ -4120,14 +4130,14 @@
             waitNoticeActive = true;
             const w = el(`
           <div class="overlay" style="z-index:80;background:rgba(0,0,0,0.2);">
-            <div class="modal fade" style="text-align:center;padding:20px;border:3px solid var(--warn);">
-              <div style="font-size:36px;margin-bottom:6px;">✋</div>
-              <div style="font-family:'Jua';font-size:22px;color:var(--warn);line-height:1.4;">알려주고 있을 때는<br>누르지 마세요!</div>
+            <div class="modal fade lg-tip">
+              ${ICON.game(['hand', '#A96E12'], 60)}
+              <h2 style="margin-bottom:0;">순서를 보여 드리는 중이에요<br>다 보고 나서 눌러 주세요</h2>
             </div>
           </div>`);
             document.body.appendChild(w);
             beep(220, 0.1);
-            setTimeout(() => { if (w.parentNode) w.remove(); waitNoticeActive = false; }, 1200);
+            setTimeout(() => { if (w.parentNode) w.remove(); waitNoticeActive = false; }, 1600);
           }
           return;
         }
@@ -4139,7 +4149,7 @@
 
         if (input[idx] === seq[idx]) { beep(660, 0.1); } else { flashPad(i); juiceTap(p); return onMistake(); }
         if (input.length === seq.length) {
-          lock = true; stEl.textContent = '좋아요! 😊';
+          lock = true; stEl.textContent = '좋아요!';
           fx('good', padwrap, { star: false });
 
           // 방금 외운 순서 그대로, 누른 색깔에서 빛이 하나씩 날아간다
@@ -4157,7 +4167,7 @@
         }
       }));
       function flashPad(i, dur = Math.max(320, flashMs - 150)) { pads[i].classList.add('on'); beep(freqs[i]); setTimeout(() => pads[i].classList.remove('on'), dur); }
-      function playbackSeq(turnText = '따라 누르세요') {
+      function playbackSeq(turnText = '이제 따라 누르세요') {
         lock = true;
         const showHint = mode === 'color' && roundCount <= 2;
         const hintWords = [];
@@ -4173,7 +4183,7 @@
         }, flashMs);
       }
       function nextLevel() {
-        level++; lvEl.textContent = level + '단계'; stEl.textContent = '잘 보세요';
+        level++; lvEl.textContent = `순서 ${level}개 외우기`; stEl.textContent = '잘 보세요';
         seq.push(rnd(4)); input = []; roundCount++;
         playbackSeq();
       }
@@ -4182,8 +4192,8 @@
         pads.forEach(p => p.classList.remove('on'));
         beep(220, 0.18);
         input = [];
-        stEl.textContent = '다시 보여드릴게요';
-        showRetryNotice(() => playbackSeq('해보세요'));
+        stEl.textContent = '다시 보여 드릴게요';
+        showRetryNotice(() => playbackSeq());
       }
       function finish() {
         pads.forEach(p => p.classList.remove('on'));
@@ -4262,25 +4272,20 @@
         const v = el(`
       <div class="fade">
         ${stageBar()}
-        <div class="scoreline"><span class="pill">🔢 ${total}문제 중 ${q}번째</span></div>
+        <div class="scoreline"><span class="pill">${total}문제 중 ${q}번째</span></div>
         <div class="panel">
           <div class="typing-boss-wrap" style="height:120px; margin-top:-10px; margin-bottom:5px;">
              <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBarMath" style="width:${hp}%"></div><div class="boss-hp-text" id="bossHpTextMath">${Math.round(hp)} / 100</div></div>
              <div class="typing-boss mushroom" id="bossMath"></div>
           </div>
-          <div class="qbox">${p.text} = ?</div>
-          <div class="npdigits" id="npdigits" style="min-height:50px; margin: 16px 0; display:flex; justify-content:center; gap:4px; font-size:36px; font-family:'Jua'; color:var(--ink);"></div>
-          <div class="numpad">
-            ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="npkey" data-k="${n}">${n}</button>`).join('')}
-            <button class="npkey npkey-clear" data-k="clear">지우기</button>
-            <button class="npkey" data-k="0">0</button>
-            <button class="npkey npkey-back" data-k="back">⌫</button>
-          </div>
-          <button class="btn btn-primary" id="submitBtn" style="font-size:24px; padding:14px 24px; margin-top:16px; width:100%; background:var(--warn); color:#fff;">${currentMember?.birthdate === '691105' ? '간식 주기 🐾' : '공격 💥'}</button>
+          <div class="qbox">${p.text} =<span class="ans" id="npdigits"></span></div>
+          ${numpadHtml()}
+          <button class="btn red ic gm-send" id="submitBtn">${sendLabel()}</button>
         </div>
-        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide">맞춘 개수 ${score}</div></div>
+        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide">${gotText(score)}</div></div>
       </div>`);
         app.appendChild(v);
+        fitLine(v.querySelector('.qbox'));
         qShownAt = performance.now();
 
         let digits = '';
@@ -4291,6 +4296,8 @@
             html += `<span class="np-digit${i === digits.length - 1 ? ' just-typed' : ''}">${digits[i]}</span>`;
           }
           digitsEl.innerHTML = html;
+          digitsEl.classList.toggle('on', digits.length > 0);
+          fitLine(digitsEl.parentNode);
         }
 
         v.querySelectorAll('.npkey').forEach(k => {
@@ -4352,11 +4359,12 @@
 
             const finishAction = () => {
               beep(660); score++; if (level < 10) level++;
-              const m = el(`<div class="fx-text" style="margin-top:14px;font-family:'Jua';font-size:22px;color:var(--ok)">${pick(PRAISE)}</div>`);
+              const m = el(`<div class="fx-text gm-msg good">${pick(PRAISE)}</div>`);
               v.querySelector('.panel').appendChild(m); setTimeout(next, 900);
             };
 
-            [qbox, digitsEl].forEach(node => { if (window.FX) FX.dissolve(node); node.classList.add('flown'); });
+            if (window.FX) FX.dissolve(qbox);
+            qbox.classList.add('flown');
 
             if (q === total) {
               playMathFinishCutscene(() => {
@@ -4367,10 +4375,9 @@
             }
           } else {
             digitsEl.classList.add('type-wrong'); beep(220, 0.12);
-            const m = el(`<div class="fx-text err-msg" style="margin-top:14px;font-family:'Jua';font-size:18px;color:var(--warn)">다시 생각해보세요!</div>`);
             const existingErr = v.querySelector('.err-msg');
             if (existingErr) existingErr.remove();
-            v.querySelector('.panel').appendChild(m);
+            v.querySelector('.qbox').after(el('<div class="fx-text gm-msg err-msg">괜찮아요. 다시 한번 계산해 보세요</div>'));
             setTimeout(() => { digitsEl.classList.remove('type-wrong'); digits = ''; updateDigits(); }, 600);
           }
         }
@@ -4406,19 +4413,20 @@
         const v = el(`
       <div class="fade">
         ${stageBar()}
-        <div class="scoreline"><span class="pill">🧮 ${total}문제 중 ${q}번째</span></div>
+        <div class="scoreline"><span class="pill">${total}문제 중 ${q}번째</span></div>
         <div class="panel">
           <div class="typing-boss-wrap" style="height:120px; margin-top:-10px; margin-bottom:5px;">
              <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBarMathHard" style="width:${hp}%"></div><div class="boss-hp-text" id="bossHpTextMathHard">${Math.round(hp)} / 100</div></div>
              <div class="typing-boss mushroom" id="bossMathHard"></div>
           </div>
-          <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px;">천천히 계산해보세요 (시간 제한 없어요)</div>
+          <div class="gm-cap">시간 제한이 없어요. 천천히 푸세요.</div>
           <div class="qbox">${p.text} = ?</div>
           <div class="choices">${p.opts.map(o => `<button class="choice" data-v="${o}">${o}</button>`).join('')}</div>
         </div>
-        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide">맞춘 개수 ${score}</div></div>
+        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide">${gotText(score)}</div></div>
       </div>`);
         app.appendChild(v);
+        fitLine(v.querySelector('.qbox'));
         let answered = false;
         v.querySelectorAll('.choice').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4475,13 +4483,13 @@
                 });
               }
             }
-            else { btn.classList.add('wrongpick'); beep(220, 0.12); const r = v.querySelector(`.choice[data-v="${p.ans}"]`); if (r) r.classList.add('right'); msg(v, '정답은 ' + p.ans + '이에요', false); }
+            else { btn.classList.add('wrongpick'); beep(220, 0.12); const r = v.querySelector(`.choice[data-v="${p.ans}"]`); if (r) r.classList.add('right'); msg(v, `괜찮아요. 답은 ${p.ans}${/[2459]$/.test(p.ans) ? '예요' : '이에요'}`, false); }
           });
         });
       }
       function msg(v, text, good) {
-        const m = el(`<div class="fx-text" style="margin-top:14px;font-family:'Jua';font-size:22px;color:${good ? 'var(--ok)' : 'var(--warn)'}">${text}</div>`);
-        v.querySelector('.panel').appendChild(m); setTimeout(next, good ? 900 : 1300);
+        const m = el(`<div class="fx-text gm-msg ${good ? 'good' : ''}">${text}</div>`);
+        v.querySelector('.panel').appendChild(m); setTimeout(next, good ? 900 : 1900);
       }
       next();
     }
@@ -4505,19 +4513,19 @@
         const v = el(`
       <div class="fade" style="position:relative;">
         ${stageBar()}
-        <div class="scoreline"><span class="pill">✍️ ${total}문장 중 ${q}번째</span></div>
+        <div class="scoreline"><span class="pill">${total}문장 중 ${q}번째</span></div>
         <div class="panel" style="position:relative;">
           <div class="typing-boss-wrap">
              <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBarSlime" style="width:${hp}%"></div><div class="boss-hp-text" id="bossHpTextSlime">${Math.round(hp)} / 100</div></div>
              <div class="typing-boss" id="bossSlime"></div>
           </div>
-          <div style="font-size:13px;color:var(--ink-soft);margin-bottom:6px;">아래 문장을 그대로 따라 써보세요 (시간 제한 없어요)</div>
+          <div class="gm-cap">아래 글을 그대로 따라 써 보세요</div>
           <div class="type-quote" id="quoteText">${target}</div>
-          <textarea id="typeInput" class="type-input" placeholder="여기에 따라 써보세요" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="resize:none; height:120px; line-height:1.5;"></textarea>
-          <div id="typeHint" style="min-height:20px;font-size:14px;color:var(--warn);margin-top:8px;"></div>
-          <button class="btn btn-primary" id="typeSubmit" style="margin-top:4px;font-size:20px;padding:16px;">${currentMember?.birthdate === '691105' ? '간식 주기 🐾' : '확인'}</button>
+          <textarea id="typeInput" class="type-input" placeholder="여기에 써 보세요" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          <div id="typeHint" class="tp-hint" aria-live="polite"></div>
+          <button class="btn btn-primary ic" id="typeSubmit">${currentMember?.birthdate === '691105' ? sendLabel() : `${ICON('check', 28)}<span>확인</span>`}</button>
         </div>
-        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide" id="sc">맞춘 개수 ${score}</div></div>
+        <div class="guide-wrap">${getGuideDogHtml()}<div class="game-guide" id="sc">${gotText(score)}</div></div>
       </div>`);
         app.appendChild(v);
         const input = v.querySelector('#typeInput');
@@ -4526,8 +4534,8 @@
         const quoteEl = v.querySelector('#quoteText');
         if (typingLevel() >= 2) {
           const guide = quoteEl.previousElementSibling;
-          if (guide) guide.textContent = '문장을 읽고 외워서 써 보세요. 쓰기 시작하면 문장이 가려져요.';
-          const peek = el(`<button class="btn btn-ghost" type="button" style="margin:6px 0 8px;font-size:16px;padding:10px;">👀 문장 다시 보기</button>`);
+          if (guide) guide.innerHTML = '읽고 외워서 써 보세요.<br>쓰기 시작하면 글이 가려져요.';
+          const peek = el(`<button class="alt-btn tp-peek" type="button">${ICON('eye', 26)}<span>글 다시 보기</span></button>`);
           quoteEl.after(peek);
           let peeking = false, peekTimer = null;
           const cover = () => { quoteEl.style.filter = 'blur(9px)'; };
@@ -4538,11 +4546,11 @@
         input.focus();
 
         function diffHint(val) {
-          if (val.length === 0) return '문장을 입력해주세요';
-          if (val.length < target.length) return `${val.length + 1}번째 글자부터 다시 확인해보세요 (글자 수가 모자라요)`;
-          if (val.length > target.length) return '입력한 글자 수가 더 많아요, 다시 확인해보세요';
+          if (val.length === 0) return '글을 써 주세요';
+          if (val.length < target.length) return `${val.length + 1}번째 글자부터 빠졌어요.<br>다시 한번 써 보세요.`;
+          if (val.length > target.length) return '글자가 더 들어갔어요.<br>다시 한번 써 보세요.';
           for (let i = 0; i < target.length; i++) {
-            if (val[i] !== target[i]) return `${i + 1}번째 글자를 다시 확인해보세요`;
+            if (val[i] !== target[i]) return target[i] === ' ' ? `${i + 1}번째는 띄어 써야 해요.<br>다시 한번 써 보세요.` : `${i + 1}번째 글자가 달라요.<br>다시 한번 써 보세요.`;
           }
           return '';
         }
@@ -4609,7 +4617,7 @@
             missedOnce = true;
             juiceTap(input);
             beep(220, 0.12);
-            hint.textContent = diffHint(val);
+            hint.innerHTML = diffHint(val);
             input.classList.add('type-wrong');
             input.value = ''; // 틀렸을 때 작성된 내용 모두 지우기
             setTimeout(() => input.classList.remove('type-wrong'), 400);
@@ -4619,7 +4627,7 @@
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
       }
       function msg(v, text) {
-        const m = el(`<div class="fx-text" style="margin-top:14px;font-family:'Jua';font-size:20px;color:var(--ok)">${text}</div>`);
+        const m = el(`<div class="fx-text gm-msg good">${text}</div>`);
         v.querySelector('.panel').appendChild(m); setTimeout(next, 1000);
       }
       next();
@@ -4637,14 +4645,12 @@
         if (window.PET && PET.setPlayingState) PET.setPlayingState(false);
         clear();
         const v = el(`
-      <div class="fade" style="text-align:center;padding:40px 20px;">
-        <div style="font-size:80px;">🎉</div>
-        <div style="font-family:'Jua';font-size:32px;margin:20px 0;">완벽하게 수료하셨습니다!</div>
-        <div style="font-size:18px;line-height:1.6;color:var(--ink-soft);margin-bottom:30px;">
-          복잡한 덧셈과 뺄셈도 10 묶음의 원리를 이용해<br>머릿속에서 거뜬히 그려내시는군요!<br>대단하십니다 😊
-        </div>
-        <button class="btn btn-primary" id="goHome" style="font-size:24px;padding:18px;">홈으로 돌아가기</button>
-      </div>`);
+      <div class="fade cs"><div class="panel cs-box cs-main">
+        ${ICON.game(['medal', '#C98312'], 92)}
+        <div class="cs-pass">${maxLevels}단계를<br>모두 마치셨어요!</div>
+        <div class="cs-lead">큰 덧셈과 뺄셈도<br>10개씩 묶어서 척척 푸시네요.</div>
+        <button class="btn btn-primary ic" id="goHome" style="margin-top:20px;">${ICON('home', 28)}<span>홈으로</span></button>
+      </div></div>`);
         app.appendChild(v);
         v.querySelector('#goHome').addEventListener('click', renderHome);
         confetti(4);
@@ -4715,17 +4721,11 @@
       function showDecomposeModal(isCorrect, title, desc, onNext) {
         const ov = el(`
       <div class="overlay" style="z-index:9999;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);">
-        <div class="modal fade" style="text-align:center;padding:40px 20px;width:90%;max-width:400px;">
-          <div style="margin-bottom:16px;">
-            <img src="${getAvatarImg(isCorrect ? "happy" : "encourage")}" style="width:140px; height:140px; border-radius:50%; border:4px solid ${isCorrect ? 'var(--ok)' : 'var(--warn)'}; box-shadow:0 6px 16px rgba(0,0,0,0.15); object-fit:cover; background:#FFF;">
-          </div>
-          <div style="font-family:'Jua';font-size:36px;color:${isCorrect ? 'var(--ok)' : 'var(--warn)'};margin-bottom:16px;">
-            ${title}
-          </div>
-          <div style="font-size:22px;color:var(--ink);line-height:1.5;margin-bottom:30px;word-break:keep-all;">
-            ${desc}
-          </div>
-          <button class="btn btn-primary" id="modalNextBtn" style="font-size:24px;padding:16px 32px;width:100%;">${isCorrect ? '다음으로' : '다시 해보기'}</button>
+        <div class="modal fade lg-tip dc-pop ${isCorrect ? 'ok' : ''}">
+          <img src="${getAvatarImg(isCorrect ? 'happy' : 'encourage')}" alt="">
+          <h2>${title}</h2>
+          <p>${desc}</p>
+          <button class="btn btn-primary ic" id="modalNextBtn">${ICON(isCorrect ? 'next' : 'retry', 28)}<span>${isCorrect ? '다음 문제로' : '다시 해 볼게요'}</span></button>
         </div>
       </div>`);
         document.body.appendChild(ov);
@@ -4741,75 +4741,52 @@
         let desc = "";
 
         if (isAbstract) {
-          title = "머릿속으로 10 묶음을 떠올리며 풀어보세요!";
-          desc = "수식을 보고 알맞은 정답을 선택해 주세요.";
+          title = '머릿속으로 10개 묶음을 떠올려 보세요';
+          desc = '맞는 답을 골라 주세요.';
+        } else if (type === 'read') {
+          title = `금화 주머니 <em>${tA}개</em>와 낱개 <em>${oA}개</em>가 있어요.`;
+          desc = '주머니 하나에 금화가 10개 들어 있어요.';
+        } else if (type === 'concept') {
+          title = `금화가 모두 <em>${initialTotal}개</em> 있어요.`;
+          desc = '주머니 하나를 눌러서 낱개 10개로 풀어 볼까요?';
+        } else if (type === 'subtraction') {
+          title = `<em>${initialTotal}개</em>에서 <em class="minus">${subAmount}개</em>를 빼야 해요.`;
+          desc = '낱개가 모자라요. 주머니 하나를 눌러서 풀어 주세요.';
         } else {
-          if (type === 'read') {
-            title = `금화 주머니 <span style="color:var(--ok);">${tA}개</span>와 낱개 <span style="color:var(--ok);">${oA}개</span>가 있어요.`;
-            desc = `주머니 하나는 금화 10개랍니다! 모두 합치면 몇 개일까요?`;
-          } else if (type === 'concept') {
-            title = `여기 <span style="color:var(--speed);">${initialTotal}개</span>의 금화가 있어요.`;
-            desc = "금화 주머니 하나를 터치해서 낱개 10개로 풀어볼까요?";
-          } else if (type === 'subtraction') {
-            title = `<span style="color:var(--speed);">${initialTotal}</span>에서 <span style="color:var(--warn);">${subAmount}개</span>를 빼야 해요.`;
-            desc = "낱개가 부족하네요. 금화 주머니 하나를 터치해서 풀어주세요!";
-          } else if (type === 'addition') {
-            title = `<span style="color:var(--speed);">${initialTotal}</span>에 <span style="color:var(--ok);">${addAmount}개</span>를 더 받았어요.`;
-            desc = "주머니와 낱개들을 모두 합치면 몇 개일까요?";
-          }
+          title = `<em>${initialTotal}개</em>에 <em class="plus">${addAmount}개</em>를 더 받았어요.`;
+          desc = '주머니 하나에 금화가 10개 들어 있어요.';
         }
+        window.scrollTo(0, 0);
+        const pouches = n => `<div class="dc-tens">${'<div class="bundle-10"></div>'.repeat(n)}</div>`;
+        const coins = n => `<div class="dc-ones">${'<div class="piece-1"></div>'.repeat(n)}</div>`;
 
         const v = el(`
-      <div class="fade">
+      <div class="fade dc">
         <div class="topbar">
-          <div class="brand" style="font-size:22px;">${isAbstract ? '📝 머릿속 계산 훈련' : (type === 'read' || type === 'concept' ? '✏️ 10 묶음 기초 다지기' : '🧩 10 묶음 풀기 훈련')}</div>
-          <button class="iconbtn" id="quitDec" style="font-size:18px;">✕</button>
+          <div class="brand">${ICON.game('decompose', 40)}<span>${isAbstract ? '머릿속 계산 훈련' : (type === 'read' || type === 'concept' ? '10개 묶음 익히기' : '10개 묶음 풀기')}</span></div>
+          <button class="iconbtn" id="quitDec" aria-label="그만하고 홈으로">${ICON('close', 26)}</button>
         </div>
         <div class="scoreline"><span class="pill">${maxLevels}단계 중 ${level}단계</span></div>
-        <div class="panel" style="padding:24px 14px; position:relative;">
-          <div class="typing-boss-wrap" style="height:110px; margin-top:-10px; margin-bottom:15px;">
+        <div class="panel dc-panel">
+          <div class="typing-boss-wrap" style="height:110px; margin-top:-10px; margin-bottom:10px;">
              <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBarDecomp" style="width:${currentHp}%"></div><div class="boss-hp-text" id="bossHpTextDecomp">${Math.round(currentHp)} / 100</div></div>
              <div class="typing-boss mushroom" id="bossSlimeDecomp"></div>
           </div>
-          <div class="guide-wrap" style="margin-bottom:20px; margin-top:0;">
+          <div class="guide-wrap">
             ${getGuideDogHtml()}
-            <div class="game-guide" style="font-size:22px; text-align:left; padding:16px;">
-              <div style="margin-bottom:6px;">${title}</div>
-              <div style="font-size:17px;color:var(--ink-soft);font-family:'Gowun Dodum';font-weight:bold;">${desc}</div>
-            </div>
+            <div class="game-guide"><b>${title}</b><span>${desc}</span></div>
           </div>
-          
-          ${isAbstract ? `
-            <div style="font-family:'Jua'; font-size:60px; text-align:center; padding:40px 0; color:var(--ink);">
-              ${initialTotal} ${type === 'addition' ? '+' : '-'} ${type === 'addition' ? addAmount : subAmount} = ?
-            </div>
-          ` : `
-            ${type === 'addition' ? `
-            <div style="background:#FFFBF4; border:2px solid #EADBCA; border-radius:16px; padding:20px 16px 16px; margin-bottom:12px; position:relative; margin-top:20px;">
-              <div style="position:absolute; top:-14px; left:16px; background:#FFF0D0; border:1.5px solid #E8C488; color:#9B5E14; padding:4px 12px; border-radius:12px; font-family:'Jua'; font-size:16px; box-shadow:0 2px 4px rgba(0,0,0,0.1);">가진 금화</div>
-              <div class="dec-area" id="itemsArea" style="min-height:auto; margin:0;">
-                ${Array(tA).fill(0).map(() => `<div class="bundle-10"></div>`).join('')}
-                ${Array(oA).fill(0).map(() => `<div class="piece-1"></div>`).join('')}
-              </div>
-            </div>
-            <div style="text-align:center;font-size:34px;color:var(--ok);margin:8px 0;font-weight:bold;">+</div>
-            <div style="background:#F2FDF7; border:2px solid #C3E6D6; border-radius:16px; padding:20px 16px 16px; position:relative; margin-top:16px;">
-              <div style="position:absolute; top:-14px; left:16px; background:#D1F0E1; border:1.5px solid #A8DCC4; color:#2E7D59; padding:4px 12px; border-radius:12px; font-family:'Jua'; font-size:16px; box-shadow:0 2px 4px rgba(0,0,0,0.1);">더 받은 금화</div>
-              <div class="dec-area" style="min-height:auto; margin:0;" id="addArea">
-                ${Array(tB).fill(0).map(() => `<div class="bundle-10"></div>`).join('')}
-                ${Array(oB).fill(0).map(() => `<div class="piece-1 fade"></div>`).join('')}
-              </div>
-            </div>
-            ` : `
-            <div class="dec-area" id="itemsArea">
-              ${Array(tA).fill(0).map(() => `<div class="bundle-10"></div>`).join('')}
-              ${Array(oA).fill(0).map(() => `<div class="piece-1"></div>`).join('')}
-            </div>
-            `}
-          `}
+          ${isAbstract ? `<div class="qbox">${initialTotal} ${type === 'addition' ? '+' : '−'} ${type === 'addition' ? addAmount : subAmount} = ?</div>`
+          : type === 'addition' ? `
+            <div class="dc-box"><i>가진 금화</i><div class="dec-area" id="itemsArea">${pouches(tA)}${coins(oA)}</div></div>
+            <div class="dc-plus">${ICON('plus', 34)}</div>
+            <div class="dc-box more"><i>더 받은 금화</i><div class="dec-area" id="addArea">${pouches(tB)}${coins(oB)}</div></div>`
+          : `<div class="dec-area" id="itemsArea">${pouches(tA)}${coins(oA)}</div>`}
         </div>
       </div>`);
         app.appendChild(v);
+        const qbox = v.querySelector('.qbox');
+        if (qbox) fitLine(qbox, 60);
         v.querySelector('#quitDec').addEventListener('click', renderHome);
 
         // Add threat style dynamically
@@ -4837,7 +4814,7 @@
             const bundles = v.querySelectorAll('#itemsArea .bundle-10');
             if (bundles.length > 0) {
               bundles[0].classList.add('bundle-shake');
-              bundles[0].innerHTML = '<div class="bundle-hint fade">👇 눌러서 풀어주세요</div>';
+              bundles[0].innerHTML = '<div class="bundle-hint fade">눌러 주세요</div>';
             }
             bundles.forEach(b => {
               b.addEventListener('click', function onClick() {
@@ -4861,10 +4838,10 @@
                     beep(660, 0.15);
 
                     if (type === 'concept') {
-                      askQuestion(v, `모양만 바뀌었어요! 그럼 지금은 모두 몇 개일까요?`);
+                      askQuestion(v, '모양만 바뀌었어요!<br>지금은 모두 몇 개일까요?');
                     } else if (type === 'subtraction') {
                       applyThreatStyle();
-                      askQuestion(v, `주머니를 풀었어요!<br><span style="color:var(--warn);">흔들리는 금화 <b>${subAmount}개</b></span>를 빼면 남은 금화는 몇 개일까요?`);
+                      askQuestion(v, `<em>흔들리는 금화 ${subAmount}개</em>를 빼면<br>몇 개가 남을까요?`);
                     }
                   }, 300);
                 }, 300);
@@ -4876,12 +4853,12 @@
             }, 800);
           } else if (type === 'read') {
             setTimeout(() => {
-              askQuestion(v, "총 몇 개인가요?");
+              askQuestion(v, "모두 몇 개일까요?");
             }, 500);
           }
         } else {
           setTimeout(() => {
-            askQuestion(v, "정답은 무엇일까요?");
+            askQuestion(v, "답은 몇일까요?");
           }, 500);
         }
       }
@@ -4889,8 +4866,8 @@
       function askQuestion(v, qText) {
         const panel = v.querySelector('.panel');
         const qDiv = el(`
-      <div class="fade" id="qSection" style="margin-top:24px;border-top:2px dashed var(--line);padding-top:24px;">
-        <div style="font-family:'Jua';font-size:24px;margin-bottom:18px;color:var(--ink);line-height:1.4;">${qText}</div>
+      <div class="fade dc-q" id="qSection">
+        <div class="gm-ask">${qText}</div>
         <div class="choices"></div>
       </div>`);
 
@@ -4908,6 +4885,7 @@
         });
 
         panel.appendChild(qDiv);
+        setTimeout(() => { if (qDiv.isConnected) qDiv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
 
         let answered = false;
         choicesDiv.querySelectorAll('.choice').forEach(btn => {
@@ -4964,7 +4942,7 @@
 
                 if (!isAbstract) {
                   if (type === 'addition') {
-                    showDecomposeModal(true, "정답입니다!", "낱개 10개가 꽉 차서 <b>금화 주머니 1개</b>로 받아올림 되었어요!", () => {
+                    showDecomposeModal(true, '정답이에요!', '낱개 10개가 모여서<br><b>주머니 1개</b>가 되었어요!', () => {
                       playDecompose({ lv: level + 1, bossHp: currentHp });
                     });
                     const allPieces = panel.querySelectorAll('.piece-1');
@@ -4985,17 +4963,17 @@
                       el.classList.add('fly-away');
                     });
                     setTimeout(() => {
-                      showDecomposeModal(true, "정답입니다!", `흔들리던 <b>${subAmount}개</b>를 슉! 무사히 뺐어요!`, () => {
+                      showDecomposeModal(true, '정답이에요!', `흔들리던 금화 <b>${subAmount}개</b>를<br>잘 빼셨어요!`, () => {
                         playDecompose({ lv: level + 1, bossHp: currentHp });
                       });
                     }, 700);
                   } else if (type === 'read' || type === 'concept') {
-                    showDecomposeModal(true, "정답입니다!", `<b>${initialTotal}</b>은 주머니 ${tA}개와 낱개 ${oA}개로 이루어져 있다는 걸 완벽히 이해하셨네요!`, () => {
+                    showDecomposeModal(true, '정답이에요!', `주머니 ${tA}개와 낱개 ${oA}개는<br>모두 <b>${initialTotal}개</b>예요!`, () => {
                       playDecompose({ lv: level + 1, bossHp: currentHp });
                     });
                   }
                 } else {
-                  showDecomposeModal(true, "정답입니다!", "금화 없이도 머릿속으로 완벽하게 계산해 내셨네요!", () => {
+                  showDecomposeModal(true, '정답이에요!', '금화를 안 보고도<br>머릿속으로 잘 푸셨어요!', () => {
                     playDecompose({ lv: level + 1, bossHp: currentHp });
                   });
                 }
@@ -5012,14 +4990,14 @@
 
               if (!isAbstract) {
                 if (type === 'addition') {
-                  showDecomposeModal(false, "아쉽습니다!", "금화 주머니 1개는 10을 뜻하고, 낱개 금화는 1을 뜻해요. 차근차근 더해보세요.", null);
+                  showDecomposeModal(false, '다시 한번 볼까요?', '주머니 하나는 10개,<br>낱개 하나는 1개예요.<br>천천히 더해 보세요.', null);
                 } else if (type === 'subtraction') {
-                  showDecomposeModal(false, "아쉽습니다!", "주머니 하나를 풀어서 낱개 10개가 생겼죠? 붉게 흔들리는 금화를 빼보세요.", null);
+                  showDecomposeModal(false, '다시 한번 볼까요?', '흔들리는 금화를 빼고<br>남은 금화를 세어 보세요.', null);
                 } else if (type === 'read' || type === 'concept') {
-                  showDecomposeModal(false, "아쉽습니다!", "주머니 하나는 금화 10개와 같아요! 천천히 다시 세어볼까요?", null);
+                  showDecomposeModal(false, '다시 한번 볼까요?', '주머니 하나는 10개예요.<br>천천히 다시 세어 보세요.', null);
                 }
               } else {
-                showDecomposeModal(false, "아쉽습니다!", `천천히 다시 계산해보세요.<br>${type === 'addition' ? '받아올림' : '받아내림'}을 잊지 않으셨나요?`, null);
+                showDecomposeModal(false, '다시 한번 볼까요?', type === 'addition' ? '낱개끼리 먼저 더해 보세요.<br>10이 넘으면 묶음이 하나 늘어요.' : '낱개가 모자라면<br>10개 묶음을 하나 풀어서 빼 보세요.', null);
               }
 
               setTimeout(() => this.classList.remove('wrongpick'), 800);
@@ -6204,7 +6182,7 @@
   <script src="pet3d.js?v=1"></script>
   <script src="pet.js?v=25"></script>
   <script src="video.js?v=4"></script>
-  <script src="clean.js?v=8"></script>
+  <script src="clean.js?v=9"></script>
   <script src="why.js?v=12"></script>
   <script src="train.js?v=3"></script>
   <script src="course.js?v=1"></script>
@@ -6215,7 +6193,7 @@
   <script src="direction_3d.js?v=2"></script>
   <script src="direction_opposite.js?v=2"></script>
   <script src="direction.js?v=12"></script>
-  <script src="context.js?v=3"></script>
+  <script src="context.js?v=4"></script>
   <script src="news.js?v=17"></script>
   <script src="pwa.js?v=3"></script>
 </body>

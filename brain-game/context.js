@@ -540,49 +540,10 @@
     return ordered.slice(0, GOAL);
   }
 
-  function injectStyle() {
-    if (document.getElementById('ctxStyle')) return;
-    const st = document.createElement('style');
-    st.id = 'ctxStyle';
-    st.textContent = `
-      .cx-panel{padding:14px!important;text-align:left;}
-      .cx-hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
-      .cx-badge{background:#EDE9FE;color:#5B21B6;font-family:'Jua';font-size:15px;padding:5px 12px;border-radius:999px;}
-      .cx-prog{font-family:'Jua';font-size:15px;color:#0F766E;background:#CCFBF1;padding:5px 12px;border-radius:999px;}
-      .cx-card{background:#FFFDF7;border:2.5px solid #E2E8F0;border-radius:20px;padding:16px 15px;box-shadow:0 6px 18px rgba(15,23,42,.06);animation:cxIn .3s cubic-bezier(.22,1,.36,1) both;}
-      @keyframes cxIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-      .cx-who{display:inline-flex;align-items:center;gap:6px;background:#F1F5F9;color:#334155;font-family:'Jua';font-size:14.5px;padding:4px 11px;border-radius:999px;margin-bottom:10px;}
-      .cx-msg{font-size:21px;line-height:1.58;font-weight:700;color:#0F172A;word-break:keep-all;}
-      .cx-mark{background:#FEF08A;color:#713F12;padding:1px 4px;border-radius:6px;font-weight:900;}
-      .cx-q{margin-top:12px;background:#EFF6FF;border:2px solid #93C5FD;border-radius:16px;padding:12px 14px;font-family:'Jua';font-size:20px;color:#1E3A8A;line-height:1.4;word-break:keep-all;}
-      .cx-form{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
-      .cx-inp-row{display:flex;gap:8px;align-items:stretch;}
-      .cx-inp{flex:1;min-width:0;border:2.5px solid #CBD5E1;border-radius:16px;padding:14px 14px;font-size:20px;font-weight:700;font-family:inherit;color:#0F172A;background:#FFFFFF;outline:none;transition:border-color .2s ease,box-shadow .2s ease;}
-      .cx-inp:focus{border-color:#6366F1;box-shadow:0 0 0 4px rgba(99,102,241,.16);}
-      .cx-mic{flex:0 0 54px;border:2px solid #CBD5E1;border-radius:16px;background:#F8FAFC;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .2s ease,border-color .2s ease;}
-      .cx-mic.on{background:#FEE2E2;border-color:#EF4444;animation:cxPulse 1.1s ease-in-out infinite;}
-      @keyframes cxPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
-      .cx-actions{display:flex;gap:8px;}
-      .cx-hint-btn{flex:0 0 auto;border:2px solid #F59E0B;background:#FFFBEB;color:#92400E;border-radius:14px;padding:12px 14px;font-family:'Jua';font-size:16px;cursor:pointer;white-space:nowrap;}
-      .cx-submit-btn{flex:1;border:0;border-radius:14px;padding:13px 14px;background:linear-gradient(135deg,#4F46E5,#6366F1);color:#FFFFFF;font-family:'Jua';font-size:19px;cursor:pointer;box-shadow:0 4px 0 #3730A3;}
-      .cx-submit-btn:active{transform:translateY(2px);}
-      .cx-hint-box{margin-top:10px;background:#FFFBEB;border:2px solid #FCD34D;border-radius:14px;padding:10px 12px;font-size:16px;font-weight:700;color:#78350F;line-height:1.45;}
-      .cx-help-cards{margin-top:10px;display:flex;flex-direction:column;gap:7px;}
-      .cx-help-title{font-family:'Jua';font-size:15px;color:#475569;margin-bottom:2px;}
-      .cx-chip{border:2px solid #CBD5E1;background:#FFFFFF;border-radius:14px;padding:12px 14px;font-family:'Jua';font-size:18px;color:#1E293B;text-align:left;cursor:pointer;transition:transform .14s ease,border-color .18s ease;}
-      .cx-chip:active{transform:scale(.98);}
-      .cx-fb{margin-top:12px;border-radius:18px;padding:14px;animation:cxIn .3s ease both;}
-      .cx-fb.ok{background:#ECFDF5;border:2.5px solid #22C55E;color:#14532D;}
-      .cx-fb.no{background:#FFF1F2;border:2.5px solid #FDA4AF;color:#881337;}
-      .cx-fb-hd{font-family:'Jua';font-size:19px;margin-bottom:6px;}
-      .cx-fb-body{font-size:17px;line-height:1.55;color:#1E293B;word-break:keep-all;}
-      .cx-intro{background:#F5F3FF;border:2.5px solid #C4B5FD;border-radius:18px;padding:16px;font-size:18.5px;line-height:1.6;color:#3B0764;}
-    `;
-    document.head.appendChild(st);
-  }
+  // 말하는 사람 앞의 그림: 문자 · 전화 · 안내 · 직접 한 말
+  const whoIcon = who => (/전화/.test(who) ? 'phone' : /문자|안내|알림|방송/.test(who) ? 'chat' : /대화|부부|가족/.test(who) ? 'people' : 'user');
 
   function play({ onDone, lv } = {}) {
-    injectStyle();
     clear();
     const L = lv || level();
     const startedAt = Date.now();
@@ -594,7 +555,7 @@
       <div class="fade">${bar}
         <div class="panel cx-panel">
           <div class="cx-hud">
-            <span class="cx-badge">💬 무슨 뜻일까? · ${L}단계</span>
+            <span class="cx-badge">${L}단계</span>
             <span class="cx-prog" id="cxProg">${list.length}문제 중 첫 번째</span>
           </div>
           <div id="cxBody"></div>
@@ -611,20 +572,21 @@
     function renderIntro() {
       const lvDesc = [
         '',
-        '1단계: 짧은 글에서 핵심 정보(어디·언제·무엇)를 직접 적어 봐요.',
-        '2단계: 상대방이 지금 어떤 기분·상태인지 읽어 보고 적어 봐요.',
-        '3단계: 돌려 말한 문장의 진짜 속뜻을 파악해서 적어 봐요.',
-        '4단계: 짧은 대화를 읽고 상황에 맞는 답을 직접 적어 봐요.',
+        '짧은 글에서 어디·언제·무엇을 찾아 적어 봐요.',
+        '그 사람이 지금 어떤 기분인지 적어 봐요.',
+        '돌려서 한 말의 속뜻을 적어 봐요.',
+        '짧은 대화를 읽고 알맞은 답을 적어 봐요.',
       ][L] || '';
       body.innerHTML = `
         <div class="cx-intro">
-          <b>💬 무슨 뜻일까? (내 말로 답하기)</b><br>
-          짧은 문자나 대화를 천천히 읽고, <b>무슨 뜻인지 빈칸에 직접 적어 보세요.</b> 😊<br>
-          길게 안 써도 돼요! <b>핵심 단어 1~2개</b>만 적어도 정답이에요.<br>
-          잘 떠오르지 않으면 <b>💡 힌트 보기</b>를 눌러 보세요.
-          <div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:#FFFFFF;font-size:15.5px;font-weight:700;color:#4C1D95;">${lvDesc}</div>
+          <h2>${lvDesc}</h2>
+          <ol class="step-list">
+            <li><b class="n">1</b><span>글을 천천히 읽어요.</span></li>
+            <li><b class="n">2</b><span>무슨 뜻인지 <b>짧게 적어요.</b><br>한두 낱말이면 돼요.</span></li>
+            <li><b class="n">3</b><span>생각이 안 나면 <b>힌트</b>를 눌러요.</span></li>
+          </ol>
         </div>
-        <button class="btn btn-primary" type="button" id="cxStart" style="margin-top:12px;font-size:22px;padding:16px;">시작하기 →</button>
+        <button class="btn btn-primary ic" type="button" id="cxStart">${ICON('play', 26)}<span>시작하기</span></button>
       `;
       body.querySelector('#cxStart').addEventListener('click', () => renderQuestion());
     }
@@ -639,18 +601,18 @@
 
       body.innerHTML = `
         <div class="cx-card">
-          <div class="cx-who">${item.face} ${esc(item.who)}</div>
+          <div class="cx-who">${ICON.game([whoIcon(item.who), '#6B45C6'], 34)}<span>${esc(item.who)}</span></div>
           <div class="cx-msg" id="cxMsg">${esc(item.text).replace(/\n/g, '<br>')}</div>
-          <div class="cx-q">❓ ${esc(item.q)}</div>
         </div>
+        <div class="cx-q">${esc(item.q)}</div>
         <div class="cx-form" id="cxForm">
           <div class="cx-inp-row">
-            <input type="text" class="cx-inp" id="cxInp" placeholder="핵심 단어 1~2개로 적어 보세요" autocomplete="off">
-            ${SpeechRec ? '<button type="button" class="cx-mic" id="cxMic" title="말로 입력하기">🎤</button>' : ''}
+            <input type="text" class="cx-inp" id="cxInp" placeholder="짧게 적어 보세요" autocomplete="off">
+            ${SpeechRec ? `<button type="button" class="cx-mic" id="cxMic" aria-label="말로 적기">${ICON('mic', 28)}<small>말하기</small></button>` : ''}
           </div>
           <div class="cx-actions">
-            <button type="button" class="cx-hint-btn" id="cxHintBtn">💡 힌트</button>
-            <button type="button" class="cx-submit-btn" id="cxSubmitBtn">정답 확인하기 ✓</button>
+            <button type="button" class="alt-btn" id="cxHintBtn">${ICON('hint', 26)}<span>힌트</span></button>
+            <button type="button" class="btn btn-primary ic" id="cxSubmitBtn">${ICON('check', 26)}<span>확인하기</span></button>
           </div>
         </div>
         <div id="cxExtra"></div>
@@ -669,7 +631,7 @@
           usedHint++;
           msgEl.innerHTML = highlightClue(item.text, item.clue);
         }
-        extra.innerHTML = `<div class="cx-hint-box">💡 <b>단서 형광펜을 칠해 드렸어요!</b><br>${esc(item.hint)}</div>`;
+        extra.innerHTML = `<div class="cx-hint-box">${ICON('hint', 28)}<span><b>노란 줄을 다시 읽어 보세요</b>${esc(ICON.plain(item.hint))}</span></div>`;
       };
 
       const showResult = (isOk, typed) => {
@@ -681,13 +643,13 @@
         const isLast = idx >= list.length - 1;
         extra.innerHTML = `
           <div class="cx-fb ${isOk ? 'ok' : 'no'}">
-            <div class="cx-fb-hd">${isOk ? '🎉 정확해요! 문맥을 딱 이해하셨어요!' : '🌷 괜찮아요! 이런 뜻이었어요'}</div>
+            <div class="cx-fb-hd">${ICON.game([isOk ? 'check' : 'heart', isOk ? '#12806C' : '#C0567A'], 38)}<span>${isOk ? '맞았어요! 뜻을 잘 읽으셨어요' : '괜찮아요. 이런 뜻이었어요'}</span></div>
             <div class="cx-fb-body">
-              ${typed ? `<div style="margin-bottom:6px;font-size:15px;color:#475569;">적으신 답: <b>"${esc(typed)}"</b> · 모범 답: <b>${esc(item.sample)}</b></div>` : ''}
-              ${item.why}
+              ${typed ? `<div class="cx-mine">내가 적은 답 <b>${esc(typed)}</b><br>뜻 <b>${esc(item.sample)}</b></div>` : ''}
+              ${ICON.plain(item.why)}
             </div>
           </div>
-          <button class="btn btn-primary" type="button" id="cxNextBtn" style="margin-top:10px;font-size:21px;padding:15px;">${isLast ? '결과 보기 →' : '다음 문제 →'}</button>
+          <button class="btn btn-primary ic stick" type="button" id="cxNextBtn"><span>${isLast ? '결과 보기' : '다음 문제로'}</span>${ICON('next', 26)}</button>
         `;
         extra.querySelector('#cxNextBtn').addEventListener('click', () => {
           idx++;
@@ -701,13 +663,9 @@
         msgEl.innerHTML = highlightClue(item.text, item.clue);
         const opts = shuffle(item.choices || [item.sample]);
         extra.innerHTML = `
-          <div class="cx-fb no" style="margin-top:8px;">
-            <div class="cx-fb-hd">😊 조금 헷갈리셨죠? 노란 형광펜 부분을 보며 골라 보세요!</div>
-            <div class="cx-fb-body" style="font-size:15.5px;">적으신 말("${esc(typed)}")과 뜻이 조금 달라요. 아래 카드 중에서 가장 가까운 뜻을 눌러 보세요.</div>
-          </div>
+          <div class="cx-hint-box">${ICON('card', 28)}<span><b>이번에는 골라 볼까요?</b>노란 줄을 읽고 가장 가까운 뜻을 눌러 주세요.</span></div>
           <div class="cx-help-cards">
-            <div class="cx-help-title">🃏 도움 카드 (이 중에서 골라 보세요)</div>
-            ${opts.map((c, i) => `<button type="button" class="cx-chip" data-c="${esc(c)}" data-i="${i}">${esc(c)}</button>`).join('')}
+            ${opts.map((c, i) => `<button type="button" class="choice cx-chip" data-c="${esc(c)}" data-i="${i}">${esc(c)}</button>`).join('')}
           </div>
         `;
         extra.querySelectorAll('.cx-chip').forEach((btn) => {
@@ -717,7 +675,7 @@
               showResult(true, picked);
             } else {
               wrongTotal++;
-              btn.style.opacity = '0.45';
+              btn.classList.add('wrongpick');
               btn.disabled = true;
               if (typeof beep === 'function') beep(260, 0.1);
             }
@@ -728,7 +686,7 @@
       const onSubmit = () => {
         const val = (inp.value || '').trim();
         if (!val) {
-          extra.innerHTML = `<div class="cx-hint-box">✍️ 생각나는 핵심 단어 1~2개만 짧게 적어 보세요! 잘 모르겠으면 <b>💡 힌트</b>를 눌러도 돼요.</div>`;
+          extra.innerHTML = `<div class="cx-hint-box">${ICON('pencil', 28)}<span><b>짧게 적어 주세요</b>생각이 안 나면 힌트를 눌러도 돼요.</span></div>`;
           inp.focus();
           return;
         }
@@ -744,10 +702,7 @@
           hintShown = true;
           msgEl.innerHTML = highlightClue(item.text, item.clue);
           extra.innerHTML = `
-            <div class="cx-fb no" style="margin-top:8px;">
-              <div class="cx-fb-hd">😊 아깝네요! 한 번 더 생각해 볼까요?</div>
-              <div class="cx-fb-body">위 지문에 <b>노란 형광펜</b>을 칠해 드렸어요.<br>💡 ${esc(item.hint)}</div>
-            </div>
+            <div class="cx-hint-box">${ICON('hint', 28)}<span><b>아까워요! 한 번 더 해 볼까요?</b>노란 줄을 다시 읽어 보세요.<br>${esc(ICON.plain(item.hint))}</span></div>
           `;
           inp.select();
           inp.focus();
@@ -806,14 +761,13 @@
       if (typeof confetti === 'function') confetti(wrongTotal === 0 ? 8 : 4);
       const inCourse = typeof session !== 'undefined' && session && session.stages[session.idx] && session.stages[session.idx].type === 'context';
       body.innerHTML = `
-        <div class="cx-intro" style="text-align:center;">
-          <div style="font-size:48px;margin-bottom:6px;">💬✨</div>
-          <div style="font-family:'Jua';font-size:23px;color:#3B0764;margin-bottom:6px;">오늘의 문맥 연습 완료!</div>
-          <div>${list.length}문제 중 <b>${firstTryOk}문제</b>를 한 번에 내 말로 맞히셨어요! 😊</div>
-          <div style="font-size:15px;color:#5B21B6;margin-top:6px;">점수 ${score}점 · ${passed && L < MAX_LV ? `🚀 다음엔 ${L + 1}단계로 올라가요!` : '천천히 꾸준히 할수록 문맥이 더 또렷해져요!'}</div>
+        <div class="cx-end">
+          ${ICON.game('context', 72)}
+          <h2>${firstTryOk ? `${list.length}문제 중 ${firstTryOk}문제를<br>한 번에 맞히셨어요!` : '끝까지 잘 읽어 내셨어요!'}</h2>
+          <p>${passed && L < MAX_LV ? `다음에는 ${L + 1}단계로 올라가요.` : '천천히 자주 하시면 점점 쉬워져요.'}</p>
         </div>
-        ${inCourse ? '<div class="wy-ask" style="margin-top:10px;">오늘은 아직 끝나지 않았어요. 다음 게임으로 넘어가요!</div>' : ''}
-        <button class="btn btn-primary" type="button" id="cxDoneBtn" style="margin-top:10px;font-size:21px;padding:16px;">${inCourse ? '다음 게임 하러 가기 →' : '연습 마치기'}</button>
+        ${inCourse ? '<div class="cs-go cx-more">오늘은 아직 끝나지 않았어요.<br>다음 게임으로 넘어가요!</div>' : ''}
+        <button class="btn btn-primary ic" type="button" id="cxDoneBtn"><span>${inCourse ? '다음 게임 하러 가기' : '연습 마치기'}</span>${ICON('next', 26)}</button>
       `;
       body.querySelector('#cxDoneBtn').addEventListener('click', () => { if (onDone) onDone(score); });
     }
@@ -827,7 +781,7 @@
     const d = iso => { const t = new Date(iso); return `${t.getMonth() + 1}/${t.getDate()}`; };
     const panel = document.createElement('div');
     panel.className = 'admin-panel';
-    panel.innerHTML = `<div class="section-title">💬 무슨 뜻일까? (${log.length}회 · 지금 ${Math.min(MAX_LV, Math.max(1, member.ctxLevel || 1))}단계)</div>
+    panel.innerHTML = `<div class="section-title">무슨 뜻일까? (${log.length}회 · 지금 ${Math.min(MAX_LV, Math.max(1, member.ctxLevel || 1))}단계)</div>
       ${log.slice(0, 12).map(r => `<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:8px;"><span>${d(r.ts)} · ${r.lv}단계 · ${r.sec}초</span><span>한번에 ${r.firstOk}/${r.q} · 힌트 ${r.hint} · 카드 ${r.card} · ${r.score}점</span></div>`).join('')}`;
     const anchor = detailView.querySelector('#back2');
     if (anchor) anchor.parentNode.insertBefore(panel, anchor); else detailView.appendChild(panel);
