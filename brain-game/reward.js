@@ -176,13 +176,20 @@
   // ---------------- 상자 고르기 ----------------
   function draw() { let r = Math.random(); const hit = ODDS.find(o => { if (r < o.p) return true; r -= o.p; return false; }); return (hit || ODDS[0]).kind; }
   const MAKE = { letter: letterPrize, verse: versePrize, card: cardPrize };
+  /** 성탄절 이틀(12월 24·25일)에는 어느 상자를 골라도 예수님 스티커가 나온다 (xmas.js). 오늘 몫을 이미 받으셨으면 원래대로 뽑는다 */
+  const isXmasBox = force => Boolean(window.XMAS && (force ? force === 'sticker' : XMAS.due({ today: true })));
+  async function makePrize(force, sticker) {
+    const special = isXmasBox(force) ? await XMAS.prize({ trial: sticker }).catch(() => null) : null;
+    return special || MAKE[MAKE[force] ? force : draw()]();
+  }
 
-  /** @param {{ force?: 'letter'|'verse'|'card' }} opts force는 관리자 시험용 */
-  async function openChests({ force = null } = {}) {
+  /** @param {{ force?: 'letter'|'verse'|'card'|'sticker', sticker?: string|null }} opts 관리자 시험용. sticker를 주면 저장하지 않고 그 스티커를 보여 준다 */
+  async function openChests({ force = null, sticker = null } = {}) {
     document.querySelectorAll('.rw').forEach(o => o.remove());
-    const root = shell('선물 상자 고르기'), q = s => root.querySelector(s), ready = REWARD_ART.load(); let stage = null, busy = true;
-    q('.rw-head').innerHTML = `<div class="rw-kicker">${icon('gift', 22)}<span>오늘 게임을 끝낸 보너스</span></div><h2 class="rw-title">선물 상자를 골라 보세요!</h2><p class="rw-sub">마음에 드는 상자를<br>하나만 눌러 주세요</p>`;
-    q('.rw-foot').innerHTML = `<div class="rw-foot-t">상자에서 이런 선물이 나와요</div><div class="rw-odds">${ODDS.map(o => `<div class="rw-odd">${icon(o.icon, 26)}${o.name}<b>${Math.round(o.p * 100)}%</b></div>`).join('')}</div>`;
+    const root = shell('선물 상자 고르기'), q = s => root.querySelector(s), ready = REWARD_ART.load(); let stage = null, busy = true; const xmas = isXmasBox(force);
+    q('.rw-head').innerHTML = `<div class="rw-kicker">${icon(xmas ? 'tree' : 'gift', 22)}<span>${xmas ? '메리 크리스마스' : '오늘 게임을 끝낸 보너스'}</span></div><h2 class="rw-title">선물 상자를 골라 보세요!</h2><p class="rw-sub">마음에 드는 상자를<br>하나만 눌러 주세요</p>`;
+    q('.rw-foot').innerHTML = xmas ? `<div class="rw-foot-t">오늘은 어느 상자를 고르셔도</div><div class="rw-odds"><div class="rw-odd xmas">${icon('star', 26)}<span>예수님 스티커가 나와요</span></div></div>`
+      : `<div class="rw-foot-t">상자에서 이런 선물이 나와요</div><div class="rw-odds">${ODDS.map(o => `<div class="rw-odd">${icon(o.icon, 26)}${o.name}<b>${Math.round(o.p * 100)}%</b></div>`).join('')}</div>`;
     const picks = q('.rw-picks');
     const layout = () => {
       if (!stage || !root.isConnected) return; const spots = stage.rects();
@@ -191,13 +198,13 @@
     };
     const use = s => { stage = s; layout(); };
     await ready; use(await buildStage(root, 'chests', use)); if (!root.isConnected) { if (stage) stage.dispose(); return; }
-    if (!stage) { root.classList.add('picked'); await present(root, NO_STAGE, 0, await MAKE[force || draw()]()); return; }
+    if (!stage) { root.classList.add('picked'); await present(root, NO_STAGE, 0, await makePrize(force, sticker)); return; }
     const onResize = () => { if (!root.isConnected) { window.removeEventListener('resize', onResize); return; } requestAnimationFrame(layout); }; window.addEventListener('resize', onResize);
     ['pointerdown', 'pointerup', 'pointercancel', 'pointerleave'].forEach(ev => picks.addEventListener(ev, e => { const b = e.target.closest('.rw-pick'); if (b) stage.press(Number(b.dataset.i), ev === 'pointerdown'); }, true));
     setTimeout(() => { busy = false; }, 450);                                      // 앞 화면을 누르던 손이 바로 상자를 고르지 않게
     picks.addEventListener('click', async e => {
       const b = e.target.closest('.rw-pick'); if (!b || busy) return; busy = true; root.classList.add('picked'); tone(660, { dur: 0.16, gain: 0.12 }); tone(880, { at: 0.09, dur: 0.22, gain: 0.12 });
-      const prize = await MAKE[force || draw()](); if (root.isConnected) await present(root, stage, Number(b.dataset.i), prize);
+      const prize = await makePrize(force, sticker); if (root.isConnected) await present(root, stage, Number(b.dataset.i), prize);
     });
   }
 
@@ -205,14 +212,14 @@
   async function present(root, stage, index, prize) {
     const slot = root.querySelector('.rw-prize');
     slot.innerHTML = `<div class="rw-ph">${prize.head}</div><div class="rw-obj"></div>${prize.foot ? `<div class="rw-pc">${prize.foot}</div>` : ''}<div class="rw-act"></div>`;
-    slot.querySelector('.rw-obj').appendChild(prize.node); slot.querySelector('.rw-act').innerHTML = nextButton(prize.autoSec);
+    slot.querySelector('.rw-obj').appendChild(prize.node); slot.querySelector('.rw-act').innerHTML = prize.action || nextButton(prize.autoSec);
     slot.querySelectorAll('.rw-fill').forEach(f => { f.style.animationPlayState = 'paused'; }); if (prize.size) prize.size();
     const images = Promise.race([Promise.all((prize.load || []).map(loadImage)), wait(IMAGE_LIMIT_MS)]);
     const from = await stage.pick(index, { art: prize.art, aspect: prize.aspect, tall: prize.tall, centerY: prize.centerY, onCue: name => { if (SOUND[name]) SOUND[name](); } });
     await images; if (!root.isConnected) return;
     slot.hidden = false; const turning = prize.open(from); requestAnimationFrame(() => stage.hideItem()); prize.sound(); setTimeout(() => { if (root.isConnected) { celebrate(prize.party); if (stage.sparkle) stage.sparkle(prize.party > 5 ? 60 : 24); } }, 380);
     await turning; if (!root.isConnected) return; slot.classList.add('shown'); root.classList.add('done');
-    let timer = 0; const leave = () => { clearTimeout(timer); closeAll(root, stage, goGlass); };
+    let timer = 0; const leave = () => { clearTimeout(timer); closeAll(root, stage, prize.after ? () => prize.after(goGlass) : goGlass); };
     setTimeout(() => { slot.addEventListener('click', leave); }, TAP_GUARD_MS);
     if (prize.autoSec && isGlassReadyToBreak()) { slot.querySelectorAll('.rw-fill').forEach(f => { f.style.animationPlayState = 'running'; }); timer = setTimeout(leave, prize.autoSec * 1000); }
   }

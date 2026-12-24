@@ -2257,7 +2257,7 @@
   <link rel="stylesheet" href="theme.css?v=4">
   <link rel="stylesheet" href="parts.css?v=2">
   <link rel="stylesheet" href="games.css?v=2">
-  <link rel="stylesheet" href="reward.css?v=1">
+  <link rel="stylesheet" href="reward.css?v=2">
   <script src="icons.js?v=2"></script>
 </head>
 
@@ -5047,7 +5047,7 @@
       if (window.PET && PET.setPlayingState) PET.setPlayingState(false);
       if (window.PET && PET.markCompletedToday) PET.markCompletedToday();
       const PASS_SCORE = PASS_SCORE_BY_BIRTHDATE[currentMember.birthdate] ?? DEFAULT_PASS_SCORE;
-      const passed = totalScore >= PASS_SCORE;
+      const passed = totalScore >= PASS_SCORE || Boolean(window.XMAS && XMAS.due({ today: true }));   // 성탄절 이틀은 점수와 상관없이 스티커 상자를 드린다
       const stars = totalScore >= 80 ? 3 : totalScore >= 60 ? 2 : 1;
       const barHtml = Object.values(domains).map((d, i) => `
     <div class="fr-row">
@@ -5315,6 +5315,7 @@
             <button type="button" class="adm-lab-btn" id="admPlayWxBtn">🌤️ 날씨 브리핑</button>
             ${window.PET && PET.getTreeMode && PET.getTreeMode() !== 'none' ? '<button type="button" class="adm-lab-btn" id="admPlayTreeBtn">🎄 거실 트리 보기</button>' : ''}
             <button type="button" class="adm-lab-btn" id="admPlayIceBtn">❄️ 소식 얼음깨기</button>
+            ${window.XMAS ? '<button type="button" class="adm-lab-btn adm-xmas" data-who="610708">🎄 성탄 스티커 (아빠)</button><button type="button" class="adm-lab-btn adm-xmas" data-who="691105">🎄 성탄 스티커 (엄마)</button>' : ''}
           </div>
         </div>
       `;
@@ -5470,6 +5471,7 @@
       if (treeBtn) treeBtn.addEventListener('click', () => {
         if (window.PET && PET.openTreeDecorateModal) PET.openTreeDecorateModal();
       });
+      card.querySelectorAll('.adm-xmas').forEach(b => b.addEventListener('click', () => XMAS.tryOut(b.dataset.who)));
       card.querySelector('#admPlayIceBtn').addEventListener('click', () => {
         if (window.NEWS && NEWS.openFeed) NEWS.openFeed('right');
       });
@@ -5597,6 +5599,7 @@
       setTimeout(() => {
         const shown = showHomeEntryBrief();
         const runAfterVerse = () => {
+          if (window.XMAS && XMAS.openGiftIfDue(runAfterVerse)) return;                               // 이미 게임을 끝내신 날의 성탄절 스티커
           const openGlassIfReady = () => {
             if (isGlassReadyToBreak() && !window.__glassAutoShownOnHome) {
               window.__glassAutoShownOnHome = true;
@@ -5681,6 +5684,7 @@
     </div>`);
       app.appendChild(v);
       v.querySelector('#back').addEventListener('click', () => renderHome());
+      const stickers = window.XMAS ? XMAS.libraryPanel() : null; if (stickers) v.querySelector('.lib-head').after(stickers);
       const grid = v.querySelector('#grid');
       // 모은 카드를 앞에, 아직 만나지 못한 카드는 뒷면으로 뒤에 놓는다
       [...cardIndex.filter(c => owned[c.id]), ...cardIndex.filter(c => !owned[c.id])].forEach(c => {
@@ -6169,7 +6173,8 @@
   <script src="reward3d_models.js?v=1"></script>
   <script src="reward3d.js?v=1"></script>
   <script src="reward2d.js?v=1"></script>
-  <script src="reward.js?v=1"></script>
+  <script src="reward.js?v=2"></script>
+  <script src="xmas.js?v=1"></script>
   <script src="benchmark.js?v=9"></script>
   <script src="coop.js?v=7"></script>
   <script src="recall.js?v=3"></script>
@@ -6180,7 +6185,7 @@
   <script src="pet3d_props.js?v=1"></script>
   <script src="pet3d_people.js?v=1"></script>
   <script src="pet3d.js?v=1"></script>
-  <script src="pet.js?v=25"></script>
+  <script src="pet.js?v=26"></script>
   <script src="video.js?v=5"></script>
   <script src="clean.js?v=9"></script>
   <script src="why.js?v=13"></script>

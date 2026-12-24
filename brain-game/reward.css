@@ -31,6 +31,7 @@
 .rw-odds { display: flex; justify-content: center; gap: 7px; }
 .rw-odd { flex: 1 1 0; max-width: 150px; padding: 9px 4px 8px; border-radius: 16px; background: rgba(13, 21, 52, .74); border: 1.5px solid rgba(255, 224, 150, .42); color: #FFF; font: 400 16px/1.25 'Jua', sans-serif; }
 .rw-odd .ico { display: block; margin: 0 auto 4px; color: #FFD66B; }
+.rw-odd.xmas { display: flex; align-items: center; justify-content: center; gap: 9px; max-width: 320px; padding: 11px 14px; font-size: 20px; } .rw-odd.xmas .ico { margin: 0; }
 .rw-odd b { display: block; font-weight: 400; color: #FFE9B0; font-size: 18px; margin: 2px 0 0; }
 .rw.picked .rw-head, .rw.picked .rw-foot, .rw.picked .rw-picks { opacity: 0; transform: none; animation: none; transition: opacity .3s ease; pointer-events: none; }
 .rw.picked .rw-pick { pointer-events: none; }

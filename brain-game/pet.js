@@ -2181,6 +2181,7 @@
     });
 
     TREE_SLOTS.forEach((sl, sIdx) => {
+      if (window.XMAS && XMAS.covers(sl.dx, sl.dy)) return;                     // 예수님 스티커를 단 자리는 비워 둔다
       const placed = placedBySlot[sIdx];
       if (!placed) {
         // 빈 장식 자리 (살짝 반짝이는 은은한 점)
@@ -2214,6 +2215,8 @@
       ctx.fillText(meta.emoji, 0, 0.8);
       ctx.restore();
     });
+
+    if (window.XMAS) XMAS.drawStickers(ctx, t);                                // 성탄절에 두 분이 단 예수님 스티커 (xmas.js)
 
     // 트리 아래 작은 선물 상자 2개
     [[-34, -4, 18, 13, '#EF4444', '#FEF08A'], [26, -3, 16, 12, '#3B82F6', '#FDE047']].forEach(([gx, gy, gw, gh, bc, rc]) => {
@@ -4153,6 +4156,7 @@
     }
 
     function openTreeDecorateModal() {
+      if (window.XMAS && XMAS.active()) { XMAS.openTree(); return; }            // 12월 24·25일에는 트리를 크게 보며 스티커를 단다
       const prev = document.getElementById('petTreeModalOverlay');
       if (prev) prev.remove();
 
@@ -4255,13 +4259,14 @@
           : p.canDecorateToday ? '장식 1개를 골라 달아 주세요'
             : `${waiting}가 게임을 끝내면 장식을 달 수 있어요`;
       const btnText = p.canDecorateToday ? '장식 달기' : '트리 보기';
+      const xmas = window.XMAS ? XMAS.barText() : null, ready = xmas ? xmas.ready : p.canDecorateToday;
 
       treeBarEl.innerHTML = `
         <div class="pet-tree-meta">
-          <div class="pet-tree-title">${titleText}</div>
-          <div class="pet-tree-sub">${subText}</div>
+          <div class="pet-tree-title">${xmas ? xmas.title : titleText}</div>
+          <div class="pet-tree-sub">${xmas ? xmas.sub : subText}</div>
         </div>
-        <button type="button" class="pet-tree-btn${p.canDecorateToday ? ' is-ready' : ''}" id="petOpenTreeBtn">${ICON(p.canDecorateToday ? 'gift' : 'tree', 23)}<span>${btnText}</span></button>
+        <button type="button" class="pet-tree-btn${ready ? ' is-ready' : ''}" id="petOpenTreeBtn">${ICON(ready && !xmas ? 'gift' : 'tree', 23)}<span>${xmas ? xmas.button : btnText}</span></button>
       `;
       const btn = treeBarEl.querySelector('#petOpenTreeBtn');
       if (btn) {
@@ -4357,6 +4362,7 @@
           if (data.treeState && typeof data.treeState === 'object') {
             mergeTreeState(data.treeState);
           }
+          if (window.XMAS) XMAS.sync(data.xmasTree);
           renderTreeBar();
 
           // 1-2) 상대방 착용 의상 실시간 동기화
@@ -4853,6 +4859,8 @@
     openTreeDecorateModal: openTreeDecorateModalPublic,
     getTreeState: () => getTreeProgress(),
     getTreeMode,
+    drawTree: drawCenterLivingRoomTree,
+    refreshTree: () => { if (activeMount && activeMount.onPlayerStateChanged) activeMount.onPlayerStateChanged(''); },
     TREE_ORNAMENTS,
     setWardrobe,
     getWardrobe: getWardrobeFor,

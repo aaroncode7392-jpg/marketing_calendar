@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v32';
+const CACHE_VERSION = 'v33';
 const SHELL_CACHE = `brain-game-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `brain-game-data-${CACHE_VERSION}`;
 const ASSET_CACHE = `brain-game-assets-${CACHE_VERSION}`;
@@ -23,6 +23,7 @@ const CORE_PRECACHE = [
   './reward3d.js',
   './reward2d.js',
   './reward.js',
+  './xmas.js',
   './benchmark.js',
   './coop.js',
   './recall.js',
@@ -53,6 +54,7 @@ const CORE_PRECACHE = [
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',
   './assets/pet/heads_atlas.png',
+  './assets/xmas/shepherd.webp', './assets/xmas/blessing.webp', './assets/xmas/baby.webp', './assets/xmas/mary.webp',
   './assets/pet/char_610708_coat.png',
   './assets/pet/char_691105_coat.png',
   './assets/login-xmas-bg.jpg',
