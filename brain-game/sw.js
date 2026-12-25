@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v34';
+const CACHE_VERSION = 'v35';
 const SHELL_CACHE = `brain-game-shell-${CACHE_VERSION}`;
 const DATA_CACHE = `brain-game-data-${CACHE_VERSION}`;
 const ASSET_CACHE = `brain-game-assets-${CACHE_VERSION}`;
@@ -31,6 +31,8 @@ const CORE_PRECACHE = [
   './glass.js',
   './weather.js',
   './wardrobe.js',
+  './puppy_model.js',
+  './puppy3d.js',
   './pet3d_props.js',
   './pet3d_people.js',
   './pet3d.js',
@@ -54,6 +56,7 @@ const CORE_PRECACHE = [
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',
   './assets/pet/heads_atlas.png',
+  './assets/pet/puppy.bin',
   './assets/xmas/shepherd.webp', './assets/xmas/blessing.webp', './assets/xmas/baby.webp', './assets/xmas/mary.webp',
   './assets/pet/char_610708_coat.png',
   './assets/pet/char_691105_coat.png',
@@ -205,7 +208,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Static images/SVGs (icons, pet/outfit sprites, why cards, photos).
-  if (/\.(png|jpe?g|svg|webp|ico)$/i.test(url.pathname)) {
+  if (/\.(png|jpe?g|svg|webp|ico|bin)$/i.test(url.pathname)) {
     event.respondWith(staleWhileRevalidateAsset(request, url));
   }
 });

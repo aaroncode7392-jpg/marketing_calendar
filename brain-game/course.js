@@ -94,7 +94,10 @@
   function startPuppy(img, { wander }) {
     let state = 'IDLE', frame = 0, x = 0;
     const alive = () => document.body.contains(img);
-    const pose = (next, dir = 1, to = x) => { state = next; frame = 0; x = to; img.style.transform = `translateX(${x}px) scaleX(${dir})`; };
+    const pose = (next, dir = 1, to = x) => {
+      state = next; frame = 0; x = to; img.style.transform = `translateX(${x}px) scaleX(${dir})`;
+      Object.assign(img.dataset, { state: next, dir, x });     // 3D 강아지(puppy3d.js)가 이 값을 따라 움직인다
+    };
     const draw = setInterval(() => {
       if (!alive()) return clearInterval(draw);
       frame = (frame + 1) % FRAMES[state].length;

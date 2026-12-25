@@ -64,7 +64,7 @@
 
 ## 3-2. 🏠 로비 3D (`pet3d.js` + `pet3d_people.js` + `pet3d_props.js`, 2026-12-24)
 - 홈 거실의 아빠·엄마·머털이·강아지가 걷기, 턱걸이, 소파에서 차 마시기, 이불 덮고 자기, 게임하기를 진짜 3D로 한다. **무엇을 하고 어디로 갈지는 지금도 `pet.js`가 정하고**, `pet3d.js`는 그 상태를 보고 몸만 움직인다.
-- `pet3d_props.js`: 소파·철봉·이불·방석·강아지. `pet3d_people.js`: 사람 몸·옷·목도리·패딩. `pet3d.js`: 자세·자리(`SPOT`)·산책 구역(`LANE`)·글자·속도 감시.
+- `pet3d_props.js`: 소파·철봉·이불·방석·(예비) 강아지. 강아지 몸은 3-7 참고. `pet3d_people.js`: 사람 몸·옷·목도리·패딩. `pet3d.js`: 자세·자리(`SPOT`)·산책 구역(`LANE`)·글자·속도 감시.
 - 얼굴은 원래 그림을 모은 `assets/pet/heads_atlas.png`(1024×512, 256칸 4×2)를 쓴다. 얼굴 그림(`char_*.png`)을 바꿔도 로비 얼굴은 저절로 바뀌지 않으므로 이 파일도 다시 만들어야 한다. 모자·왕관은 `pet.js`의 2D 그리기 함수를 그대로 쓴다.
 - 좌표는 580×430 화면의 1점 = 3D의 1, 바닥 선은 y=352. 가구를 옮기면 `SPOT`과 `pet.js`의 누르는 자리도 같이 고칠 것.
 - 거실 트리는 11/24~12/25에만 있고 **12월 26일 0시에 저절로 사라진다**(`pet.js`의 `getTreeMode()`: growing → full(24·25일, 장식 20개 모두) → none). 저장된 장식 기록은 바꾸지 않는다. 로그인 배경의 트리도 같은 때 화면 밖으로 밀어 낸다(`loginBgStyle`).
@@ -109,6 +109,15 @@
 - 저장: `members/{생년월일}.xmasStickers[날짜]`(받은 것), `members/pet-plaza-610708-691105.xmasTree[스티커]`(트리에 단 자리, 두 분이 함께 봄, localStorage `xmasTree2026`에도 둠). 관리자 화면의 `성탄 스티커` 단추는 아무것도 저장하지 않는 미리 보기다.
 - 그림은 `assets/xmas/<이름>.webp`(화면용)와 `.svg`(원본, 크게 인쇄해도 깨지지 않음). 앱에 넣는 사람 그림은 원본을 고친 뒤 webp를 다시 만든다.
 - 지킬 것: 트리 화면은 열린 뒤 0.9초 동안 누름을 받지 않는다(앞 화면에서 두 번 누른 손가락이 자리를 대신 고르지 않게). 선물·트리·옷장 화면이 떠 있으면 홈을 좌우로 밀어도 소식이 열리지 않는다(`news.js`의 `onHome`). 트리 꼭대기에 스티커가 있으면 하트(`pet.js`)가 트리 앞에서 숨는다. 거실 아래 트리 칸의 글은 360폭에서 낱말 하나만 남지 않는 길이로 둔다.
+
+---
+
+## 3-7. 🐶 강아지 3D (`puppy_model.js` · `puppy3d.js`, 2026-12-25)
+- 강아지 몸은 **`tools/bake_puppy.mjs`** 가 둥근 덩어리를 이어 붙여 구운 `assets/pet/puppy.bin` 하나다(`brain-game` 폴더에서 `node tools/bake_puppy.mjs assets/pet/puppy.bin`). 모양을 바꾸면 `puppy_model.js`의 털 무늬 좌표(GLSL)와 `puppy.bin?v=N`·`sw.js`도 같이 올릴 것.
+- `puppy_model.js`(`window.PUPPY_MODEL`): 뼈대·털 무늬·눈(눈웃음·깜빡임·눈길)·코·입·혀·발바닥·파란 목수건과 별·고깔. `pose(p, t)` 값은 거실 강아지와 같고 `joy, lick, look, ears, paws, hat`이 더 있다.
+- `puppy3d.js`(`window.PUPPY3D`): 게임 화면의 동그란 강아지(`.guide-dog`), 금화 팝업(`.dc-pop img`), 게임 사이 밥그릇 장면(`#malaImg`, `course.js`가 `data-state/dir/x`를 남김)을 지켜보고 그 자리에 3D를 그린다. 게임 코드는 바꾸지 않는다. **비서 선생님 사진(아빠·관리자)은 그대로 둔다.** 느리면 원래 그림으로 돌아가고 `localStorage.puppy3dMode`에 3일간 기억한다(`"on"`이면 시험용으로 항상 켬).
+- 거실 강아지도 새 몸을 쓰고, 파일을 못 받거나 WebGL2가 없으면 예전 몸(`pet3d_props.js`의 `puppy()`)이 나온다. WebGL2가 없는 폰의 게임 화면은 원래 그림 그대로다.
+- 밥그릇 장면의 서는 자리·먹는 자리는 `puppy3d.js`의 `SCENE`(`idleX`·`eatX`)이다. 밥그릇 그림이 3D 강아지 위에 겹치므로 `eatX`를 오른쪽으로 옮기면 얼굴이 그릇에 가려진다.
 
 ---
 

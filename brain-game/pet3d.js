@@ -21,7 +21,7 @@
   const COUNT = ['하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], REP_SEC = 3.6;
   const SOFT_MS = 36, SLOW_MS = 60, CHECK_FRAMES = 50, WARMUP_SEC = 2.5, START_DELAY_SEC = 0.5;
 
-  let THREE = null, status = 'idle', hooks = null, renderer = null, scene = null, camera = null, cast = null, props = null, sharp = 2, gaps = [], alive = 0, lastPaint = 0, firstAt = 0, turn = 0;
+  let puppyShape = null, THREE = null, status = 'idle', hooks = null, renderer = null, scene = null, camera = null, cast = null, props = null, sharp = 2, gaps = [], alive = 0, lastPaint = 0, firstAt = 0, turn = 0;
   const api = { lastError: null }, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mixN = (a, b, k) => a + (b - a) * k, ease = x => { const v = clamp(x, 0, 1); return v * v * (3 - 2 * v); };
   const calm = Boolean(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -35,7 +35,8 @@
   async function load() {
     if (mode() === 'off' || !webglOk() || !window.PET3D_KIT || !window.PET3D_PROPS || !window.PET3D_PEOPLE) { status = 'off'; api.lastError = 'unsupported-or-slow'; return; }
     status = 'loading';
-    try { const img = new Image(); img.src = ATLAS_URL; const [mod] = await Promise.all([import(THREE_URL), img.decode()]); THREE = mod; build(img); status = 'ready'; } catch (err) { turnOff('load: ' + ((err && err.message) || err), false); }
+    const shape = window.PUPPY3D && window.PUPPY_MODEL ? window.PUPPY3D.buffer().catch(() => null) : null;                  // 못 받으면 예전 강아지 몸을 쓴다
+    try { const img = new Image(); img.src = ATLAS_URL; const [mod, buf] = await Promise.all([import(THREE_URL), shape, img.decode()]); THREE = mod; puppyShape = buf; build(img); status = 'ready'; } catch (err) { turnOff('load: ' + ((err && err.message) || err), false); }
   }
 
   // ---------------- 무대 ----------------
@@ -43,6 +44,7 @@
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0, 0);
     renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); turnOff('context-lost', false); });
+    renderer.debug.onShaderError = () => { setTimeout(() => turnOff('shader', false), 0); };                        // 그릴 수 없는 폰은 원래 그림으로
     scene = new THREE.Scene(); camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 2400);
     const mid = (FLOOR - H / 2) / COS; camera.position.set(0, mid + SIN * 1100, COS * 1100); camera.lookAt(0, mid, 0);
     const room = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), lamp = (x, y, z, w, h, v, c = [1, 0.96, 0.9]) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0] * v, c[1] * v, c[2] * v), side: THREE.DoubleSide })); p.position.set(x, y, z); p.lookAt(0, 0, 0); room.add(p); };
@@ -58,12 +60,17 @@
     const sofa = P.sofa('#DC2626'), bar = P.pullBar(BAR.high, BAR.low); sofa.root.position.set(446 - W / 2, 0, 0); bar.root.position.set(BAR.x - W / 2, 0, depth(FLOOR - 2.6) - 0.5 + 2); scene.add(sofa.root, bar.root);
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(40,20,8,.5)'); gr.addColorStop(0.55, 'rgba(40,20,8,.24)'); gr.addColorStop(1, 'rgba(40,20,8,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const soft = new THREE.CanvasTexture(c);
     cast = {}; ALL.forEach((id, i) => {
-      const body = id === 'puppy' ? P.puppy() : people.human(id), blobM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: soft, transparent: true, depthWrite: false })); blobM.rotation.x = -Math.PI / 2; blobM.renderOrder = 1; scene.add(body.root, blobM);
+      const body = id === 'puppy' ? newPuppy(P) : people.human(id), blobM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: soft, transparent: true, depthWrite: false })); blobM.rotation.x = -Math.PI / 2; blobM.renderOrder = 1; scene.add(body.root, blobM);
       const bed = id === 'puppy' ? P.cushion(37, ['#7CCBA2', '#4FA67C'], true) : P.bed(200 * SIZE[id] * 0.72, QUILT[id], id === 'mutul' ? 25 : 36, PILLOW[id]); bed.root.visible = false; scene.add(bed.root);
       const seat = id === 'mutul' ? P.cushion(27, ['#EE8A5B', '#C9643A'], false) : null; if (seat) scene.add(seat.root);
       cast[id] = { id, body, blob: blobM, bed, seat, w: null, phase: i * 0.31, seed: i * 2.7, lastX: null, since: 0, act: '' };
     });
     props = { sofa, bar };
+  }
+
+  function newPuppy(P) {
+    if (puppyShape && renderer.capabilities.isWebGL2) { try { return { ...window.PUPPY_MODEL.create(THREE, puppyShape), v2: true }; } catch (err) { api.lastError = 'puppy: ' + ((err && err.message) || err); } }
+    return P.puppy();
   }
 
   // ---------------- 사람 자세 ----------------
@@ -141,13 +148,17 @@
       stand: { y: 30 + sn * 0.3, pitch: 0, head: [0, 51 + sn * 0.5, 19], nod: Math.sin(t * 0.8) * 0.05, roll: Math.sin(t * 0.55) * 0.12, turn: Math.sin(t * 0.4) * 0.3, feet: [[-X, 4, F], [X, 4, F], [-X, 4, -F], [X, 4, -F]], shut: 0, pant: 1, wag: 0.8 },
       walk: { y: 29.4 - bob * 0.7, pitch: Math.sin(a.phase * TAU) * 0.02, head: [0, 50.5 - bob * 0.9, 20.5], nod: bob * 0.04, roll: 0, turn: -clamp(ch.yaw || 0, -1.2, 1.2) * 0.22, feet: [[-X, A[1], F + A[0]], [X, C[1], F + C[0]], [-X, C[1], -F + C[0]], [X, A[1], -F + A[0]]], shut: 0, pant: 1, wag: 0.55 },
       sit: { y: 22, pitch: -0.62, head: [0, 48 + sn * 0.5, 15], nod: 0, roll: Math.sin(t * 0.7) * 0.2, turn: Math.sin(t * 0.45) * 0.35, feet: [[-5.6, 4, 15.5], [5.6, 4, 15.5], [-10.5, 4, 3], [10.5, 4, 3]], shut: 0, pant: 1, wag: 1 },
-      sleep: { y: 18.5 + Math.sin(t * 1.4) * 0.6, pitch: 0.04, head: [2.5, 23 + Math.sin(t * 1.4 - 0.5) * 0.5, 21], nod: 0.16, roll: 0.13, turn: -0.62, feet: [[-7, 11, 25], [7, 11, 23], [-13, 9, -8], [13, 9, -8]], shut: 1, pant: 0, wag: Math.max(0, Math.sin(t * 0.5) - 0.92) * 5 },
+      sleep: a.body.v2                                                                                       // 새 몸은 앞발을 뻗고 방석에 턱을 괴듯 눕는다
+        ? { y: 18 + Math.sin(t * 1.4) * 0.5, pitch: 0.02, head: [2, 26 + Math.sin(t * 1.4 - 0.5) * 0.5, 20], nod: 0.2, roll: 0.14, turn: -0.55, feet: [[-7, 16, 25], [7, 16, 24], [-13, 8, -4], [13, 8, -4]], shut: 1, pant: 0, wag: Math.max(0, Math.sin(t * 0.5) - 0.92) * 5 }
+        : { y: 18.5 + Math.sin(t * 1.4) * 0.6, pitch: 0.04, head: [2.5, 23 + Math.sin(t * 1.4 - 0.5) * 0.5, 21], nod: 0.16, roll: 0.13, turn: -0.62, feet: [[-7, 11, 25], [7, 11, 23], [-13, 9, -8], [13, 9, -8]], shut: 1, pant: 0, wag: Math.max(0, Math.sin(t * 0.5) - 0.92) * 5 },
     };
   }
   function dog(a, ch, t, dt) {
     const gy = 408 + (ch.elevY || 0) + ch.z * 0.45, k = SIZE.puppy * (1 + ch.z * 0.0025), tt = t + a.seed, moved = a.lastX === null ? 0 : Math.abs(ch.x - a.lastX); a.lastX = ch.x; a.phase += moved < 20 ? moved / k / (16 / 0.55) : 0;
     const P = dogPoses(a, ch, tt), wb = clamp(ch.walkBlend || 0, 0, 1), list = [[a.w.walk * (1 - wb) + a.w.gaming + a.w.pullup, P.stand], [a.w.walk * wb, P.walk], [a.w.sit, P.sit], [a.w.sleep, P.sleep]].filter(x => x[0] > 0.004).map(([w, p]) => ({ w, p }));
-    const p = blend(list), X = ch.x - W / 2, Z = (gy - FLOOR) / SIN, r = a.body.root; r.position.set(X, -(ch.y || 0), Z); r.rotation.y = (ch.yaw || 0) + a.w.sleep * 0.95 + a.w.sit * -0.3; r.scale.setScalar(k); a.body.pose(p, tt); a.top = [X, 0, Z]; a.s = k; a.pose = p;
+    const p = blend(list), X = ch.x - W / 2, Z = (gy - FLOOR) / SIN, r = a.body.root;
+    if (a.body.v2 && p.shut < 0.5) { const q = (tt % 9) / 0.6; p.look = [Math.sin(tt * 0.43) * Math.sin(tt * 0.19), Math.sin(tt * 0.31) * 0.4]; p.lick = q < 1 && wb < 0.2 ? Math.sin(q * Math.PI) : 0; p.ears = Math.sin(tt * 0.27) > 0.6 ? 1 : 0; }
+    r.position.set(X, -(ch.y || 0), Z); r.rotation.y = (ch.yaw || 0) + a.w.sleep * 0.95 + a.w.sit * -0.3; r.scale.setScalar(k); a.body.pose(p, tt); a.top = [X, 0, Z]; a.s = k; a.pose = p;
     a.bed.root.position.set(X, 0, Z); a.bed.set(ease(a.w.sleep * 1.4)); placeBlob(a, X, Z, 26 * k, 34 * k, 0.9 * (1 - a.w.sleep));
   }
 
